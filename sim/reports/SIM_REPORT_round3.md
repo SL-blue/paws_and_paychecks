@@ -35,7 +35,7 @@ This report covers round 3 of the economy simulation, specified in `design/SIM_B
   (efficiency −50%, 4.5 illness days); its median end value fell from $6,062 to $1,314. That ends round 2's
   "neglect pays most", but a stress of 100 for 30 days is extreme (§12 issue 3).
 
-Reproduce with `python -m sim.run --all` (2,000 seeds per policy and variant; deterministic per (config, policy, seed)). Earlier rounds: `SIM_REPORT_round1.md`, `SIM_REPORT_round2.md`.
+Archived round-3 report (the current report is `SIM_REPORT.md`). It was produced by the round-3 code with `python -m sim.run --all` (2,000 seeds per policy and variant; deterministic per (config, policy, seed)). Earlier rounds: `SIM_REPORT_round1.md`, `SIM_REPORT_round2.md`.
 
 Sections: 1 Tuning · 2 Endings and money tiers · 3 Stress · 4 Money, stress, time · 5 Acceptance targets ·
 6 Cash charts · 7 Effects · 8 Clients, story job, slips · 9 Sensitivity · 10 Comparison with round 2 ·
@@ -273,7 +273,7 @@ Money tiers (with effects, story job always taken): good = no debt and end value
 
 S = short-term, L = long-term, T = min(100, S + L), all at the end of the day before the night's sleep. "Peak T d29-35" = each run's highest T in the convergence week; the table shows the median over runs. "Conversion days" = days on which S above the threshold moved into L.
 
-![Stress over time](charts/stress_over_time.png)
+![Stress over time](charts/stress_over_time_round3.png)
 
 ### Per policy (with effects, story job declinable)
 
@@ -457,9 +457,9 @@ parents' ending (6% vs ≤ 5%). "Always taken" changes little.
 
 ## 6. Cash charts
 
-![Cash over time](charts/cash_over_time.png)
+![Cash over time](charts/cash_over_time_round3.png)
 
-![Day of lowest cash](charts/lowest_cash_day.png)
+![Day of lowest cash](charts/lowest_cash_day_round3.png)
 
 ## 7. Effects
 
@@ -802,9 +802,9 @@ Money tiers (with effects, story job always taken): good = no debt and end value
 | Grinder | 90.6 | 100 | 99 | 100% | 35.4 | 100 | 23.0 | 118.6 | 4.50 | 0% |
 | Careless | 48.2 | 99 | 99 | 100% | 10.9 | 97 | 0.0 | 0.1 | 0.94 | 0% |
 
-![Stress over time, recommended](charts/stress_over_time_recommended.png)
+![Stress over time, recommended](charts/stress_over_time_recommended_round3.png)
 
-![Cash over time, recommended](charts/cash_over_time_recommended.png)
+![Cash over time, recommended](charts/cash_over_time_recommended_round3.png)
 
 **Result:** 25 of 39 met (23 without).
 - **Now met:** imperfect careful's effect count (8.8), book-heavy's parents-or-poor rate (18%; its best stays in
