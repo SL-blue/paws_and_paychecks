@@ -1,9 +1,12 @@
-"""Unit tests for the economy rules (spec v0.4): payments, regular clients and fixed jobs, costs,
-two-layer stress and conversion, effects (stacking, caps, synergies, skip, shop), lifelines, the loan and
-the parents' ending, money tiers and endings, book, policies (imperfect careful)."""
+"""Unit tests for the economy rules (spec v0.5): payments, regular clients and fixed jobs, costs,
+two-layer stress and conversion (with its daily cap), effects (stacking, caps, synergies, skip, shop), lifelines,
+the loan and the parents' ending, money tiers and endings, book, policies (imperfect careful), and v0.5's
+week-5 events, new S drivers, strain on her and the creature, effect reworks, the crisis-risk valuation,
+the feedback measure and the failure-analysis bookkeeping."""
 import pytest
 
-from sim.src import book, costs, effects, engine, lifelines, metrics, offers, payments, policies, stress
+from sim.src import (book, costs, effect_value, effects, engine, failure, lifelines, metrics, offers, payments,
+                     policies, stress, time_demands)
 from sim.src import game_calendar as cal
 from sim.src.config import load_economy, load_policies, with_overrides
 from sim.src.payments import Invoice
@@ -224,6 +227,7 @@ def levels(cfg, short=0.0, long=0.0):
 
 
 def test_conversion_too_much_and_too_long(cfg):
+    cfg = with_overrides(cfg, {"stress.conversion.daily_cap": 100})          # the cap has its own test
     c = cfg["stress"]["conversion"]
     lv = levels(cfg, short=c["threshold"] + 20, long=10)
     stress.convert(cfg, lv)
@@ -312,10 +316,10 @@ def test_throughput_cap_and_categories_multiply(cfg):
 
 
 def test_rate_effects_and_cap(cfg):
-    assert effects.rate_bonus(cfg, ["specialist_niche"], make_offer()) == pytest.approx(0.15)
-    assert effects.rate_bonus(cfg, ["specialist_niche", "loyal_client"], make_offer(regular="A")) == pytest.approx(0.05)
+    assert effects.rate_bonus(cfg, ["specialist_niche"], make_offer()) == pytest.approx(0.12)   # v0.5 (overlay)
+    assert effects.rate_bonus(cfg, ["specialist_niche", "loyal_client"], make_offer(regular="A")) == pytest.approx(0.02)
     rush = effects.rate_bonus(cfg, ["specialist_niche", "rush_specialist"], make_offer(rush=True))
-    assert rush == pytest.approx(min(0.25, 0.15 + 1.4 / 1.25 - 1))
+    assert rush == pytest.approx(min(0.25, 0.12 + 1.4 / 1.25 - 1))
 
 
 def test_stress_relief_multiplier_cap(cfg):
@@ -568,10 +572,11 @@ def test_deposit_terms_medium_and_large_with_later_remainder(cfg):
     assert offers.visible(cfg, large, ["deposit_terms"], False, {}, 10, effects)
 
 
-def test_neighbor_costs_two_hours_the_following_sunday(cfg):
+def test_neighbor_costs_one_hour_the_following_sunday(cfg):
     assert "price_per_use" not in cfg["effects"]["pool"]["neighbor_sitter"]
-    assert effects.time_costs(cfg, ["neighbor_sitter"], 7, False, neighbor_help=2) == (2, 0)
-    assert effects.time_costs(cfg, ["neighbor_sitter"], 6, False, neighbor_help=2) == (0, 0)
+    assert effects.param(cfg, "neighbor_sitter", "help_hours_next_sunday") == 1              # v0.5 (was 2)
+    assert effects.time_costs(cfg, ["neighbor_sitter"], 7, False, neighbor_help=1) == (1, 0)
+    assert effects.time_costs(cfg, ["neighbor_sitter"], 6, False, neighbor_help=1) == (0, 0)
 
 
 def test_side_class_and_brunch_changes(cfg):
@@ -650,3 +655,219 @@ def test_imperfect_careful_accepts_one_unfit_job_in_a_slip_week(cfg):
         slips += len(first)
         assert not again
     assert 0.10 < slips / 300 < 0.20
+
+
+# --- v0.5: overlay applied, stress reset ----------------------------------------------------------
+
+def test_round3_overlay_applied_and_stress_reset_to_spec(cfg):
+    assert cfg["effects"]["skip_long_relief"] == 5 and cfg["effects"]["pool"]["puppy_class"]["price"] == 60
+    s, lg, c = cfg["stress"]["short"], cfg["stress"]["long"], cfg["stress"]["conversion"]
+    assert (s["sleep_recovery_full"], s["sleep_recovery_short"]) == (0.30, 0.15)
+    assert (c["threshold"], c["share"], c["daily_cap"]) == (60, 0.25, 4)
+    assert (lg["runway_low"], lg["runway_very_low"], lg["rent_due"], lg["her_crunch_day"]) == (1, 2, 2, 1)
+    assert (lg["payment_arrives"], lg["book_milestone"], cfg["start"]["stress_long"]) == (-2, -8, 10)
+
+
+# --- v0.5: new S drivers, conversion cap --------------------------------------------------------------
+
+def test_busy_day_adds_short_term_stress_per_hour_over_the_threshold(cfg):
+    s = cfg["stress"]["short"]
+    sd = stress.ShortDay
+    base = stress.short_delta(cfg, sd(paid_hours=6, obligations=s["busy_day_threshold"]))
+    assert stress.short_delta(cfg, sd(paid_hours=6, obligations=s["busy_day_threshold"] + 2.5)) == \
+        pytest.approx(base + 2.5 * s["busy_day_hour"])
+    plan = engine.Plan(paid_hours=6.5, book_hours=1.5, pet_hours=2.5, her_hours=2)
+    assert time_demands.obligations(cfg, plan, 30) == pytest.approx(12.5 + cfg["week5"]["illness"]["vet_visit_hours"])
+    plan.sitter = True
+    assert time_demands.obligations(cfg, plan, 5) == pytest.approx(10)
+
+
+def test_her_relieves_less_on_crunch_week_evenings_and_events_add(cfg):
+    sd = stress.ShortDay
+    assert stress.short_delta(cfg, sd(paid_hours=6, her_hours=2, her_crunch_evening=True)) == pytest.approx(-2)
+    assert stress.short_delta(cfg, sd(paid_hours=6, her_hours=2)) == pytest.approx(-4)
+    assert stress.short_delta(cfg, sd(paid_hours=6, events=9)) == pytest.approx(9)
+    assert engine.her_crunch_evening(cfg, 23) and not engine.her_crunch_evening(cfg, 27) and not engine.her_crunch_evening(cfg, 10)
+
+
+def test_night_owl_softens_rush_stress_but_not_below_zero(cfg):
+    sd = stress.ShortDay
+    owl = effects.rush_extra_stress(cfg, ["night_owl"])
+    assert owl == -2
+    assert stress.short_delta(cfg, sd(paid_hours=6, rush_in_progress=True, rush_extra=owl)) == pytest.approx(1)
+    both = effects.rush_extra_stress(cfg, ["night_owl", "rush_specialist"])
+    assert both == 0
+    assert stress.short_delta(cfg, sd(paid_hours=6, rush_in_progress=True, rush_extra=-10)) == 0
+
+
+def test_conversion_daily_cap(cfg):
+    c = cfg["stress"]["conversion"]
+    lv = levels(cfg, short=c["threshold"] + 40, long=10)       # wants 40 x 0.25 = 10
+    stress.convert(cfg, lv)
+    assert lv.long == pytest.approx(10 + c["daily_cap"])
+    assert lv.short == pytest.approx(c["threshold"] + 40 - c["daily_cap"])   # S keeps what didn't move
+    assert lv.cap_hits == 1
+    lv = levels(cfg, short=c["threshold"] + 40, long=10)
+    lv.sustained_streak = c["sustained_days"]                   # the sustained rule gets no room left
+    stress.convert(cfg, lv)
+    assert lv.long == pytest.approx(10 + c["daily_cap"])
+
+
+# --- v0.5: week 5 ---------------------------------------------------------------------------------
+
+def test_urgent_commission_is_a_fixed_rush_job_from_c(cfg):
+    spec = cfg["week5"]["urgent_commission"]
+    o = next(x for x in offers.generate_stream(cfg, 4)["by_day"][29] if x.fixed == "urgent")
+    assert o.regular == "C" and o.rush and o.words == spec["words"] and o.deadline_day == 32
+    assert o.rate == pytest.approx(0.10 * 1.10 * 1.25)
+
+
+def test_declining_the_urgent_commission_loses_client_c(cfg):
+    class Decliner(policies.Careful):
+        def decide_urgent(self, cfg, st, offer):
+            return False
+    pcfg = load_policies()
+    r = engine.run(cfg, Decliner("careful", policies.params("careful", pcfg)), seed=3)
+    assert r["urgent_decision"] == "declined" and r["week5"]["urgent"] == "refused"
+    assert r["long_events"]["urgent_declined"] == cfg["stress"]["long"]["urgent_declined"]
+    c_offer = make_offer(regular="C", client="slow_agency")
+    assert not offers.visible(cfg, c_offer, [], False, {}, 33, effects, {"C"})
+    forced = engine.run(with_overrides(cfg, {"week5.urgent_commission.always_taken": True}),
+                        Decliner("careful", policies.params("careful", pcfg)), seed=3)
+    assert forced["urgent_decision"] == "forced"
+
+
+def test_illness_care_vet_visit_and_broken_night(cfg):
+    i = cfg["week5"]["illness"]
+    assert time_demands.pet_care_need(cfg, 30) == pytest.approx(1.5 + i["extra_care_hours"])
+    assert time_demands.pet_care_need(cfg, 34) == pytest.approx(1.5)
+    assert time_demands.event_hours(cfg, 30) == i["vet_visit_hours"] and time_demands.event_hours(cfg, 31) == 0
+    assert time_demands.broken_night(cfg, 30) == i["broken_night_hours"] and time_demands.broken_night(cfg, 29) == 0
+    st = new_state(cfg)
+    plan = engine.Plan(paid_hours=0, pet_hours=0.5)
+    assert engine.track_pet(cfg, st, plan, {"pet_given": 0.5, "pet_need": 3.0}, 31) == i["deficit_weight"]
+    assert engine.track_pet(cfg, st, plan, {"pet_given": 0.5, "pet_need": 3.0}, 35) == 1
+
+
+def test_week5_day30_in_a_run(cfg):
+    pcfg = load_policies()
+    r = engine.run(cfg, policies.make("careful", pcfg), seed=11)
+    assert r["short_events"]["pet_ill"] == cfg["stress"]["short"]["pet_ill"]
+    assert r["week5"]["illness"] in ("met", "missed") and r["week5"]["her_evening"] in ("met", "missed")
+
+
+def test_missing_her_deadline_evening_counts_as_a_missed_week(cfg):
+    st = new_state(cfg)
+    plan = engine.Plan(her_hours=0)
+    st.week_evenings, st.week_half_days = 2, 1                    # the week's need is otherwise met
+    for day in range(29, 36):
+        st.day = day
+        engine.track_her(cfg, st, plan, {"her_skipped": False}, day)
+    assert st.log["rel_weeks"][-1]["met"] is False
+    labels = [label for label, _ in st.long_events]
+    assert "her_deadline_missed" in labels and "her_week_missed" in labels
+    assert time_demands.her_available_evening(cfg, 32)               # the deadline evening (Thursday, day 32)
+    assert cal.weekday(cfg["week5"]["her_deadline_evening"]["day"]) == 4
+
+
+# --- v0.5: strain ----------------------------------------------------------------------------------
+
+def test_strain_tiers(cfg):
+    assert time_demands.strain(cfg, 60)["tense_chance"] == 0
+    assert time_demands.strain(cfg, 61) == {"above": 60, "tense_chance": 0.25, "pet_extra_hours": 0.25}
+    assert time_demands.strain(cfg, 80)["tense_chance"] == 0.40
+    assert time_demands.pet_care_need(cfg, 5, 0, morning_stress=80) == pytest.approx(2.5 + 0.5)
+
+
+def test_tense_evening_counts_half_and_adds_stress(cfg):
+    st = new_state(cfg)
+    st.morning_stress = 90
+    plan = engine.Plan(her_hours=2)
+    tense = 0
+    for seed in range(1000):
+        st.seed, st.week_evenings, st.short_events, st.long_events = seed, 0, [], []
+        engine.track_her(cfg, st, plan, {"her_skipped": False}, 3)
+        if st.week_evenings == 0.5:
+            tense += 1
+            assert ("tense_evening", 3) in st.short_events and ("tense_evening", 1) in st.long_events
+        else:
+            assert st.week_evenings == 1
+    assert 0.35 < tense / 1000 < 0.45
+    assert not time_demands.week_met(cfg, 2.5, 0) and time_demands.week_met(cfg, 3, 0)
+
+
+# --- v0.5: effect reworks and valuation --------------------------------------------------------
+
+def test_sunday_brunch_eases_long_term_stress(cfg):
+    st = new_state(cfg)
+    st.held = ["sunday_brunch"]
+    engine.track_her(cfg, st, engine.Plan(her_hours=2), {"her_skipped": False}, 6)    # Saturday, 2 h = half-day
+    assert ("brunch", -2) in st.long_events and st.week_half_days == 1
+
+
+def test_crisis_value_rewards_cash_effects_only_when_cash_is_short(cfg):
+    pcfg = load_policies()
+    p = policies.params("book_heavy", pcfg)
+    st = new_state(cfg, cash=200)
+    st.day = 10
+    c = effect_value.context(cfg, st, p)
+    low, _ = effect_value.projected_low(cfg, st, p, c)
+    assert low < p["crisis_margin"]                               # rent on day 31 is ahead
+    assert effect_value.crisis_value(cfg, st, "deposit_terms", p, c) > 0
+    assert effect_value.crisis_value(cfg, st, "deep_focus", p, c) == 0
+    rich = new_state(cfg, cash=20000)
+    rich.day = 10
+    assert effect_value.crisis_value(cfg, rich, "deposit_terms", p, effect_value.context(cfg, rich, p)) == 0
+
+
+# --- v0.5: imperfect careful's busy-day slips -------------------------------------------------------
+
+def test_imperfect_careful_slips_on_busy_days(cfg):
+    pcfg = load_policies()
+    pol = policies.make("imperfect_careful", pcfg)
+    slips = 0
+    for seed in range(300):
+        st = new_state(cfg)
+        st.seed, st.day = seed, 30                                    # vet visit + illness care: a busy day
+        st.jobs = [offers.Job(offer=make_offer(words=1800), accepted_day=29, words_left=1800)]
+        st.jobs[0].offer.deadline_day = 33
+        plan = pol.plan_day(cfg, st)
+        slips += plan.her_slip or plan.pet_slip
+    assert slips > 0
+
+
+# --- v0.5: feedback measure, failure bookkeeping, rescue ------------------------------------------------
+
+def test_longest_gap_without_a_job_payment(cfg):
+    pays = [{"day": 4, "source": "job"}, {"day": 13, "source": "receivable"}, {"day": 16, "source": "deposit"},
+            {"day": 30, "source": "job"}]
+    assert metrics.longest_pay_gap(cfg, pays) == 14                   # day 16 -> day 30
+    assert metrics.longest_pay_gap(cfg, []) == 41
+
+
+def test_final_stretch_and_stress_lost_day(cfg):
+    assert failure.final_stretch_start([10, 50, 30, 50, 60], lambda v: v > 40) == 4
+    assert failure.final_stretch_start([50, 30], lambda v: v > 40) is None
+    series = [80] * 8 + [20] * 34
+    assert failure.stress_lost_day(cfg, series, [5] * 42, 42) == 7    # the 7th day above 70
+
+
+def test_trap_entries_and_recovery(cfg):
+    st = new_state(cfg)
+    st.day = 42
+    st.log["traps"] = {"cash_low": [10, 11, 12], "long_high": list(range(20, 43))}
+    assert failure.trap_entries(st) == {"cash_low": (10, True), "long_high": (20, False)}
+
+
+def test_rescue_policy_matches_the_policy_until_the_trap(cfg):
+    pcfg = load_policies()
+    for seed in range(6):
+        plain = engine.run(cfg, policies.make("careless", pcfg), seed)
+        entry = plain["trap_entries"].get("cash_low")
+        rescued = engine.run(cfg, policies.make_rescue("careless", pcfg, "cash_low", "day_off", 35), seed)
+        if entry is None or entry[0] >= 35:
+            assert rescued["cash_series"] == plain["cash_series"]
+        else:
+            day = entry[0]
+            assert rescued["cash_series"][:day] == plain["cash_series"][:day]
+            assert rescued["trap_entries"]["cash_low"][0] == day

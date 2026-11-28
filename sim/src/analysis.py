@@ -1,15 +1,17 @@
 """Turn run results into the numbers the report needs: targets (SIM_BASELINE.md §7.6, §9.3, §10.5,
-v0.4), the stress, starting-cash and H searches, effects analysis, sensitivity.
+v0.5), the stress, starting-cash and H searches, effects analysis, sensitivity, and the failure and
+trap analysis (§10.7).
 
 Reading of the targets' wording (listed in the report's Open issues):
 "~a-b%" = the range a-b; "0%" = below 0.5% of runs; "~0%" = at most 2%; "~0-5%" = at most 5%.
 """
-from collections import Counter
+from collections import Counter, defaultdict
 from itertools import combinations
 
 import numpy as np
 
-from .metrics import aggregate
+from . import failure
+from .metrics import GOALS, aggregate
 
 ZERO, NEAR_ZERO = 0.005, 0.02
 
@@ -26,10 +28,10 @@ def at_least(lo):
     return lambda x: x >= lo - 1e-9
 
 
-# (policy, label, metric key, lo, hi): lo/hi give the distance to the target when missed (§9.3, v0.4)
+# (policy, label, metric key, lo, hi): lo/hi give the distance to the target when missed (§9.3, v0.5)
 ENDING_TARGETS = [
     ("imperfect_careful", "Finishes book ~40-50%", "book_finished", 0.40, 0.50),
-    ("imperfect_careful", "Best ~25-35%", "best", 0.25, 0.35),
+    ("imperfect_careful", "Best ~35-45%", "best", 0.35, 0.45),
     ("imperfect_careful", "Good or better ~70-80%", "good_or_better", 0.70, 0.80),
     ("imperfect_careful", "Parents' ending <= 8%", "parents", 0.0, 0.08),
     ("careful", "Parents' ending <= 2%", "parents", 0.0, NEAR_ZERO),
@@ -51,15 +53,18 @@ ENDING_TARGETS = [
 
 # §7.6 stress targets: (policy, label, metric key, lo, hi, scale). `scale` turns a miss into the same
 # units as a share (stress points / 100), so misses can be summed.
-STRESS_TARGETS = [
+STRESS_TARGETS = [   # v0.5
     ("imperfect_careful", "Average T over the run 25-40", "mean_stress", 25, 40, 100),
     ("imperfect_careful", "Median peak T in days 29-35 55-75", "peak_stress_w5_p50", 55, 75, 100),
     ("imperfect_careful", "Misses the stress goal in 10-15% of runs", "stress_goal_missed", 0.10, 0.15, 1),
+    ("imperfect_careful", "S above 30 on >= 3 days of week 5 in >= 60% of runs", "s30_w5_3days", 0.60, 1.0, 1),
     ("careful", "Average T 15-35", "mean_stress", 15, 35, 100),
-    ("careful", "Meets the stress goal in >= 95% of runs", "stress_goal_met", 0.95, 1.0, 1),
+    ("careful", "Meets the stress goal in >= 90% of runs", "stress_goal_met", 0.90, 1.0, 1),
     ("book_heavy", "Average T 20-40", "mean_stress", 20, 40, 100),
+    ("grinder", "Average T 60-85", "mean_stress", 60, 85, 100),
     ("grinder", "L >= 40 on day 42 in >= 80% of runs", "long_end_40", 0.80, 1.0, 1),
     ("grinder", "Fails the stress goal in >= 80% of runs", "stress_goal_missed", 0.80, 1.0, 1),
+    ("grinder", "Median days at T = 100 <= 5 (no plateau)", "days_at_100_p50", 0, 5, 42),
 ]
 
 
@@ -76,6 +81,8 @@ def miss(value, lo, hi):
 
 
 def fmt(key, v):
+    if key == "days_at_100_p50":
+        return f"{v:.0f} days"
     return f"{v:.1f}" if key in ("mean_stress", "peak_stress_w5_p50") else f"{v:.1%}"
 
 
@@ -122,11 +129,11 @@ def check_targets(agg, eff):
                  ", ".join(unsold) + " below 10%" if unsold else "all", not unsold))
     rows.append((MAIN_PLAYER, "Effect boost: average +5-12%", f"{c['avg_effect_boost']:+.1%}", band(0.05, 0.12)(c["avg_effect_boost"])))
     rows.append((MAIN_PLAYER, "Effect boost: last 5 workdays +10-20%", f"{c['end_effect_boost']:+.1%}", band(0.10, 0.20)(c["end_effect_boost"])))
-    for pol in (MAIN_PLAYER, "book_heavy", "grinder"):
-        a = agg[pol]
-        rows.append((pol, "Feedback: a job payment in each of weeks 1-6 in >= 80% of runs",
-                     f"{a['every_week_paid_job']:.0%}", a["every_week_paid_job"] >= FEEDBACK_SHARE))
+    rows.append((MAIN_PLAYER, "Feedback: longest gap without a job payment <= 10 days in >= 80% of runs",
+                 f"{c['pay_gap_le_10']:.0%}", c["pay_gap_le_10"] >= FEEDBACK_SHARE))
     rows.append((MAIN_PLAYER, "Story job accepted in >= 70% of runs (declinable)", f"{c['story_job_taken']:.0%}", c["story_job_taken"] >= 0.70))
+    rows.append((MAIN_PLAYER, "Accepts client C's urgent commission in 50-80% of runs", f"{c['urgent_taken']:.0%}",
+                 band(0.50, 0.80)(c["urgent_taken"])))
     return rows
 
 
@@ -277,3 +284,81 @@ def sensitivity_rank(base, sweep):
 
 def agg_policies(results_by_policy):
     return {p: aggregate(runs) for p, runs in results_by_policy.items()}
+
+
+# --- failure and trap analysis (§10.7) ----------------------------------------------------------
+
+def chain_text(chain_key, days):
+    cause, lifelines, trigger = chain_key
+    parts = [f"first crisis: {cause} (d{days[0]:.0f})"]
+    parts += [f"{name} (d{d:.0f})" for name, d in zip(lifelines, days[1:-1])]
+    parts.append(f"parents: {trigger} (d{days[-1]:.0f})")
+    return " → ".join(parts)
+
+
+def parents_chains(runs, top=5):
+    """The most common causal chains of a policy's parents' runs: [(text, share of parents' runs,
+    share of all runs)], with median days for each step."""
+    chains = [r["parents_chain"] for r in runs if r.get("parents_chain")]
+    groups = defaultdict(list)
+    for c in chains:
+        key = (c["first_cause"], tuple(n for n, _ in c["lifelines"]), c["trigger"])
+        groups[key].append([c["first_crisis_day"] or c["trigger_day"]] + [d for _, d in c["lifelines"]] + [c["trigger_day"]])
+    ranked = sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:top]
+    return [(chain_text(key, np.median(np.array(days), axis=0)), len(days) / len(chains), len(days) / len(runs))
+            for key, days in ranked]
+
+
+def first_causes(runs):
+    """Share of each first-crisis cause among parents' runs."""
+    chains = [r["parents_chain"] for r in runs if r.get("parents_chain")]
+    counts = Counter(c["first_cause"] for c in chains)
+    return {k: v / len(chains) for k, v in counts.most_common()} if chains else {}
+
+
+def cash_path_after_crisis(runs, days=10):
+    """Median cash on each of the first `days` days after a parents' run's first crisis."""
+    paths = [r["parents_chain"]["cash_path"][:days] for r in runs if r.get("parents_chain")]
+    if not paths:
+        return []
+    return [float(np.median([p[i] for p in paths if len(p) > i])) for i in range(max(len(p) for p in paths))]
+
+
+def goals_lost_by_week(runs, weeks=6):
+    """{goal: [share of all runs that lost it for good in week w]}."""
+    out = {}
+    for g in GOALS:
+        days = [r["goal_lost"][g] for r in runs if g in r["goal_lost"]]
+        out[g] = [sum(1 for d in days if (d - 1) // 7 + 1 == w) / len(runs) for w in range(1, weeks + 1)]
+    return out
+
+
+def hardest_days(runs, top=3):
+    """Days on which the most goals are lost for good (goals lost per run on that day)."""
+    counts = Counter(d for r in runs for d in r["goal_lost"].values())
+    return [(day, n / len(runs)) for day, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:top]]
+
+
+def trap_baseline(runs, state):
+    """Entry and natural recovery for one trap state over a policy's runs."""
+    entered = [r for r in runs if state in r["trap_entries"]]
+    early = [r for r in entered if r["trap_entries"][state][0] < failure.ENTRY_BEFORE]
+    good = lambda r: r["tier"] in ("best", "good")  # noqa: E731
+    return {
+        "entered": len(entered) / len(runs), "entered_early": len(early) / len(runs),
+        "entry_day_p50": float(np.median([r["trap_entries"][state][0] for r in entered])) if entered else float("nan"),
+        "recovered": float(np.mean([r["trap_entries"][state][1] for r in early])) if early else float("nan"),
+        "good_or_better": float(np.mean([good(r) for r in early])) if early else float("nan"),
+        "seeds": [r["seed"] for r in early],
+    }
+
+
+def rescue_result(runs, state):
+    if not runs:
+        return {"recovered": float("nan"), "good_or_better": float("nan")}
+    return {"recovered": float(np.mean([state in r["trap_entries"] and r["trap_entries"][state][1] for r in runs])),
+            "good_or_better": float(np.mean([r["tier"] in ("best", "good") for r in runs]))}
+
+
+TRAP_LIMIT = 0.20        # §10.7: a trap if fewer than 20% recover even with the best rescue action
+MIN_TRAP_RUNS = 20       # states entered early in fewer runs are reported but not judged

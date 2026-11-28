@@ -22,10 +22,15 @@ def load_policies(path=POLICIES_PATH):
     return load_yaml(path)
 
 
+def _key(node, key):
+    """Dotted paths index lists by number (e.g. `strain.tiers.0.tense_chance`)."""
+    return int(key) if isinstance(node, list) else key
+
+
 def get_path(cfg, dotted):
     node = cfg
     for key in dotted.split("."):
-        node = node[key]
+        node = node[_key(node, key)]
     return node
 
 
@@ -33,8 +38,8 @@ def set_path(cfg, dotted, value):
     keys = dotted.split(".")
     node = cfg
     for key in keys[:-1]:
-        node = node[key]
-    node[keys[-1]] = value
+        node = node[_key(node, key)]
+    node[_key(node, keys[-1])] = value
 
 
 def with_overrides(cfg, overrides):

@@ -4,13 +4,16 @@
 # week avoided, "stress_per_point" = value of one stress point (S or L) avoided; see sim/src/effect_value.py.
 # v0.4: value-based policies skip an offer when no effect beats the skip reward, and buy a shop item when its
 # value exceeds its price, keeping at least `shop_reserve_days` of costs in cash (sim choice).
+# v0.5: "crisis" = value ($) of closing the whole gap between the policy's projected cash low point and its
+# safety margin `crisis_margin` ($); it replaces round 3's flat "liquidity" weight (spec §8.5).
 # Hours are per day. "eff_margin" = share of planned hours a policy expects to turn into finished work
 # when it checks whether a new job fits (interruptions, stress).
 
 imperfect_careful:
-  # v0.4 (§10.2): careful plus slips under pressure. Everything not listed here is careful's.
+  # v0.5 (§10.2): careful plus slips under pressure. Everything not listed here is careful's.
   inherits: careful
-  pressure_stress: 55         # a day "under pressure" starts with total stress T above this...
+  pressure_stress: 55         # a day "under pressure" starts with total stress T above this, or is a busy day
+                              # (obligations over stress.short.busy_day_threshold in economy.yaml)...
   her_skip_chance: 0.30       # ...or with a deadline at risk: skips a planned weekday evening with her
   pet_drop_chance: 0.20       # ...and drops pet_drop_hours of pet care with this chance
   pet_drop_hours: 0.5
@@ -33,7 +36,8 @@ careful:                      # "ideal careful" (reference) since v0.4
   lifeline_order: [rent_late, early_payment, borrow]
   shop_reserve_days: 14       # buy only if cash stays above this many days of costs
   effect_pick: value          # highest expected value (effect_value.py)
-  value_weights: {money: 1.0, stress_per_point: 2.0, book_per_hour: 15.0, hour: 5.0, risk: 40.0, liquidity: 60.0}
+  crisis_margin: 700          # $ of projected low cash it wants to keep (~14 days of costs)
+  value_weights: {money: 1.0, stress_per_point: 2.0, book_per_hour: 15.0, hour: 5.0, risk: 40.0, crisis: 600.0}
 
 book_heavy:
   weekday_paid_hours: 4.5     # 4-5 h/weekday
@@ -52,7 +56,8 @@ book_heavy:
   lifeline_order: [rent_late, early_payment, borrow]
   shop_reserve_days: 14       # buy only if cash stays above this many days of costs
   effect_pick: value
-  value_weights: {money: 0.6, stress_per_point: 4.0, book_per_hour: 40.0, hour: 5.0, risk: 40.0, liquidity: 60.0}
+  crisis_margin: 700
+  value_weights: {money: 0.6, stress_per_point: 4.0, book_per_hour: 40.0, hour: 5.0, risk: 40.0, crisis: 600.0}
 
 grinder:
   weekday_paid_hours: 9.5     # 9-10 h/weekday + weekends
@@ -77,7 +82,8 @@ grinder:
   shop_reserve_days: 7
   effect_pick: value
   category_only: [efficiency, throughput, rate]   # efficiency/rate only; others get a tiny weight
-  value_weights: {money: 1.0, stress_per_point: 0.3, book_per_hour: 0.0, hour: 2.0, risk: 0.0, liquidity: 0.0}
+  crisis_margin: 350          # keeps a thinner cushion
+  value_weights: {money: 1.0, stress_per_point: 0.3, book_per_hour: 0.0, hour: 2.0, risk: 0.0, crisis: 300.0}
 
 careless:
   weekday_paid_hours: 5.5     # 5-6 h/weekday
@@ -116,4 +122,13 @@ greedy_optimal:
   lifeline_order: [rent_late, early_payment, borrow]
   shop_reserve_days: 7
   effect_pick: value
-  value_weights: {money: 1.0, stress_per_point: 0.0, book_per_hour: 0.0, hour: 0.0, risk: 0.0, liquidity: 0.0}
+  value_weights: {money: 1.0, stress_per_point: 0.0, book_per_hour: 0.0, hour: 0.0, risk: 0.0, crisis: 0.0}
+
+rescue:
+  # Failure analysis (SIM_BASELINE.md §10.7): from the morning after a run first enters a trap state (before
+  # day 35), the policy applies one recovery action for this many days. Simulator-only.
+  day_off: 1                  # take a day off: no paid work and no book
+  decline_jobs: 5             # decline every new offer
+  early_payment: 1            # ask a client to pay early (the lifeline), once, if an invoice is open
+  her_evening: 7              # spend an extra evening with her on her next free evening (or Saturday) within this window
+  skip_book: 5                # no book hours

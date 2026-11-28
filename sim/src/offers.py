@@ -1,4 +1,5 @@
-"""Offers and jobs (SIM_BASELINE.md §3.1-3.3, §3.6): random offers, regular clients, fixed jobs.
+"""Offers and jobs (SIM_BASELINE.md §3.1-3.3, §3.6, §3.8): random offers, regular clients, fixed jobs
+(the day-1 job, the week-2 story job and client C's week-5 urgent commission).
 
 The whole offer stream of a seed is generated up front from its own random streams, so it does
 not depend on what the player does. Effects, reputation and a declined story job then filter it
@@ -25,7 +26,7 @@ class Offer:
     deadline_day: int
     size: str = "small"
     regular: str = None    # "A" / "B" / "C" for regular clients, else None
-    fixed: str = None      # "day1" / "story" for fixed jobs, else None
+    fixed: str = None      # "day1" / "story" / "urgent" for fixed jobs, else None
     needs: str = None      # effect id this offer depends on (extra offers), else None
     rolls: dict = field(default_factory=dict)   # pre-drawn rolls for filters (see offers_for_day)
 
@@ -183,13 +184,27 @@ def regular_offers(cfg, seed, switch_day):
     return out
 
 
+FIXED_SPECS = {"day1": ("day1_job",), "story": ("story_job",), "urgent": ("week5", "urgent_commission")}
+
+
+def fixed_spec(cfg, which):
+    node = cfg
+    for key in FIXED_SPECS[which]:
+        node = node[key]
+    return node
+
+
 def fixed_offer(cfg, seed, which):
+    """The day-1 job, the story job, or client C's urgent commission (a rush job with its own rate
+    bonus on top of C's rate, and a fixed deadline)."""
     w = cfg["work"]
-    spec = cfg["day1_job"] if which == "day1" else cfg["story_job"]
+    spec = fixed_spec(cfg, which)
     regular = spec["client"]
     client = cfg["regular_clients"][regular]["type"]
     rate = base_rate(cfg, client, "standard") * (1 + regular_rate_bonus(cfg, regular))
-    if which == "day1":
+    if which == "urgent":
+        rate *= 1 + spec["rate_bonus"]
+    if which in ("day1", "urgent"):
         deadline = spec["deadline_day"]
     else:
         factor = stream(seed, "story_job").uniform(cfg["offers"]["deadline_factor_min"], cfg["offers"]["deadline_factor_max"])
@@ -197,7 +212,7 @@ def fixed_offer(cfg, seed, which):
     sizes = cfg["offers"]["sizes"]
     size = "large" if spec["words"] >= sizes["large"]["min_words"] else (
         "medium" if spec["words"] >= sizes["medium"]["min_words"] else "small")
-    return Offer(id=which, day=spec["offer_day"], client=client, kind="standard", rush=False,
+    return Offer(id=which, day=spec["offer_day"], client=client, kind="standard", rush=which == "urgent",
                  words=spec["words"], rate=rate, deadline_day=deadline, size=size, regular=regular,
                  fixed=which, rolls=draw_rolls(seed, which))
 
@@ -209,7 +224,7 @@ def generate_stream(cfg, seed):
     by_day = random_offers(cfg, seed, switch_day)
     for offer in regular_offers(cfg, seed, switch_day):
         by_day.setdefault(offer.day, []).append(offer)
-    for which in ("day1", "story"):
+    for which in FIXED_SPECS:
         offer = fixed_offer(cfg, seed, which)
         by_day.setdefault(offer.day, []).insert(0, offer)
     return {"by_day": by_day, "pe_switch_day": switch_day}
@@ -217,10 +232,13 @@ def generate_stream(cfg, seed):
 
 # --- what the player sees today ---------------------------------------------------------------
 
-def visible(cfg, offer, held, story_declined, reputation_until, day, fx):
-    """Filters, in order: effect-only extras, effect thinning, a declined story job, reputation."""
+def visible(cfg, offer, held, story_declined, reputation_until, day, fx, lost_clients=()):
+    """Filters, in order: fixed jobs (always seen), a lost regular client (C after a declined urgent
+    commission), effect-only extras, effect thinning, a declined story job, reputation."""
     if offer.fixed:
         return True
+    if offer.regular in lost_clients:
+        return False
     if offer.needs:
         if offer.needs not in held or offer.rolls["extra"] >= fx.extra_offer_share(cfg, offer.needs):
             return False
@@ -235,7 +253,7 @@ def visible(cfg, offer, held, story_declined, reputation_until, day, fx):
 def offers_for_day(cfg, offer_stream, day, st, fx):
     """The offers the player actually sees today. `fx` is the effects module (avoids an import cycle)."""
     return [o for o in offer_stream["by_day"].get(day, [])
-            if visible(cfg, o, st.held, st.story_declined, st.reputation_until, day, fx)]
+            if visible(cfg, o, st.held, st.story_declined, st.reputation_until, day, fx, st.lost_clients)]
 
 
 def accept(cfg, offer, st, fx):

@@ -35,6 +35,10 @@ def new_log():
         "shop_buys": [], "pool_exhausted": 0, "regular_jobs": Counter(), "synergy_days": Counter(),
         "her_skipped_weeks": set(), "effect_time_hours": 0.0, "overlap_hours": Counter(),
         "long_events": Counter(), "skips": [], "slips": Counter(),
+        # v0.5
+        "short_events": Counter(), "value": [], "obligations": [], "tense_days": [], "unsettled_days": 0,
+        "her_weeks_lost_to_tense": 0, "week5": {}, "crisis_causes": {}, "traps": {}, "goal_lost": {},
+        "late_days": [], "deficit_day_list": [],
     }
 
 
@@ -51,6 +55,13 @@ class State:
     high_stress_streak: int = 0
     short_night_streak: int = 0
     long_events: list = field(default_factory=list)   # today's L events [(label, delta)], cleared nightly
+    short_events: list = field(default_factory=list)  # today's S events [(label, delta)], cleared nightly
+    morning_stress: float = 0.0       # T at the start of today (strain tiers, slips)
+    late_noticed_today: int = 0       # payments noticed late today
+    deferred_paid_today: bool = False # today's flags for crisis causes (failure.py); reset nightly
+    ill_today: bool = False
+    repaid_today: bool = False
+    weekly_states: dict = field(default_factory=dict)   # weekly trap states, set at each week's end
     stress_today: float = 0.0         # today's T as recorded at the end of the day
     last_sleep_cut: float = 0.0
     jobs: list = field(default_factory=list)          # accepted, not yet delivered
@@ -60,6 +71,8 @@ class State:
     reputation_until: dict = field(default_factory=dict)   # rep key -> last cool day
     story_declined: bool = False
     story_decision: str = None        # "taken" / "declined" / "forced" once offered
+    urgent_decision: str = None       # client C's week-5 urgent commission: "taken" / "declined" / "forced"
+    lost_clients: set = field(default_factory=set)         # regular clients whose offers stopped (C, if declined)
     termbase_clients: set = field(default_factory=set)     # regular clients already set up in the termbase
     held: list = field(default_factory=list)          # effect ids, in pick order
     effect_day: dict = field(default_factory=dict)    # effect id -> day acquired
@@ -67,8 +80,10 @@ class State:
     lifelines_used: list = field(default_factory=list)
     parents_day: int = None
     parents_reason: str = None        # "loan" / "floor"
-    week_evenings: int = 0
-    week_half_days: int = 0
+    week_evenings: float = 0     # evening credit this week (a tense evening counts half)
+    week_half_days: float = 0
+    week_tense_lost: float = 0.0      # evening credit lost to tense evenings this week
+    her_deadline_missed: bool = False # her deadline evening (day 33) missed
     rel_missed_streak: int = 0
     pet_deficit_weighted: float = 0.0    # deficit days, weighted (walk routine doubles skipped walks)
     pet_deficit_before_bill: float = 0.0
@@ -90,6 +105,9 @@ class State:
 
     def add_long(self, label, delta):
         self.long_events.append((label, delta))
+
+    def add_short(self, label, delta):
+        self.short_events.append((label, delta))
 
     @property
     def parents(self):

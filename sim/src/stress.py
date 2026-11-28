@@ -1,12 +1,14 @@
-"""Stress v0.4 (SIM_BASELINE.md §7): two layers, short-term S and long-term L. Total T = min(max, S + L).
+"""Stress v0.5 (SIM_BASELINE.md §7): two layers, short-term S and long-term L. Total T = min(max, S + L).
 
 One day, in order (`end_of_day`):
- 1. S changes by the day's drivers (`short_delta`): work, sleep, deadlines, rush, interruptions,
-    leisure, her, book, effects.
+ 1. S changes by the day's drivers (`short_delta`): work, a busy day, sleep, deadlines, rush,
+    interruptions, leisure, her, book, effects, and the day's S events (the creature falls ill, a late
+    payment, a tense evening), which the engine collects like the L events.
  2. L changes by the day's situation (`long_delta`) and by the day's events (payments, rent, the
     loan, milestones, ...), which the engine collects in a list as it goes.
  3. Conversion (§7.4): if S > threshold, a share of the excess moves from S to L; if S has been
-    above the sustained level for N days in a row, L grows from the Nth day on.
+    above the sustained level for N days in a row, L grows from the Nth day on. Together they add at
+    most `daily_cap` to L per day ("too much" first; S keeps what didn't move).
  4. Calm-day recovery: -1 L when the day ends with S below the calm level.
 The day's T is recorded here (before sleep). Then the night's sleep lowers S by a share
 (`sleep_recovery`), so the next morning starts lower; efficiency and illness use that morning T.
@@ -24,11 +26,13 @@ class ShortDay:
     deadlines_tomorrow: int = 0      # non-rush jobs due tomorrow with work remaining
     rush_deadlines_tomorrow: int = 0
     rush_in_progress: bool = False
-    rush_extra: float = 0.0          # extra S/day while a rush job is in progress (rush specialist)
+    rush_extra: float = 0.0          # extra S/day while a rush job is in progress (rush specialist +, night owl -)
+    obligations: float = 0.0         # planned hours: paid + book + pet care + her + fixed events (busy-day rule)
     bad_interruption: bool = False
     leisure_hours: float = 0.0       # free time (not her), already capped at day.leisure_hours_cap
     leisure_multiplier: float = 1.0
     her_hours: float = 0.0           # time with her, without the quiet-company overlap
+    her_crunch_evening: bool = False # a weekday evening in her crunch weeks (she's stressed too: less relief)
     book_hours: float = 0.0          # book hours with the normal relief
     book_relief_per_hour: float = None  # None = config default (effects may change it)
     overlap_hours: float = 0.0       # quiet-company hours: book with her
@@ -36,6 +40,7 @@ class ShortDay:
     session_hours: float = 0.0       # writing-group session hours (book hours with their own relief)
     session_relief_per_hour: float = 0.0
     extra_relief: float = 0.0        # from effects (positive number = less S)
+    events: float = 0.0              # sum of the day's S events (pet ill, late payment, tense evening)
 
 
 @dataclass
@@ -58,6 +63,7 @@ class Levels:
     sustained_streak: int = 0        # days in a row ending with S above the sustained level
     conversions: int = 0             # days with an S -> L conversion ("too much")
     converted: float = 0.0           # S moved into L, in total
+    cap_hits: int = 0                # days on which the daily conversion cap limited L's gain
 
     @property
     def total(self):
@@ -84,17 +90,18 @@ def short_delta(cfg, d: ShortDay):
     if d.short_night_streak > 1:
         delta += s["consecutive_short_night"]
     delta += d.deadlines_tomorrow * s["deadline_tomorrow"] + d.rush_deadlines_tomorrow * s["deadline_tomorrow_rush"]
-    delta += s["rush_in_progress"] + d.rush_extra if d.rush_in_progress else 0
+    delta += max(0.0, s["rush_in_progress"] + d.rush_extra) if d.rush_in_progress else 0
+    delta += max(0.0, d.obligations - s["busy_day_threshold"]) * s["busy_day_hour"]
     delta += s["bad_interruption"] if d.bad_interruption else 0
     delta -= leisure_relief(cfg, d.leisure_hours, d.leisure_multiplier)
-    delta += d.her_hours * s["her_hour"]
+    delta += d.her_hours * (s["her_crunch_hour"] if d.her_crunch_evening else s["her_hour"])
     book_relief = -s["book_hour"] if d.book_relief_per_hour is None else d.book_relief_per_hour
     delta -= d.book_hours * book_relief
     delta -= d.overlap_hours * d.overlap_relief
     delta -= d.session_hours * d.session_relief_per_hour
     delta += s["no_paid_work_day"] if d.paid_hours <= 0 else 0
     delta -= d.extra_relief
-    return delta
+    return delta + d.events
 
 
 def long_delta(cfg, d: LongDay):
@@ -116,18 +123,27 @@ def long_delta(cfg, d: LongDay):
 
 
 def convert(cfg, lv: Levels):
-    """§7.4: too much S moves into L; S high for too long adds L."""
+    """§7.4: too much S moves into L; S high for too long adds L. L gains at most `daily_cap` a day
+    from both rules together: "too much" is applied first and moves only what fits under the cap
+    (S keeps the rest); the sustained rule gets what is left of the cap."""
     c = cfg["stress"]["conversion"]
+    room = c["daily_cap"]
     excess = lv.short - c["threshold"]
+    wanted = 0.0
     if excess > 0:
-        moved = excess * c["share"]
+        wanted = excess * c["share"]
+        moved = min(wanted, room)
         lv.short -= moved
         lv.long = clamp(cfg, lv.long + moved)
         lv.conversions += 1
         lv.converted += moved
+        room -= moved
     lv.sustained_streak = lv.sustained_streak + 1 if lv.short > c["sustained_level"] else 0
     if lv.sustained_streak >= c["sustained_days"]:
-        lv.long = clamp(cfg, lv.long + c["sustained_per_day"])
+        wanted += c["sustained_per_day"]
+        lv.long = clamp(cfg, lv.long + min(c["sustained_per_day"], room))
+    if wanted > c["daily_cap"] + 1e-9:
+        lv.cap_hits += 1
 
 
 def end_of_day(cfg, lv: Levels, short: ShortDay, long: LongDay):

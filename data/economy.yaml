@@ -1,7 +1,8 @@
-# Paws & Paychecks — economy config (spec v0.4)
+# Paws & Paychecks — economy config (spec v0.5)
 #
 # Single source of tunable numbers for the economy simulator (sim/) and, later, the game.
-# Values come from design/SIM_BASELINE.md (v0.4); "tuned" marks values the round-3 searches moved (spec value given).
+# Values come from design/SIM_BASELINE.md (v0.5); "tuned" marks values the round-4 searches moved (spec value given).
+# Stress numbers were reset to the v0.4 spec values before the round-4 search (spec §7.1, §10.1).
 # Values marked "(sim choice)" are numbers the spec left open; the simulator picked a simple value. Those choices
 # are listed under "Open issues" in sim/reports/SIM_REPORT.md.
 # Money is US dollars. Time is hours or days (day 1 = Monday).
@@ -151,13 +152,13 @@ costs:
   illness_cost_max: 80
 
 start:
-  cash: 1500                  # cash after day-1 rent ($). Starting-cash search result (round 3), see report §1
+  cash: 1500                  # cash after day-1 rent ($). Round-3 search result; re-searched in round 4 (report §1)
   stress_short: 5             # short-term stress S at the start (the move has just happened)
-  stress_long: 25             # long-term stress L at the start [tuned round 3; spec 10]
+  stress_long: 10             # long-term stress L at the start (spec value; round 3 had tuned it to 25)
 
 book:
   words_per_hour: 150         # literary throughput
-  remaining_hours: 62.5       # H: hours of book work left at the start (tuned round 3, was 67.5; see report §1)
+  remaining_hours: 62.5       # H: hours of book work left at the start (round 3: 62.5; re-tuned in round 4, report §1)
   remaining_hours_variation: 0.05   # remaining work varies +-this share per run (uniform)
   total_hours_reference: 215  # (sim choice) whole-book size in hours, only to state the implied starting progress
   milestones: 3               # equal milestones; finishing all by day 42 = book finished
@@ -183,47 +184,57 @@ stress:                       # spec §7 (v0.4): two layers. Total T = min(max, 
     consecutive_short_night: 3  # +S extra per consecutive short night after the first
     deadline_tomorrow: 5      # +S per job due tomorrow with work remaining
     deadline_tomorrow_rush: 8 # ...if it's a rush job
-    rush_in_progress: 3       # +S per day while any rush job is in progress
+    rush_in_progress: 3       # +S per day while any rush job is in progress (client C's urgent commission counts)
+    busy_day_threshold: 13    # a day whose planned obligations (paid + book + pet care + her + fixed events) exceed this many hours...
+    busy_day_hour: 1          # ...adds this much S per hour over it (v0.5; tune)
+    pet_ill: 6                # +S once when the creature falls ill (week 5; v0.5)
+    payment_late: 3           # +S once when a payment doesn't arrive on its expected day (plus long.payment_late; v0.5)
+    tense_evening: 3          # +S per tense evening with her (strain; v0.5)
     borrow_once: 10           # +S once when borrowing from her (the sting of asking)
     bad_interruption: 2       # +S for a bad interruption
     bad_interruption_chance: 0.25  # (sim choice) chance per workday that one of the day's interruptions is bad
-    sleep_recovery_full: 0.4 # each night: S falls by this share with a full night (>= default_sleep_hours)... [tuned round 3; spec 0.30]
-    sleep_recovery_short: 0.1  # ...and by this share with less sleep (tune) [tuned round 3; spec 0.15]
+    sleep_recovery_full: 0.30 # each night: S falls by this share with a full night (>= default_sleep_hours)...
+    sleep_recovery_short: 0.15 # ...and by this share with less sleep (tune)
     leisure_first_hours: 2    # the first N leisure hours of a day relieve...
     leisure_first_hour: -2    # ...this much per hour...
     leisure_later_hour: -1    # ...later leisure hours this much (up to day.leisure_hours_cap)
     her_hour: -2              # per hour with her
+    her_crunch_hour: -1       # per hour with her on her crunch-week weekday evenings (she's stressed too; v0.5)
     book_hour: -2             # per book hour (was -2.5)
     no_paid_work_day: -6      # a day with no paid work
   long:                       # long-term stress L: the situation (Δ L)
     runway_low_days: 14       # cash below this many days of costs...
-    runway_low: 2             # ...+L per day [tuned round 3; spec 1]
+    runway_low: 1             # ...+L per day
     runway_very_low_days: 7   # cash below this many days of costs...
-    runway_very_low: 3        # ...+L per day (instead of runway_low) [tuned round 3; spec 2]
+    runway_very_low: 2        # ...+L per day (instead of runway_low)
     rent_window_days: 5       # rent due within this many days and cash below the rent...
-    rent_due: 6               # ...+L per day [tuned round 3; spec 2]
+    rent_due: 2               # ...+L per day
     loan_open: 2              # +L per day while her loan is open
     her_week_missed: 6        # +L once for a week with her needs not met
-    her_crunch_day: 4         # +L per day in her crunch weeks [tuned round 3; spec 1]
+    her_crunch_day: 1         # +L per day in her crunch weeks
     pet_deficit_day: 1        # +L per pet-care deficit day
     pet_event_start: 8        # +L when the week-5 illness/transformation starts...
     pet_bill_paid: -4         # ...and this when its bill is paid
     pe_switch: 5              # +L once when client A switches to post-editing ("the weather")
     payment_late: 3           # +L once when a payment doesn't arrive on its expected day
-    payment_arrives: -0.5     # per payment that arrives... [tuned round 3; spec -2]
+    payment_arrives: -2       # per payment that arrives...
     payment_relief_max: 4     # ...at most this much relief per day
     rent_paid: -5             # rent paid
     loan_repaid: -10          # her loan repaid in full
     her_good_week: -3         # at the end of a week with her needs met
-    book_milestone: -10       # per book milestone [tuned round 3; spec -8]
+    tense_evening: 1          # +L per tense evening with her (strain; v0.5)
+    urgent_declined: 4        # +L once when client C's week-5 urgent commission is declined (a regular client lost; v0.5)
+    her_deadline_missed: 4    # +L once when her deadline evening (day 33) is missed (v0.5)
+    book_milestone: -8        # per book milestone
     calm_day: -1              # on a day ending with S below calm_day_below...
     calm_day_below: 40
   conversion:                 # spec §7.4: S turning into L (tune)
-    threshold: 40             # at the end of a day, if S > this... [tuned round 3; spec 60]
-    share: 0.5               # ...this share of the excess moves from S to L [tuned round 3; spec 0.25]
+    threshold: 60             # at the end of a day, if S > this...
+    share: 0.25               # ...this share of the excess moves from S to L
     sustained_level: 45       # if S > this...
     sustained_days: 3         # ...for this many days in a row, from the last of them...
     sustained_per_day: 2      # ...L gains this much per day
+    daily_cap: 4              # L gained from conversion (both rules together) is at most this much per day (v0.5; tune)
   sleep_cut_efficiency: 0.05  # next-day efficiency lost per hour of sleep cut
   efficiency_threshold: 50    # above this total stress T, efficiency drops...
   efficiency_per_point: 0.01  # ...by this much per point
@@ -239,6 +250,33 @@ her:
   half_day_hours: 4                   # a weekend half-day counts if at least this long
   evenings_needed: 3                  # need: this many evenings per week...
   evenings_with_half_day: 2           # ...or this many evenings plus a weekend half-day
+
+strain:                       # spec §7.7 (v0.5): high stress strains her and the creature. Tiers by total stress T at the start of the day
+  tiers:                      # T above `above` (and up to the next tier): chance an evening with her is tense, pet-care need added (h)
+    - {above: 60, tense_chance: 0.25, pet_extra_hours: 0.25}
+    - {above: 75, tense_chance: 0.40, pet_extra_hours: 0.5}
+  tense_counts_as: 0.5        # a tense evening (or weekend half-day) counts as this much toward the weekly need
+
+week5:                        # spec §3.8 (v0.5): fixed week-5 pressure (the convergence week)
+  urgent_commission:          # client C's urgent commission
+    client: C
+    offer_day: 29
+    deadline_day: 32          # end of day 32
+    words: 4000               # ~13 h
+    rate_bonus: 0.25          # rate +25% over C's normal rate
+    always_taken: false       # variant switch: true = forced accept; false = the policy decides
+    # declining: C's offers stop for the rest of the run, and stress.long.urgent_declined; pays on C's terms (10 days)
+  illness:                    # the creature's illness (the week-5 transformation; bill and +8 L in costs / stress.long)
+    vet_visit_day: 30
+    vet_visit_hours: 3        # a fixed 3 h block on the vet-visit day
+    care_days: [30, 33]       # first and last day of extra care
+    extra_care_hours: 1.5     # pet-care need added per day while ill
+    deficit_weight: 2         # a pet-care deficit day counts this much while ill
+    broken_night_day: 30      # the night of this day is broken...
+    broken_night_hours: 2     # ...this many hours of sleep lost (counted as cut sleep)
+  her_deadline_evening:
+    day: 32                   # Thursday of week 5 (owner decision 2026-11-28; the spec's "day 33" is a Friday): she asks him to be there that evening; she is free that evening
+    min_hours: 2              # at least this long; missing it counts as a missed week (+ stress.long.her_deadline_missed)
 
 pet:
   care_hours:                 # daily care need by stage: from day -> hours/day
@@ -263,7 +301,7 @@ effects:
   offer_size: 3               # pick 1 of this many
   weekly_reflection_days: [7, 14, 21, 28, 35]   # guaranteed offers (end of weeks 1-5)
   work_milestone_every: 12    # an offer every Nth completed paid job (was 8)
-  skip_long_relief: 3         # skipping an offer ("keeping life simple") lowers L by this much (tune)
+  skip_long_relief: 5         # skipping an offer ("keeping life simple") lowers L by this much (tune; was 3, round-3 overlay)
   size_scale: 1.0             # multiplier on all effect up/downsides (sensitivity sweep; not prices or time costs)
   late_offer_from_day: 22     # from this day, efficiency/throughput effects are drawn...
   late_offer_efficiency_weight: 0.5   # ...with this relative weight
@@ -284,7 +322,7 @@ effects:
     deep_focus:       {category: efficiency, book_speed: true, single_bonus: 0.08, multi_penalty: 0.06}
     context_switcher: {category: efficiency, multi_bonus: 0.07, single_penalty: 0.05}
     morning_person:   {category: efficiency, morning_bonus: 0.08, evening_penalty: 0.06}
-    night_owl:        {category: efficiency, evening_bonus: 0.10, morning_penalty: 0.05}
+    night_owl:        {category: efficiency, evening_bonus: 0.10, morning_penalty: 0.05, rush_stress_reduction: 2}   # rush jobs add 2 S/day less (v0.5)
     pomodoro:         {category: efficiency, short_day_bonus: 0.06, short_day_max_hours: 7, evening_penalty: 0.06}
     sunday_planning:  {category: efficiency, bonus: 0.05, time_sunday: 1}
     coworking:        {category: efficiency, shop: true, bonus: 0.06, pet_interruption_reduction: 0.50, price_per_week: 60, extra_pet_care_hours: 0.5}
@@ -296,7 +334,7 @@ effects:
     pe_veteran:       {category: throughput, book_speed: true, pe_bonus: 0.15, standard_efficiency_penalty: 0.04, book_penalty: 0.05}
     # rate and clients
     direct_network:   {category: rate, direct_offer_multiplier: 2.0, revision_hours: 1}
-    specialist_niche: {category: rate, standard_rate_bonus: 0.15, random_offer_drop: 0.20}
+    specialist_niche: {category: rate, standard_rate_bonus: 0.12, random_offer_drop: 0.20}   # was 0.15 (round-3 overlay)
     rush_specialist:  {category: rate, rush_offer_multiplier: 2.0, rush_rate_multiplier: 1.4, rush_extra_stress: 2}
     loyal_client:     {category: rate, regular_job_multiplier: 1.5, regular_rate_penalty: 0.10}
     # cash flow and money
@@ -312,14 +350,14 @@ effects:
     standing_desk:    {category: stress, shop: true, work_hour_over: 1, price: 150}
     # her
     shared_calendar:  {category: her, crunch_evenings: [2, 4, 5]}   # (sim choice) adds Friday
-    sunday_brunch:    {category: her, half_day_hours: 2, price_per_use: 25}   # was 3 h
+    sunday_brunch:    {category: her, half_day_hours: 2, price_per_use: 25, long_relief: 2}   # 2 h counts as a half-day; -2 L per brunch (v0.5)
     quiet_company:    {category: her, book_speed: true, overlap_hours: 1, overlap_relief: 1}
     evening_walks:    {category: her, overlap_hours: 1, extra_pet_care_hours: 0.25}
     # the creature
     walk_routine:     {category: pet, pet_hour_relief: 1, skipped_walk_deficit_weight: 2}
     reading_aloud:    {category: pet, book_speed: true, overlap_hours: 0.5, book_relief_extra: 0.5, overlap_speed_penalty: 0.10}
-    neighbor_sitter:  {category: pet, help_hours_next_sunday: 2}   # no money cost; 2 h of help the following Sunday per use
-    puppy_class:      {category: pet, shop: true, care_reduction: 0.5, from_day: 14, time_saturday: 2, saturday_weeks: [2, 3, 4], price: 120}
+    neighbor_sitter:  {category: pet, help_hours_next_sunday: 1}   # no money cost; 1 h of help the following Sunday per use (v0.5; was 2)
+    puppy_class:      {category: pet, shop: true, care_reduction: 0.5, from_day: 14, time_saturday: 2, saturday_weeks: [2, 3, 4], price: 60}   # was 120 (round-3 overlay)
     sturdy_toys:      {category: pet, shop: true, damage_factor: 0.5, price: 40}
     # the book
     margin_notes:     {category: book, book_speed: true, book_bonus: 0.08, book_hour_relief: 1.5}

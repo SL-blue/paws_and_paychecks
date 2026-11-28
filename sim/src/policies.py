@@ -9,9 +9,15 @@ For every policy: the day-1 job is always taken (engine), the story job is a dec
 (`decide_story`), her loan is repaid as soon as cash allows (`loan_repayment`), borrowing is
 always the last lifeline. Value-based policies rate effects with effect_value.py, skip an offer
 when no effect beats the skip reward, and buy a shop item when its value exceeds its price (v0.4).
-ImperfectCareful (v0.4) is careful plus slips under pressure.
+ImperfectCareful (v0.4) is careful plus slips under pressure; in v0.5 busy days (planned
+obligations over the busy-day threshold) count as pressure too. Client C's week-5 urgent commission
+is decided like the story job (`decide_urgent`). Pet care includes the week-5 illness care and the
+unsettled creature's extra need, which every policy sees from its own stress.
+
+RescuePolicy (failure analysis, §10.7) wraps a player policy: from the morning after the run first
+enters a trap state (before day 35), it applies one simple recovery action for a few days.
 """
-from . import costs, effect_value, effects, offers, stress, time_demands
+from . import costs, effect_value, effects, lifelines, offers, stress, time_demands
 from . import game_calendar as cal
 from .rng import stream
 from .state import Plan
@@ -60,6 +66,9 @@ class Policy:
     def start(self, cfg, st, seed, offer_stream):
         pass
 
+    def morning(self, cfg, st):
+        """Called before each day (only RescuePolicy acts here)."""
+
     # hours this policy plans to work on a day (without "behind schedule" extras)
     def planned_paid(self, day):
         return self.p["weekend_paid_hours"] if cal.is_weekend(day) else self.p["weekday_paid_hours"]
@@ -92,6 +101,10 @@ class Policy:
         allows itself when behind (planned + extra), not only its planned hours."""
         return self.fits(cfg, st, st.jobs + [offer_as_job(cfg, st, offer)], self.capped(cfg, st, self.max_paid))
 
+    def decide_urgent(self, cfg, st, offer):
+        """Client C's urgent commission (§3.8): hard to refuse, so the same check as the story job."""
+        return self.decide_story(cfg, st, offer)
+
     # day plan
     def paid_hours_today(self, cfg, st):
         eff = planning_efficiency(cfg, st, self.p["eff_margin"])
@@ -111,7 +124,8 @@ class Policy:
         return self.p["sleep_hours"] - (self.p.get("cut_sleep_when_behind", 0) if behind else 0)
 
     def pet_need(self, cfg, st, coworking):
-        return time_demands.pet_care_need(cfg, st.day, effects.pet_need_change(cfg, st.held, st.day, coworking))
+        return time_demands.pet_care_need(cfg, st.day, effects.pet_need_change(cfg, st.held, st.day, coworking),
+                                          st.morning_stress)
 
     def pet_today(self, cfg, st, coworking):
         return self.pet_need(cfg, st, coworking)
@@ -193,15 +207,19 @@ class Careful(Policy):
 
 
 class ImperfectCareful(Careful):
-    """Careful plus realistic slips under pressure (§10.2):
-    - on a day starting with T above `pressure_stress`, or with a deadline at risk, it skips a
-      planned weekday evening with her with `her_skip_chance`, and drops `pet_drop_hours` of pet
-      care with `pet_drop_chance`;
+    """Careful plus realistic slips under pressure (§10.2, v0.5):
+    - on a day starting with T above `pressure_stress`, or whose planned obligations exceed the
+      busy-day threshold (§7.2), or with a deadline at risk, it skips a planned weekday evening with
+      her with `her_skip_chance`, and drops `pet_drop_hours` of pet care with `pet_drop_chance`;
     - with `job_slip_chance` per week it accepts one job that doesn't fit its schedule check."""
+
+    def under_pressure(self, cfg, st, plan):
+        busy = time_demands.obligations(cfg, plan, st.day) > cfg["stress"]["short"]["busy_day_threshold"] + 1e-9
+        return st.stress > self.p["pressure_stress"] or busy or self.behind_today
 
     def plan_day(self, cfg, st):
         plan = super().plan_day(cfg, st)
-        if st.stress <= self.p["pressure_stress"] and not self.behind_today:
+        if not self.under_pressure(cfg, st, plan):
             return plan
         rng = self.rng(st, "slip")
         her_roll, pet_roll = rng.random(), rng.random()
@@ -262,6 +280,9 @@ class Careless(Policy):
 
     def decide_story(self, cfg, st, offer):
         return self.rng(st, "story").random() < self.p["accept_chance"]
+
+    def decide_urgent(self, cfg, st, offer):
+        return self.rng(st, "urgent").random() < self.p["accept_chance"]
 
     def paid_hours_today(self, cfg, st):
         if cal.is_weekend(st.day) or not st.jobs:
@@ -350,6 +371,9 @@ class GreedyCandidate(Policy):
     def decide_story(self, cfg, st, offer):
         return offer.id in self.planned_ids
 
+    def decide_urgent(self, cfg, st, offer):
+        return offer.id in self.planned_ids
+
     def paid_hours_today(self, cfg, st):
         total = sum(job_hours(cfg, st, j, self.p["eff_margin"]) for j in st.jobs)
         return min(self.capped(cfg, st, self.planned_paid)(st.day), total), False
@@ -365,6 +389,56 @@ class GreedyCandidate(Policy):
 
     def her_today(self, cfg, st):
         return 0.0
+
+
+class RescuePolicy:
+    """Failure analysis (§10.7): a player policy that switches to one recovery action for a few days,
+    from the morning after the run first enters `state` (only if that is before `before_day`).
+    Until then it behaves exactly like the wrapped policy, so the run is the same up to the entry.
+    Actions (lengths in data/policies.yaml `rescue`): day_off (no paid work or book), decline_jobs
+    (accept no new offers), early_payment (ask a client to pay early, once), her_evening (an extra
+    evening with her on her next free evening), skip_book (no book hours)."""
+    uses_foresight = False
+    ACTIONS = ("day_off", "decline_jobs", "early_payment", "her_evening", "skip_book")
+
+    def __init__(self, inner, state, action, rescue_cfg, before_day):
+        self.inner, self.state, self.action = inner, state, action
+        self.days, self.before = rescue_cfg[action], before_day
+        self.start_day, self.her_done = None, False
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def active(self, st):
+        return self.start_day is not None and self.start_day <= st.day < self.start_day + self.days
+
+    def morning(self, cfg, st):
+        entered = st.log["traps"].get(self.state)
+        if self.start_day is None and entered and entered[0] < self.before:
+            self.start_day = st.day
+            if self.action == "early_payment" and lifelines.available(st, st.day, "early_payment"):
+                lifelines.early_payment(cfg, st, st.day)
+                st.log["rescue_early_payment"] = st.day
+
+    def choose_offers(self, cfg, st, seen):
+        if self.action == "decline_jobs" and self.active(st):
+            return []
+        return self.inner.choose_offers(cfg, st, seen)
+
+    def plan_day(self, cfg, st):
+        plan = self.inner.plan_day(cfg, st)
+        if not self.active(st):
+            return plan
+        if self.action == "day_off":
+            plan.paid_hours = plan.book_hours = 0.0
+        elif self.action == "skip_book":
+            plan.book_hours = 0.0
+        elif self.action == "her_evening" and not self.her_done:
+            free = time_demands.her_available_evening(cfg, st.day, effects.crunch_evenings(cfg, st.held))
+            if (free or cal.weekday(st.day) == 6) and plan.her_hours < cfg["her"]["evening_hours"]:
+                plan.her_hours = cfg["her"]["evening_hours"]
+                self.her_done = True
+        return plan
 
 
 POLICY_CLASSES = {"imperfect_careful": ImperfectCareful, "careful": Careful, "book_heavy": BookHeavy,
@@ -390,4 +464,8 @@ def greedy_candidates(policies_cfg):
                 yield GreedyCandidate("greedy_optimal", p, wd, we, sl)
 
 
-__all__ = ["make", "greedy_candidates"]
+def make_rescue(name, policies_cfg, state, action, before_day):
+    return RescuePolicy(make(name, policies_cfg), state, action, policies_cfg["rescue"], before_day)
+
+
+__all__ = ["make", "make_rescue", "greedy_candidates"]
