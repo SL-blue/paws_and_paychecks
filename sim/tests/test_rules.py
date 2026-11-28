@@ -871,3 +871,15 @@ def test_rescue_policy_matches_the_policy_until_the_trap(cfg):
             day = entry[0]
             assert rescued["cash_series"][:day] == plain["cash_series"][:day]
             assert rescued["trap_entries"]["cash_low"][0] == day
+
+
+def test_overflow_keeps_a_planned_deadline_evening(cfg):
+    day = cfg["week5"]["her_deadline_evening"]["day"]
+    assert engine.trim_order(cfg, day, 2.0) == ("book_hours", "paid_hours", "her_hours")
+    assert engine.trim_order(cfg, day, 0.0)[0] == "her_hours"
+    assert engine.trim_order(cfg, day - 1, 2.0)[0] == "her_hours"
+    st = new_state(cfg)
+    st.day = day
+    plan = engine.Plan(paid_hours=10, book_hours=2, pet_hours=1.5, her_hours=2, sleep_hours=8)
+    engine.fit_plan(cfg, st, plan, day, napped=False)
+    assert plan.her_hours == 2 and plan.book_hours == 0

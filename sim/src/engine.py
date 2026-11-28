@@ -16,7 +16,7 @@ payment, a tense evening) with `st.add_short`; both are applied in step 12. Afte
 failure-analysis bookkeeping (`failure.track_day`: trap states, goals lost, money value) runs.
 
 v0.5 week 5 (§3.8): client C's urgent commission is a fixed offer (day 29); the creature's illness
-adds a vet visit (fixed hours), extra care and a broken night; her deadline evening is day 33.
+adds a vet visit (fixed hours), extra care and a broken night; her deadline evening is day 32 (owner decision; the spec says day 33).
 Strain (§7.7): the morning's T sets the chance an evening with her is tense and the extra care need.
 """
 from . import book as book_mod
@@ -163,10 +163,19 @@ def pet_change(cfg, st, plan, day):
     return effects.pet_need_change(cfg, st.held, day, plan.coworking)
 
 
+def trim_order(cfg, day, planned_her):
+    """What overflow cuts, in order: her time, then book, then paid work. A planned deadline
+    evening with her (§3.8) is kept: that day, book and paid work go first."""
+    spec = cfg["week5"]["her_deadline_evening"]
+    if day == spec["day"] and planned_her >= spec["min_hours"] - 1e-9:
+        return ("book_hours", "paid_hours", "her_hours")
+    return ("her_hours", "book_hours", "paid_hours")
+
+
 def fit_plan(cfg, st, plan, day, napped):
     """Fit the plan into 24 hours. Effect time comes from free time first, then paid time; any
-    other overflow trims her time, then book, then paid work. Returns a dict with the day's
-    leisure, overlaps and pet care given."""
+    other overflow is cut in `trim_order`. Returns a dict with the day's leisure, overlaps and
+    pet care given."""
     cap_paid = effects.max_paid_hours(cfg, st.held)
     if cap_paid is not None:
         plan.paid_hours = min(plan.paid_hours, cap_paid)
@@ -193,7 +202,7 @@ def fit_plan(cfg, st, plan, day, napped):
     if over > 0:
         take = min(over, effect_time, plan.paid_hours)
         plan.paid_hours -= take
-        for attr in ("her_hours", "book_hours", "paid_hours"):
+        for attr in trim_order(cfg, day, planned_her):
             over = used(*overlaps()) - 24
             if over <= 0:
                 break

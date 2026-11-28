@@ -83,7 +83,7 @@ class State:
     week_evenings: float = 0     # evening credit this week (a tense evening counts half)
     week_half_days: float = 0
     week_tense_lost: float = 0.0      # evening credit lost to tense evenings this week
-    her_deadline_missed: bool = False # her deadline evening (day 33) missed
+    her_deadline_missed: bool = False # her deadline evening (day 32) missed
     rel_missed_streak: int = 0
     pet_deficit_weighted: float = 0.0    # deficit days, weighted (walk routine doubles skipped walks)
     pet_deficit_before_bill: float = 0.0

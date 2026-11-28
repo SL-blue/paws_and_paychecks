@@ -437,7 +437,7 @@ def section_clients(results, notes, matrix):
 # --- week 5 ------------------------------------------------------------------------------------------
 
 EVENTS = (("urgent", "Client C's urgent commission"), ("illness", "The creature's illness care (days 30-33)"),
-          ("her_evening", "Her deadline evening (day 33)"))
+          ("her_evening", "Her deadline evening (day 32)"))
 
 
 def week5_event_rows(a):
