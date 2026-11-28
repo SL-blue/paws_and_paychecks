@@ -83,6 +83,16 @@ To change a decision, don't delete the old line. Add a new one and mark the old 
 - 2026-11-27 — Book-heavy targets: finishes the book in nearly every run, and its good-or-better rate equals its best rate — a player who commits to the book should finish it; its risk is money, not the book.
 - 2026-11-27 — The week-2 story job shrinks (~9,000 words); the payment gap in weeks 2–4 is accepted as the intended squeeze — the job still lands in week 5, but leaves room for small jobs around it.
 
+### Week 5, stress and difficulty — after round 3 (2026-11-28)
+- 2026-11-28 — Week 5 should be stressful even for a balanced player: fixed week-5 events demand real hours (an urgent commission from a regular client, the creature's illness care, her deadline evening), and several events hit short-term stress too (the illness night, a late payment, her crunch evenings) — in round 3 a careful schedule never fell behind, so short-term stress stayed at zero and week 5 never felt like the convergence week.
+- 2026-11-28 — High stress makes the relationship and the creature harder to look after: evenings with her can turn tense and count for less, and the creature gets unsettled and needs more care — people under stress and anxiety usually don't get on with others as well.
+- 2026-11-28 — Stress built up in week 5 carries into the ending: through long-term stress on day 42, and through its effects on her and the creature — the convergence week should shape how the run ends.
+- 2026-11-28 — The balanced player's best-ending target is 35–45% (was 25–35%) — still earned, but less harsh.
+- 2026-11-28 — Overwork should leave the character clearly strained but not maxed out: the conversion of short-term into long-term stress is capped per day — in round 3 the grinder sat at the maximum stress from about day 10.
+- 2026-11-28 — Feedback is measured as the longest gap without a job payment (about 10 days at most), not "a payment every week" — the weekly measure fought the squeeze in weeks 2–4 that was kept on purpose.
+- 2026-11-28 — Effect reworks: the neighbor costs 1 hour of help, Sunday brunch also eases long-term stress, night owl helps with rush jobs; round 3's recommended effect changes are applied — these effects were never chosen, or one effect dominated.
+- 2026-11-28 — The simulation reports why parents' endings happen, where the game is hardest, and which situations are hard to get out of, tested with simple recovery actions — traps are design findings for the owner, not something to tune away silently.
+
 ## Implementation (agent choices)
 
 <!-- Coding agents may append technical choices here, one line each, with a reason. -->

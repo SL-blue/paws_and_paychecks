@@ -1,18 +1,18 @@
-# Paws & Paychecks — Economy baseline & simulation spec (v0.4)
+# Paws & Paychecks — Economy baseline & simulation spec (v0.5)
 
 > Purpose: the starting numbers for the v2 financial system (money, time, stress, effects), the ending rules the economy is balanced toward, and the spec for the simulation that tests them. Written so a coding agent can build and run the simulation and write a report without further input. Companion to `STORY_CONCEPT_V2.md` and `DECISIONS.md`.
 >
 > All numbers are **placeholders anchored in real-world data** (US dollars, US national averages, since the city is unspecified). They are meant to be tuned by the simulation, not treated as final. Anything marked **(tune)** is expected to move.
 >
-> **Changes in v0.4** (after round 2, `sim/reports/SIM_REPORT.md`; see `DECISIONS.md`, 2026-11-27):
-> - **Stress has two layers:** short-term (S) and long-term (L), with S converting into L when it runs too high or too long. Total = S + L. Explicit stress targets (§7).
-> - **Money:** the "finances good" bar drops to about two weeks of living costs (plus no debt). The loan is capped at $400 and the parents' floor is −$100. A loan still open on day 42 gives a new **"poor"** money tier instead of the parents' ending (§6, §9).
-> - **New "imperfect careful" policy.** The careful ending targets now apply to it; the old careful policy stays as an "ideal" reference (§10.2).
-> - **Book-heavy targets** restated (finishes ≥ 95%; good or better = best) (§9.3).
-> - **Story job** shrinks to ~9,000 words; feedback target 80% (§3.6, §10.5).
-> - **Effects:** a "skip" choice on every offer; work-milestone offers every 12th job; effect-boost targets restated; fixes to the Saturday class, deposit terms, the neighbor and Sunday brunch; stress effects mapped to S or L; stress-relief cap +30%; shop buys judged by value (§8).
-> - **Round-2 overlay:** partly applied (§10.1).
-> - **Carried over from round 2:** H = 67.5 h and the CAT tool at $55/week (re-check both). The book is self-initiated and paid only after the game ends (`DECISIONS.md`).
+> **Changes in v0.5** (after round 3, `sim/reports/SIM_REPORT.md`; see `DECISIONS.md`, 2026-11-28):
+> - **Week 5 is stressful for everyone:** fixed week-5 events that demand hours (client C's urgent commission, the creature's illness care, her deadline evening). Several events now hit short-term stress too (§3.8, §7.2).
+> - **High stress strains her and the creature:** tense evenings and an unsettled creature (§7.7).
+> - **Overwork is capped:** clearly strained, but no plateau at 100. Conversion into L is capped per day (§7.4).
+> - **Stress parameters restart from the v0.4 spec values.** The stress and cash searches alternate until stable (§10.3).
+> - **Targets:** the balanced player's best ending is now 35–45%; new grinder stress targets; feedback is measured as the longest gap without a job payment (§7.6, §9.3, §10.5).
+> - **Effects:** the round-3 overlay is applied (skip reward 5, specialist niche +12%, puppy class $60). The neighbor, Sunday brunch and night owl are reworked. Effect valuation now counts cash safety (§8).
+> - **Imperfect careful's slips** trigger on busy days, not only at high stress (§10.2).
+> - **New report section: failure and trap analysis.** Why parents' endings happen, where the game is hardest, and which situations are hard to get out of, tested with "rescue" actions (§10.7).
 
 ## 1. Design approach
 
@@ -109,6 +109,20 @@ Unchanged from v0.3. Most clients are **types**; three **regular clients** have 
 
 On delivery: the client's reply, a reputation change, and the invoice in a visible **"money owed" list** with its expected date. The simulation only needs the reputation effect.
 
+### 3.8 Week 5: the convergence week (fixed pressure)
+
+Week 5 (days 29–35) should be stressful **even for a balanced player**. Besides rent (day 31), the vet booster (day 31) and the story-job payment (day 33), three fixed events demand **hours**. Together they overflow a careful schedule's planned hours:
+
+| Event | Day(s) | Demand | Stress | If refused / missed |
+|---|---|---|---|---|
+| **Client C's urgent commission** | Offered day 29; deadline end of day 32 | 4,000 words (~13 h); rate +25% over C's; pays 10 days after delivery | Counts as a rush job (§7.2) | Declinable: C's offers stop for the rest of the run, and **+4 L** (a regular client lost) |
+| **The creature's illness** (the week-5 transformation/illness) | Starts day 30 | Vet visit **3 h on day 30**; extra care **+1.5 h/day on days 30–33**; the night of day 30 is broken (**−2 h sleep**, counted as cut sleep) | **+6 S** worry when it starts (plus +8 L as before) | Missing the extra care counts as deficit days (weighted ×2 while ill) |
+| **Her deadline evening** | Day 33 (Thursday) | She asks him to be there that evening (**≥ 2 h**) | Time with her that evening relieves S normally | Missing it counts as **a missed week** for the relationship goal, plus **+4 L** |
+
+- These replace nothing; the bill tiers of the illness stay as in §4.
+- The urgent commission is **hard to refuse**: in the game it's framed as a favor for a client who has been patient. Policies decide with their normal rules. Imperfect careful and ideal careful accept it if their schedule check passes with their "extra hours" allowance.
+- Report how often each event is met, refused or missed, per policy.
+
 ## 4. Costs and taxes
 
 | Item | Amount | When |
@@ -126,9 +140,9 @@ On delivery: the client's reply, a reputation change, and the invoice in a visib
 
 ## 5. Starting state
 
-- **Cash after day-1 rent: re-search** (§10.3). Round 2 chose 1,900 under the old finance bar; the lower bar and smaller loan will move it down. The round-2 probe met both book-heavy's best and careless's parents' targets at ~1,200.
-- **Book:** H ± 5% hours remaining.
-- **Stress:** S = 5, L = 10 (the move has just happened; tune).
+- **Cash after day-1 rent: re-search** (§10.3). Round 3 chose 1,500.
+- **Book:** H ± 5% hours remaining (round 3: H = 62.5; re-tune).
+- **Stress:** S = 5, L = 10 (**restart from the spec value**; round 3 tuned L to 25 to compensate for the missing week-5 pressure).
 - Relationship: good. Pet: baby, healthy. No effects.
 
 ## 6. Money crisis, the loan, and the parents' ending
@@ -147,7 +161,8 @@ On delivery: the client's reply, a reputation change, and the invoice in a visib
 - **A loan still open on day 42** (due after the run) does **not** trigger the parents' ending. It puts finances in the **"poor"** tier (§9.1), and the ending text acknowledges that the character still owes her. Deferred rent still unpaid on day 42 counts the same way.
 - **End-of-run money value** = cash + 0.9 × outstanding receivables − debts.
 
-## 7. Stress (v0.4: two layers)
+## 7. Stress (v0.5: two layers)
+
 
 ### 7.1 The two layers
 
@@ -156,77 +171,95 @@ On delivery: the client's reply, a reputation change, and the invoice in a visib
 | **Short-term stress (S)** | Exhaustion, late nights, deadlines, temporary emotions | Rises and falls quickly | 0–100 |
 | **Long-term stress (L)** | The character's situation: money, debt, the relationship, the creature's health, career, expectations of the future | Changes slowly; reduced mainly by resolving causes | 0–100 |
 
-**Total stress T = min(100, S + L).** Efficiency, illness and the stress goal use T; the stress goal also checks L (§9.1).
+**Total stress T = min(100, S + L).** Efficiency, illness, the strain on her and the creature (§7.7) and the stress goal use T. The stress goal also checks L (§9.1).
+
+**Starting values for the search:** every stress number in this section is the **v0.4 spec value**, not round 3's tuned value. Round 3's values (her crunch ×4, rent ×3, conversion at 40 moving half the excess, starting L 25) compensated for the missing week-5 pressure, which §3.8 now adds.
 
 ### 7.2 Short-term stress (S)
 
 | Driver | Δ S |
 |---|---|
 | Each paid work hour beyond 6 in a day | +2 |
-| Each hour of sleep cut | +4 (and next-day efficiency −5% per hour cut) |
+| Each hour of sleep cut (including the broken night of day 30) | +4 (and next-day efficiency −5% per hour cut) |
 | Each consecutive short night (< 7 h) after the first | +3 extra |
 | A job due tomorrow with work remaining | +5 per job (+8 if rush) |
-| A rush job in progress | +3/day |
+| A rush job in progress (client C's urgent commission counts) | +3/day |
+| **A busy day:** planned obligations (paid work + book + pet care + her evening + fixed events) over **13 h** | **+1 per hour over 13** (new; tune) |
 | Borrowing from her | +10 once |
-| A bad interruption (about 1 in 4 interruptions; tune) | +2 |
-| **Sleep** (applied each night, after the day's changes) | **−30% of S** with ≥ 8 h; **−15%** with a short night (tune) |
-| Leisure | −2/h for the first 2 h, then −1/h (leisure counted up to 4 h/day) |
-| Time with her | −2/h |
-| Book hours | −2/h (was −2.5) |
+| **The creature falls ill** (day 30) | **+6 once** (new) |
+| **A payment arrives late** | **+3 once** (new; in addition to +3 L) |
+| A bad interruption (one roll per workday, 25%) | +2 |
+| **A tense evening with her** (§7.7) | **+3** (new) |
+| **Sleep** (each night, after the day's changes) | −30% of S with ≥ 8 h; −15% with a short night |
+| Leisure | −2/h for the first 2 h, then −1/h (counted up to 4 h/day) |
+| Time with her | −2/h; **−1/h on her crunch-week evenings** (she's stressed too; new) |
+| Book hours | −2/h |
 | A day with no paid work | −6 |
 
 ### 7.3 Long-term stress (L)
 
-| Driver | Δ L |
-|---|---|
-| Cash runway < 14 days of costs | +1/day |
-| Cash runway < 7 days of costs | +2/day (instead of +1) |
-| Rent due within 5 days and cash below the rent | +2/day |
-| Her loan open | +2/day |
-| A missed week with her (needs not met) | +6 once |
-| Her crunch weeks (4–5) | +1/day |
-| Each pet-care deficit day | +1 |
-| The creature's week-5 illness/transformation | +8 when it starts; −4 when the bill is paid |
-| Client A switches to post-editing ("the weather") | +5 once |
-| A payment arrives late | +3 once |
-| **A payment arrives** | −2 (at most −4/day) |
-| **Rent paid** | −5 |
-| **Loan repaid** | −10 |
-| **A good week with her** (needs met) | −3 at the end of the week |
-| **A book milestone** | −8 |
-| **Calm-day recovery** (only on days ending with S < 40) | −1 |
+As in v0.4, from the v0.4 values (runway +1/+2, rent due +2, loan +2/day, missed week +6, crunch +1/day, pet deficit +1, illness +8/−4, PE switch +5, late payment +3; reliefs: payment −2 (max −4/day), rent paid −5, loan repaid −10, good week −3, book milestone −8, calm day −1, skip). New from §3.8:
+- Refusing client C's urgent commission: **+4 L**.
+- Missing her deadline evening: **+4 L**.
+- Each **tense evening** (§7.7): **+1 L**.
 
 ### 7.4 Conversion: S becomes L
 
-- **Too much:** at the end of a day, if S > **60**, **25%** of the excess (S − 60) moves from S to L.
-- **For too long:** if S > **45** for **3 or more days in a row**, L gains **+2/day** from the third day.
+- **Too much:** at the end of a day, if S > **60**, **25%** of the excess moves from S to L.
+- **For too long:** if S > **45** for **3+ days in a row**, L gains **+2/day** from the third day.
+- **New cap:** L gained from conversion (both rules together) is **at most +4 per day** (tune). Overwork should leave the grinder clearly strained without pinning T at 100.
 
-(Both tune.)
+### 7.5 Effects of stress on work
 
-### 7.5 Effects of stress
 - Efficiency: 1.0 while T ≤ 50, then −1% per point of T above 50.
 - Illness: T > 85 for 2+ days → 15%/day chance of an illness day (no work; cost 0–80).
 
-### 7.6 Stress targets (tune the stress parameters to hit these)
+### 7.6 Stress targets
+
+Tune the stress parameters to hit these:
 
 | Policy | Target |
 |---|---|
-| Imperfect careful | Average T over the run 25–40; median of its highest T in days 29–35 between 55 and 75; misses the stress goal in 10–15% of runs |
-| Ideal careful (reference) | Average T 15–35; meets the stress goal in ≥ 95% of runs |
-| Book-heavy | Average T 20–40 (money worries in L) |
-| Grinder | L ≥ 40 on day 42 in ≥ 80% of runs; fails the stress goal in ≥ 80% of runs |
+| Imperfect careful | Average T over the run **25–40**; median of its highest T in days 29–35 **55–75**; misses the stress goal in **10–15%** of runs; **S above 30 on at least 3 days of week 5** in ≥ 60% of runs (new: short-term stress must actually be felt) |
+| Ideal careful (reference) | Average T 15–35; meets the stress goal in ≥ 90% of runs (was ≥ 95%; week 5 now presses everyone) |
+| Book-heavy | Average T 20–40 |
+| Grinder | Average T **60–85**; L ≥ 40 on day 42 in ≥ 80% of runs; fails the stress goal in ≥ 80% of runs; **median days at T = 100: ≤ 5** (no plateau) |
 
-Tunable stress parameters, in suggested order: sleep recovery shares, conversion threshold and rate, L load sizes (runway, rent, crunch), L relief sizes. Keep the drivers' structure.
+**Tunable stress parameters**, in suggested order:
+1. the week-5 event sizes (§3.8);
+2. the busy-day threshold;
+3. the conversion threshold, rate and daily cap;
+4. the sleep recovery shares;
+5. the L load and relief sizes;
+6. the strain on her and the creature (§7.7).
 
-### 7.7 Relationship and pet (time demands, unchanged)
-- **Her:** ≥ 3 evenings (≥ 2 h) per week, or 2 evenings + a weekend half-day (≥ 4 h). Only evenings and weekends. Crunch weeks 4–5: 2 free evenings a week.
-- **Pet care:** 2.5 h/day (days 1–13), 2 h (14–27), 1.5 h (28–42). A day below need is a deficit day (raises the week-5 bill tier; 25% chance of a $20–150 damage cost).
+Keep the drivers' structure.
+
+### 7.7 Stress strains her and the creature (new)
+
+When the character is stressed, relationships get harder to maintain:
+
+| Total stress at the start of the day | Evening with her | Pet care |
+|---|---|---|
+| T ≤ 60 | Normal | Normal |
+| 60 < T ≤ 75 | 25% chance the evening is **tense** | Care need +0.25 h (the creature is unsettled) |
+| T > 75 | 40% chance the evening is **tense** | Care need +0.5 h |
+
+- **A tense evening** gives +3 S and +1 L, and **counts as only half an evening** toward the weekly relationship need. The time is still spent.
+- These also apply to the weekend half-day (a tense half-day counts as half).
+- In the game, a tense evening is a scene (short replies, a small argument, or her noticing); it's a writing task.
+- **Watch for spirals** (§10.7): stress → tense evenings → missed weeks → more L. Report whether this loop traps players, and how often.
+
+### 7.8 Relationship and pet (time demands)
+
+- **Her:** ≥ 3 evenings (≥ 2 h) per week, or 2 evenings + a weekend half-day (≥ 4 h). Only evenings and weekends. Crunch weeks 4–5: 2 free evenings a week, plus the fixed deadline evening on day 33 (§3.8). Tense evenings count half (§7.7).
+- **Pet care:** 2.5 h/day (days 1–13), 2 h (14–27), 1.5 h (28–42), plus stress (§7.7) and illness (§3.8) additions. A day below need is a deficit day (raises the week-5 bill tier; 25% chance of a $20–150 damage cost).
 
 ## 8. Effects (roguelike layer)
 
 ### 8.1 How effects are offered
 Each offer = **pick 1 of 3, or skip**.
-- **Skip** gives **−3 L** (keeping life simple; tune). Because every effect has a downside, skipping is a real choice. Report the skip rate per policy.
+- **Skip** gives **−5 L** (was −3; round-3 overlay applied; tune). Because every effect has a downside, skipping is a real choice. Report the skip rate per policy.
 - Drawn at random from the offerable pool, with no duplicates of held effects. From day 22, efficiency and throughput effects are drawn at half weight.
 
 | Source | When | Expected offers / run (careful) |
@@ -255,9 +288,23 @@ Synergies (may exceed caps), unchanged: **The quiet house** (deep focus + headph
 
 ### 8.4 The pool (36 effects = 30 offered + 6 shop)
 
-As in v0.3, with these changes. All other effects keep their v0.3 definitions (in `data/economy.yaml`).
+As in v0.4 (`data/economy.yaml`), with the round-3 overlay applied (two effects) and three effects reworked.
 
-**Changed effects**
+**v0.5 changes**
+
+| Id | Change | Why (round 3) |
+|---|---|---|
+| specialist_niche | Rate bonus +15% → **+12%** (overlay) | In 74% of ideal careful's top decile (limit 70%) |
+| puppy_class (shop) | Price 120 → **60** (overlay) | No value-based policy bought it |
+| neighbor_sitter | Cost: **1 h** of help the following Sunday (was 2 h) | Dead: the 2 h cost cancelled the care it saves |
+| sunday_brunch | Also **−2 L** per brunch (shared calm time); 2 h slot counts as a half-day; 25 per brunch | Dead (0% for value-based policies) |
+| night_owl | +10% on work hours beyond 8; **rush jobs add 2 S/day less** (min 0) while held; −5% on the first 4 work hours | Never picked by careful, book-heavy or grinder |
+
+Not changed yet, re-check after the stress changes: **nap habit** (needs S above 50) and **standing desk** (needs paid hours beyond 6). **Deposit terms** and **invoice reminders** are re-checked after the valuation fix (§8.5).
+
+**v0.4 changes (kept, except where the v0.5 table above overrides them: the neighbor and Sunday brunch)**
+
+**Changed effects (v0.4)**
 
 | Id | Change | Why (round 2) |
 |---|---|---|
@@ -281,7 +328,7 @@ As in v0.3, with these changes. All other effects keep their v0.3 definitions (i
 | quiet_company | Up to 1 h of book per evening with her counts for both; those hours relieve −1 S (not −2) |
 | rush_specialist | Downside: rush jobs add +2 S/day more |
 
-Effects that touch **L directly** are deliberately rare (morning pages, plus the skip choice): long-term stress should mostly move through the situation itself.
+Effects that touch **L directly** are deliberately rare (morning pages, Sunday brunch, plus the skip choice): long-term stress should mostly move through the situation itself.
 
 **Not in the pool:** her spreadsheet (story/UI only; unlocked by an evening with her).
 
@@ -290,6 +337,7 @@ Effects that touch **L directly** are deliberately rare (morning pages, plus the
 - **Shop buys are judged by value**, like picks: a policy buys an item when its estimated value (the same `effect_value` estimate and weights) exceeds its price. This replaces round 2's fixed cash-threshold rules. Report each shop item's buy rate. Flag items no value-based policy buys.
 - **Skip** is valued like any option: a policy skips when no offered effect beats the skip reward.
 - **Dead effects:** held by 0% of runs, or picked < 10% of the time when offered by every value-based policy.
+- **Value cash safety (new).** Add a "crisis risk" term to the effect-value estimate: the expected reduction in crisis days, lifeline use and parents'-ending risk over the rest of the run, for that policy's cash path, weighted per policy in `data/policies.yaml`. Round 3 valued liquidity at almost nothing, so deposit terms stayed dead even for book-heavy, which ran out of cash in 75% of runs.
 
 ## 9. Endings
 
@@ -302,6 +350,8 @@ Effects that touch **L directly** are deliberately rare (morning pages, plus the
 | **Book finished** | All 3 milestones by day 42 (near-finished: §3.4) |
 | **Stress low/medium** | Average T over days 36–42 ≤ 60, **and** L on day 42 ≤ 40, **and** ≤ 6 days with T > 70 over the run |
 | **Finances good** | See the money tiers below |
+
+Week-5 stress reaches the ending in three ways: through conversion into L (checked on day 42), through tense evenings and an unsettled creature (the relationship and pet goals), and through lost efficiency (money).
 
 **Money tiers**
 
@@ -328,70 +378,65 @@ Only "good" meets the finance goal.
 
 | Policy | Finishes book | Best | Good or better | Parents' ending | Other |
 |---|---|---|---|---|---|
-| **Imperfect careful** | ~40–50% | ~25–35% | ~70–80% | ≤ 8% | — |
+| **Imperfect careful** | ~40–50% | **~35–45%** (was 25–35%) | ~70–80% | ≤ 8% | — |
 | Ideal careful (reference) | report | report | report | ≤ 2% | Upper bound for a balanced player |
-| Book-heavy | **≥ 95%** | ~45–55% | **= best** (no "good" ending expected) | — | **Parents' ending or poor finances: 15–30%** |
-| Grinder | ~0% | 0% | ≤ 10% | ≤ 5% | — |
-| Careless | ~0–5% | ~0% | ≤ 10% | — | **Parents' ending or poor finances: ≥ 60%** |
+| Book-heavy | ≥ 95% | ~45–55% | = best | — | Parents' ending or poor finances: 15–30% |
+| Grinder | ~0% | 0% | ≤ 10% | ≤ 5% (6% in round 3; accept if ≤ 7%) | — |
+| Careless | ~0–5% | ~0% | ≤ 10% | — | Parents' ending or poor finances: ≥ 60% |
 | Greedy-optimal | — | 0% | 0% | — | — |
 
-Planned difficulty spread (not simulated yet): imperfect careful's best rate ~45% on Gentle, ~30% on Normal, ~15% on Hard.
+Planned difficulty spread (not simulated yet): imperfect careful's best rate ~50% on Gentle, ~40% on Normal, ~25% on Hard.
 
 ## 10. Simulation spec (for the coding agent)
 
-### 10.1 Build
-- Extend the existing simulator. Keep it seeded and deterministic; all numbers stay in `data/economy.yaml` and `data/policies.yaml`.
-- **New or changed systems:**
-  - two-layer stress;
-  - money tiers, the poor tier and the new loan rules;
-  - the skip choice;
-  - value-based shop buys;
-  - the changed effects;
-  - the imperfect careful policy.
-- **From round 2's `data/economy.recommended.yaml`, apply only:**
-  - `lifelines.parents_floor: -100`
-  - `lifelines.borrow_max: 400`
-  - `effects.work_milestone_every: 12`
-  - `side_class` income 60
 
-  Don't apply: starting cash 2,000 (re-searched instead) or the neighbor at $0 (redefined in §8.4). Then delete the overlay file.
+### 10.1 Build
+
+- Extend the existing simulator. Keep it seeded and deterministic; all numbers stay in `data/economy.yaml` and `data/policies.yaml`.
+- **New or changed:**
+  - the week-5 fixed events (§3.8);
+  - the new S drivers and the busy-day rule (§7.2);
+  - the conversion cap (§7.4);
+  - tense evenings and the unsettled creature (§7.7);
+  - the effect reworks (§8.4) and the cash-safety term (§8.5);
+  - busy-day slips (§10.2);
+  - the failure and trap analysis (§10.7).
+- **Apply all of round 3's `data/economy.recommended.yaml`** (skip reward 5, specialist niche 0.12, puppy class 60), then delete the overlay file.
+- **Reset the stress numbers** in `data/economy.yaml` to the v0.4 spec values (§7.1) before tuning. Keep round 3's tuned values in the report for comparison.
 
 ### 10.2 Player strategies (policies)
-- **New: imperfect careful.** It's the careful policy, plus realistic slips under pressure:
-  - On a day starting with T > 55, or with a deadline at risk, it skips a planned evening with her with **30%** chance. It also drops 0.5 h of pet care with **20%** chance.
-  - With **15%** chance per week it accepts one job that doesn't fit its schedule check.
-  - Everything else is as careful.
 
-  Probabilities tune only if the stress targets are met and the ending targets are still far off. Report any change.
-- **Careful** stays as **"ideal careful"** (reference).
-- Book-heavy, grinder, careless and greedy-optimal are unchanged, except:
-  - all repay her loan as soon as cash allows;
-  - all take the day-1 job;
-  - the story job is declinable (main) or always taken (check);
-  - the pick and shop rules follow §8.5.
-- Don't change policies' book hours to hit book targets; tune H instead.
+- **Imperfect careful:** as in v0.4, but slips trigger on **busy days** too. On a day starting with T > 55, **or** a day whose planned obligations exceed 13 h (§7.2), **or** with a deadline at risk:
+  - it skips a planned evening with her (30%);
+  - it drops 0.5 h of pet care (20%);
+  - it accepts one job that doesn't fit, with 15% chance per week.
+- Policies must handle the week-5 events with their normal rules (accept or refuse the urgent commission, give the creature's extra care, plan her deadline evening).
+- All other policies as in v0.4.
+- Don't change policies' book hours to hit book targets; tune H.
 
 ### 10.3 Runs
-**Tuning, in this order:**
-1. **Stress parameters** (§7.6), with imperfect careful, ideal careful, book-heavy and grinder.
-2. **Starting cash:** sweep 800–2,400 in steps of 100, scored on the §9.3 rows except book-finish.
-3. **H** for imperfect careful's book target.
-4. Re-check starting cash once.
-5. CAT price re-check (target: imperfect careful picks it 40–60% of the time when offered).
 
-**Main runs:** 2,000 seeds × policies × {effects, no effects}, story job declinable. Also run the story job **always taken** for the main policy table only.
+**Tuning, in this order:**
+1. **Alternate the stress search and the starting-cash search until stable:** stress (§7.6) at the current cash → cash (800–2,400, step 100) → stress again → … at most 3 cycles. Stop when the cash choice and every stress parameter repeat. Report each cycle.
+2. **H** for imperfect careful's book target (~40–50%).
+3. Re-check starting cash once.
+4. CAT price re-check (imperfect careful picks it 40–60% when offered).
+
+**Main runs:** 2,000 seeds × policies × {effects, no effects}, story job declinable. Also run the story job **always taken** and **client C's urgent commission always taken**, for the main policy table only.
 
 **Sensitivity sweep** (±25% unless noted):
-- **New in v0.4:** S sleep-recovery shares; the conversion threshold and rate; the sustained-S days; L load sizes (runway, rent, crunch, loan); L relief sizes (payment, milestone, good week); the finance-good bar; the loan cap; the skip reward.
-- **Kept from round 2:** starting cash, rent, random and regular offer rates, effect sizes, H, the loan window (5/7/9 days), the parents' floor, the transformation odds.
+- **New in v0.5:** week-5 event sizes (the commission's words, the illness care hours, the broken-night hours); the busy-day threshold; the conversion daily cap; the tense-evening chances; the unsettled-creature care increase.
+- **Kept from v0.4:** all v0.4 rows.
 - **NET:** reference row only.
 
 ### 10.4 Metrics
-Everything from round 2, plus:
-- **Stress:** S, L and T over time (median and 10th/90th percentile per policy); the average T; the peak T in days 29–35; L on day 42; days with T > 70; conversion events per run; illness days.
-- **Money tiers:** good / okay / poor / parents' ending per policy.
-- **Loans:** loans opened after day 35.
-- **Effects:** skip rate per policy and per offer source; shop buy rates.
+
+Everything from round 3, plus:
+- **Week 5:** per fixed event, the share met / refused / missed; S on each day of week 5 (median and 90th percentile).
+- **Strain:** tense evenings per run and per week; unsettled-creature days; how many relationship weeks were missed *because of* tense evenings.
+- **Stress:** median days at T = 100; daily conversion-cap hits.
+- **Feedback:** the longest gap (days) without a job payment, per run (distribution).
+- Everything needed for §10.7.
 
 ### 10.5 Acceptance targets (Normal, with effects, story job declinable)
 
@@ -402,16 +447,46 @@ Everything from round 2, plus:
 | Imperfect careful | Lowest cash in days 28–35 in ≥ 60% of runs |
 | Effects | Imperfect careful holds 7–9 at the end; no single offered effect in > 70% of any policy's top decile; CAT tool picked 40–60% by imperfect careful when offered; no dead effects; every shop item bought by at least one value-based policy in ≥ 10% of runs |
 | Effect boost | Imperfect careful: average +5–12%, last 5 workdays +10–20% |
-| Feedback | Imperfect careful, book-heavy and grinder each get at least one job payment in each of weeks 1–6 in **≥ 80%** of runs |
+| **Feedback** (new measure) | Imperfect careful: the longest gap without a job payment is **≤ 10 days** in ≥ 80% of runs. Report the same for the others (no target) |
 | Story job | Accepted by imperfect careful in ≥ 70% of runs |
+| Week 5 | Imperfect careful accepts client C's urgent commission in 50–80% of runs (a real choice, not automatic either way) |
 
 ### 10.6 Report
-- Rename the round-2 report to `sim/reports/SIM_REPORT_round2.md` (with its charts and headline data) before writing the new `SIM_REPORT.md`.
-- Same structure as round 2. Add:
-  - a **stress section**: S/L/T charts, conversion, and the targets;
-  - **money tiers** in the endings section;
-  - a **comparison with round 2**.
+
+- Rename the round-3 report to `sim/reports/SIM_REPORT_round3.md` (with its charts and headline data) before writing the new `SIM_REPORT.md`.
+- Same structure as round 3. Add:
+  - a **week-5 section** (the fixed events, S by day, strain);
+  - the **failure and trap analysis** (§10.7);
+  - a **comparison with round 3**.
 - End with recommended config changes (an overlay, not merged), a re-run with them, and open issues needing owner decisions.
+
+### 10.7 Failure and trap analysis (new)
+
+The owner wants to know **why players fail, where the game is hardest, and which situations are hard to get out of.** For every policy except greedy-optimal:
+
+**1. Why parents' endings happen.** For each parents' run, record:
+- the trigger (overdue loan or the cash floor) and its day;
+- the day and cause of the **first** crisis (rent day 31, deferred rent due, the vet bill, a late payment, an illness day, client C's deadline, …);
+- the lifelines used, in order;
+- the cash path from the first crisis to the end.
+
+Report the **3–5 most common causal chains** per policy (e.g. "late payment day 27 → rent deferred day 31 → loan day 38 → floor day 40"), with their shares.
+
+**2. Where the game is hardest.** For each goal, the day it was **lost for good** (e.g. the second missed week, the 5th deficit day, the day L passed 40 and never came back). Give a chart or table by week, per policy. Name the hardest windows: the days where most goals are lost.
+
+**3. Traps: situations that are hard to get out of.** Define candidate trap states, for example:
+- T ≥ 70 with L ≥ 40;
+- cash runway < 3 days with a loan open;
+- two weeks with a tense evening in a row;
+- behind on two deadlines at once;
+- the stress → tense evening → missed week → L loop (§7.7).
+
+Find others from the data. For each state:
+- how often policies enter it, and on which days;
+- **recovery rate:** the share of runs that leave it within 7 days, and the share that still reach a good-or-better ending;
+- a **rescue test:** from the moment of entry, switch the policy to a simple recovery action for a few days and measure the recovery rate again. Candidate actions: take a day off; decline new jobs; ask a client to pay early; spend an evening with her; skip the book. Name the action that helps most.
+
+A state is a **trap** if, entered before day 35, fewer than 20% of runs recover **even with the best rescue action**. List every trap with its entry conditions, frequency, recovery rates, and a suggested design lever (e.g. a relief event, a softer rule, an earlier warning). Traps are **design findings for the owner**: don't remove them by tuning without reporting them first.
 
 ## 11. Open items this spec does not settle
 
@@ -419,7 +494,8 @@ Everything from round 2, plus:
 - How visible S and L are at each difficulty (idea: Gentle shows both layers, Normal one total level, Hard only body language).
 - Exact difficulty presets (Gentle / Hard).
 - Individual habits for regular clients beyond the baseline; more fixed story commissions.
-- Narrative content of events and endings (including the "poor" ending text); currency and city.
+- Narrative content of events and endings (the week-5 events, tense evenings, the "poor" ending text); currency and city.
+- What to do about any traps the analysis finds (§10.7).
 
 ## Sources for the grounding figures
 
