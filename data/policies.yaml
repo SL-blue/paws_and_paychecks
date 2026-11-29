@@ -13,11 +13,13 @@ imperfect_careful:
   # v0.5 (§10.2): careful plus slips under pressure. Everything not listed here is careful's.
   inherits: careful
   pressure_stress: 55         # a day "under pressure" starts with total stress T above this, or is a busy day
-                              # (obligations over stress.short.busy_day_threshold in economy.yaml)...
+                              # (planned obligations over slip_busy_hours)...
   her_skip_chance: 0.30       # ...or with a deadline at risk: skips a planned weekday evening with her
   pet_drop_chance: 0.20       # ...and drops pet_drop_hours of pet care with this chance
   pet_drop_hours: 0.5
   job_slip_chance: 0.15       # per week: accepts one job that doesn't fit its schedule check
+  slip_busy_hours: 13         # h; §10.2's fixed "obligations exceed 13 h", kept apart from the tunable S busy-day
+                              # threshold (economy.yaml). null = follow that threshold instead (round 4 report §14)
 
 careful:                      # "ideal careful" (reference) since v0.4
   weekday_paid_hours: 6.5     # 6-7 h/weekday

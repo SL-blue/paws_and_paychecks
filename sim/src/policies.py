@@ -208,13 +208,15 @@ class Careful(Policy):
 
 class ImperfectCareful(Careful):
     """Careful plus realistic slips under pressure (§10.2, v0.5):
-    - on a day starting with T above `pressure_stress`, or whose planned obligations exceed the
-      busy-day threshold (§7.2), or with a deadline at risk, it skips a planned weekday evening with
+    - on a day starting with T above `pressure_stress`, or whose planned obligations exceed
+      `slip_busy_hours` (null: the S busy-day threshold, §7.2), or with a deadline at risk, it skips a planned weekday evening with
       her with `her_skip_chance`, and drops `pet_drop_hours` of pet care with `pet_drop_chance`;
     - with `job_slip_chance` per week it accepts one job that doesn't fit its schedule check."""
 
     def under_pressure(self, cfg, st, plan):
-        busy = time_demands.obligations(cfg, plan, st.day) > cfg["stress"]["short"]["busy_day_threshold"] + 1e-9
+        limit = self.p.get("slip_busy_hours")
+        limit = cfg["stress"]["short"]["busy_day_threshold"] if limit is None else limit
+        busy = time_demands.obligations(cfg, plan, st.day) > limit + 1e-9
         return st.stress > self.p["pressure_stress"] or busy or self.behind_today
 
     def plan_day(self, cfg, st):
