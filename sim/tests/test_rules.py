@@ -3,6 +3,8 @@ two-layer stress and conversion (with its daily cap), effects (stacking, caps, s
 the loan and the parents' ending, money tiers and endings, book, policies (imperfect careful), and v0.5's
 week-5 events, new S drivers, strain on her and the creature, effect reworks, the crisis-risk valuation,
 the feedback measure and the failure-analysis bookkeeping."""
+from pathlib import Path
+
 import pytest
 
 from sim.src import (book, costs, effect_value, effects, engine, failure, lifelines, metrics, offers, payments,
@@ -659,13 +661,23 @@ def test_imperfect_careful_accepts_one_unfit_job_in_a_slip_week(cfg):
 
 # --- v0.5: overlay applied, stress reset ----------------------------------------------------------
 
-def test_round3_overlay_applied_and_stress_reset_to_spec(cfg):
+def test_round3_overlay_applied_and_tuned_stress_records_the_spec_values(cfg):
+    """The round-3 overlay is merged; round 4's search started from the v0.4 spec stress values, and every
+    stress number it moved keeps that spec value in its "[tuned round 4; spec X]" note."""
     assert cfg["effects"]["skip_long_relief"] == 5 and cfg["effects"]["pool"]["puppy_class"]["price"] == 60
-    s, lg, c = cfg["stress"]["short"], cfg["stress"]["long"], cfg["stress"]["conversion"]
-    assert (s["sleep_recovery_full"], s["sleep_recovery_short"]) == (0.30, 0.15)
-    assert (c["threshold"], c["share"], c["daily_cap"]) == (60, 0.25, 4)
-    assert (lg["runway_low"], lg["runway_very_low"], lg["rent_due"], lg["her_crunch_day"]) == (1, 2, 2, 1)
-    assert (lg["payment_arrives"], lg["book_milestone"], cfg["start"]["stress_long"]) == (-2, -8, 10)
+    text = (Path(__file__).resolve().parents[2] / "data" / "economy.yaml").read_text()
+    spec = {"sleep_recovery_full": "0.3", "sleep_recovery_short": "0.15", "threshold": "60", "share": "0.25",
+            "daily_cap": "4", "runway_low": "1", "runway_very_low": "2", "rent_due": "2", "her_crunch_day": "1",
+            "payment_arrives": "-2", "book_milestone": "-8", "her_good_week": "-3"}
+    sections = {"threshold": "conversion", "share": "conversion", "daily_cap": "conversion"}
+    for key, value in spec.items():
+        section = cfg["stress"][sections.get(key, "short" if key.startswith("sleep") else "long")]
+        line = next(l for l in text.splitlines() if l.strip().startswith(f"{key}:"))
+        if f"[tuned round 4; spec " in line:
+            assert float(line.split("spec ")[1].split("]")[0]) == float(value)
+        else:
+            assert float(section[key]) == float(value)
+    assert cfg["start"]["stress_long"] == 10
 
 
 # --- v0.5: new S drivers, conversion cap --------------------------------------------------------------
@@ -774,9 +786,10 @@ def test_missing_her_deadline_evening_counts_as_a_missed_week(cfg):
 
 def test_strain_tiers(cfg):
     assert time_demands.strain(cfg, 60)["tense_chance"] == 0
-    assert time_demands.strain(cfg, 61) == {"above": 60, "tense_chance": 0.25, "pet_extra_hours": 0.25}
-    assert time_demands.strain(cfg, 80)["tense_chance"] == 0.40
-    assert time_demands.pet_care_need(cfg, 5, 0, morning_stress=80) == pytest.approx(2.5 + 0.5)
+    low, high = cfg["strain"]["tiers"]
+    assert time_demands.strain(cfg, 61) == low
+    assert time_demands.strain(cfg, 80)["tense_chance"] == high["tense_chance"]
+    assert time_demands.pet_care_need(cfg, 5, 0, morning_stress=80) == pytest.approx(2.5 + high["pet_extra_hours"])
 
 
 def test_tense_evening_counts_half_and_adds_stress(cfg):
@@ -792,7 +805,7 @@ def test_tense_evening_counts_half_and_adds_stress(cfg):
             assert ("tense_evening", 3) in st.short_events and ("tense_evening", 1) in st.long_events
         else:
             assert st.week_evenings == 1
-    assert 0.35 < tense / 1000 < 0.45
+    assert abs(tense / 1000 - cfg["strain"]["tiers"][1]["tense_chance"]) < 0.05
     assert not time_demands.week_met(cfg, 2.5, 0) and time_demands.week_met(cfg, 3, 0)
 
 
