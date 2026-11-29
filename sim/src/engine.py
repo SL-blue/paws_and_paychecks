@@ -11,10 +11,16 @@ Order of a day:
  6. paid work, deliveries,       13. log
     work-milestone effect offers
 Events that move long-term stress (payments, rent, the loan, milestones, her week, ...) are
-collected during the day with `st.add_long` and applied in step 12.
+collected during the day with `st.add_long`, short-term stress events (the creature falls ill, a late
+payment, a tense evening) with `st.add_short`; both are applied in step 12. After step 12 the
+failure-analysis bookkeeping (`failure.track_day`: trap states, goals lost, money value) runs.
+
+v0.5 week 5 (§3.8): client C's urgent commission is a fixed offer (day 29); the creature's illness
+adds a vet visit (fixed hours), extra care and a broken night; her deadline evening is day 32 (owner decision; the spec says day 33).
+Strain (§7.7): the morning's T sets the chance an evening with her is tense and the extra care need.
 """
 from . import book as book_mod
-from . import costs, effects, lifelines, offers, payments, stress, time_demands
+from . import costs, effects, failure, lifelines, offers, payments, stress, time_demands
 from . import game_calendar as cal
 from .metrics import summarize
 from .rng import stream
@@ -34,6 +40,7 @@ def run(cfg, policy, seed):
     policy.start(cfg, st, seed, offer_stream if policy.uses_foresight else None)
     for day in range(1, cfg["calendar"]["days"] + 1):
         st.day = day
+        policy.morning(cfg, st)   # rescue tests only (failure analysis); a no-op for normal policies
         step(cfg, st, policy, offer_stream)
         if st.parents:
             break
@@ -47,6 +54,7 @@ def receive_payments(cfg, st, day):
     today but doesn't arrive is noticed as late (+L once)."""
     lg = cfg["stress"]["long"]
     paid, st.invoices = payments.due_today(st.invoices, day)
+    st.late_noticed_today = 0
     for inv in paid:
         st.cash += inv.amount
         st.record_payment(day, inv, inv.amount)
@@ -54,6 +62,9 @@ def receive_payments(cfg, st, day):
     for inv in st.invoices:
         if inv.expected_day == day:
             st.add_long("payment_late", lg["payment_late"])
+            st.add_short("payment_late", cfg["stress"]["short"]["payment_late"])
+            st.late_noticed_today += 1
+            st.log["late_days"].append(day)
 
 
 def acquire_effect(cfg, st, eid, day):
@@ -125,10 +136,25 @@ def take_offers(cfg, st, policy, offer_stream, day):
             st.story_declined = not take
             if take:
                 accept_offer(cfg, st, offer, day)
+        elif offer.fixed == "urgent":
+            take_urgent(cfg, st, policy, offer, day)
         else:
             rest.append(offer)
     for offer in policy.choose_offers(cfg, st, rest):
         accept_offer(cfg, st, offer, day)
+
+
+def take_urgent(cfg, st, policy, offer, day):
+    """Client C's week-5 urgent commission (§3.8): declining loses C for the rest of the run (+L)."""
+    spec = cfg["week5"]["urgent_commission"]
+    forced = spec["always_taken"]
+    take = forced or policy.decide_urgent(cfg, st, offer)
+    st.urgent_decision = "forced" if forced else ("taken" if take else "declined")
+    if take:
+        accept_offer(cfg, st, offer, day)
+    else:
+        st.lost_clients.add(spec["client"])
+        st.add_long("urgent_declined", cfg["stress"]["long"]["urgent_declined"])
 
 
 # --- 4-5: plan, effect time, overlaps, illness, interruptions -------------------------------------
@@ -137,15 +163,26 @@ def pet_change(cfg, st, plan, day):
     return effects.pet_need_change(cfg, st.held, day, plan.coworking)
 
 
+def trim_order(cfg, day, planned_her):
+    """What overflow cuts, in order: her time, then book, then paid work. A planned deadline
+    evening with her (§3.8) is kept: that day, book and paid work go first."""
+    spec = cfg["week5"]["her_deadline_evening"]
+    if day == spec["day"] and planned_her >= spec["min_hours"] - 1e-9:
+        return ("book_hours", "paid_hours", "her_hours")
+    return ("her_hours", "book_hours", "paid_hours")
+
+
 def fit_plan(cfg, st, plan, day, napped):
     """Fit the plan into 24 hours. Effect time comes from free time first, then paid time; any
-    other overflow trims her time, then book, then paid work. Returns a dict with the day's
-    leisure, overlaps and pet care given."""
+    other overflow is cut in `trim_order`. Returns a dict with the day's leisure, overlaps and
+    pet care given."""
     cap_paid = effects.max_paid_hours(cfg, st.held)
     if cap_paid is not None:
         plan.paid_hours = min(plan.paid_hours, cap_paid)
     help_due = st.sitter_help_due if cal.weekday(day) == 7 else 0.0
     effect_time, paid_like = effects.time_costs(cfg, st.held, day, napped, help_due)
+    st.log["effect_time_hours"] += effect_time
+    effect_time += time_demands.event_hours(cfg, day)   # the vet visit: taken like effect time
     planned_her = plan.her_hours
     pet_target = 0.0 if plan.sitter else plan.pet_hours
 
@@ -165,7 +202,7 @@ def fit_plan(cfg, st, plan, day, napped):
     if over > 0:
         take = min(over, effect_time, plan.paid_hours)
         plan.paid_hours -= take
-        for attr in ("her_hours", "book_hours", "paid_hours"):
+        for attr in trim_order(cfg, day, planned_her):
             over = used(*overlaps()) - 24
             if over <= 0:
                 break
@@ -173,9 +210,8 @@ def fit_plan(cfg, st, plan, day, napped):
     read, quiet, walks = overlaps()
     skipped = planned_her >= cfg["her"]["evening_hours"] - 1e-9 and plan.her_hours < cfg["her"]["evening_hours"] - 1e-9
     pet_given = max(pet_target, read + walks)
-    st.log["effect_time_hours"] += effect_time
     st.log["overlap_hours"].update({"reading_aloud": read, "quiet_company": quiet, "evening_walks": walks})
-    need = time_demands.pet_care_need(cfg, day, pet_change(cfg, st, plan, day))   # fixed at planning time
+    need = time_demands.pet_care_need(cfg, day, pet_change(cfg, st, plan, day), st.morning_stress)   # fixed at planning time
     return {"leisure": max(0.0, 24 - used(read, quiet, walks)), "read": read, "quiet": quiet, "pet_need": need,
             "walks": walks, "pet_given": pet_given, "paid_like": paid_like, "her_skipped": skipped}
 
@@ -272,6 +308,8 @@ def deliver(cfg, st, policy, jobs, day):
         st.late_jobs += job.late
         st.log["jobs_delivered"].append({"day": day, "id": job.id, "gross": gross, "late": job.late,
                                          "fixed": job.offer.fixed, "regular": job.offer.regular})
+        if job.offer.fixed == "urgent":
+            st.log["week5"]["urgent_outcome"] = "missed" if job.late else "met"
         if st.completed_jobs % cfg["effects"]["work_milestone_every"] == 0:
             offer_effect(cfg, st, policy, "work_milestone", day)
 
@@ -301,7 +339,10 @@ def track_pet(cfg, st, plan, fit, day):
     if plan.sitter or fit["pet_given"] + 1e-9 >= fit["pet_need"]:
         return 0.0
     st.log["pet_deficit_days"] += 1
+    st.log["deficit_day_list"].append(day)
     weight = effects.pet_deficit_weight(cfg, st.held)
+    if time_demands.ill(cfg, day):
+        weight *= cfg["week5"]["illness"]["deficit_weight"]
     st.pet_deficit_weighted += weight
     if day < cfg["costs"]["transformation_day"]:
         st.pet_deficit_before_bill += weight
@@ -319,6 +360,7 @@ def pay_costs(cfg, st, policy, plan, day, ill, deficit_weight):
         st.add_long("rent_paid", lg["rent_paid"])   # withdrawn if rent is paid late tonight (lifelines)
     if day == cfg["costs"]["transformation_day"]:
         st.add_long("pet_event_start", lg["pet_event_start"])
+        st.add_short("pet_ill", cfg["stress"]["short"]["pet_ill"])
         pay(st, "pet transformation", costs.transformation_bill(cfg, st.seed, st.pet_deficit_before_bill))
         st.add_long("pet_bill_paid", lg["pet_bill_paid"])
     for label, amount in costs.random_costs(cfg, st.seed, day, deficit_weight, effects.damage_factor(cfg, st.held)):
@@ -336,6 +378,7 @@ def pay_costs(cfg, st, policy, plan, day, ill, deficit_weight):
         st.log["payments"].append({"day": day, "amount": income, "source": "side_class", "delay": None})
     if st.deferred_rent and (day >= st.deferred_rent["due_day"] or policy.pay_deferred_rent(cfg, st)):
         pay(st, "rent (late)", st.deferred_rent["amount"])
+        st.deferred_paid_today = True
         st.add_long("rent_paid", lg["rent_paid"])
         st.deferred_rent = None
 
@@ -350,33 +393,75 @@ def check_deadlines(cfg, st, day):
             st.reputation_until[job.offer.rep_key] = day + days
 
 
+def tense_evening(cfg, st, day):
+    """§7.7: at high morning stress, an evening (or weekend time) with her may be tense."""
+    chance = time_demands.strain(cfg, st.morning_stress)["tense_chance"]
+    return chance > 0 and stream(st.seed, "tense", day).random() < chance
+
+
+def her_deadline(cfg, st, plan, kind, day):
+    """Her deadline evening (§3.8): missing it counts as a missed week, plus L."""
+    spec = cfg["week5"]["her_deadline_evening"]
+    if day != spec["day"]:
+        return
+    met = kind is not None and plan.her_hours >= spec["min_hours"] - 1e-9
+    st.log["week5"]["her_evening"] = "met" if met else "missed"
+    if not met:
+        st.her_deadline_missed = True
+        st.add_long("her_deadline_missed", cfg["stress"]["long"]["her_deadline_missed"])
+
+
+def close_her_week(cfg, st, day):
+    week = cal.week_of(day)
+    skipped = week in st.log["her_skipped_weeks"]
+    met = time_demands.week_met(cfg, st.week_evenings, st.week_half_days) and not skipped
+    if week == cal.week_of(cfg["week5"]["her_deadline_evening"]["day"]) and st.her_deadline_missed:
+        met = False
+    elif not met and not skipped and st.week_tense_lost > 0:   # would full credit for tense evenings have met it?
+        lost = st.week_tense_lost
+        if time_demands.week_met(cfg, st.week_evenings + lost, st.week_half_days) or \
+                time_demands.week_met(cfg, st.week_evenings, st.week_half_days + lost):
+            st.log["her_weeks_lost_to_tense"] += 1
+    st.rel_missed_streak = 0 if met else st.rel_missed_streak + 1
+    tense = sum(1 for d in st.log["tense_days"] if cal.week_of(d) == week)
+    st.log["rel_weeks"].append({"week": week, "met": met, "streak": st.rel_missed_streak, "tense": tense})
+    lg = cfg["stress"]["long"]
+    st.add_long("her_good_week" if met else "her_week_missed", lg["her_good_week"] if met else lg["her_week_missed"])
+    st.week_evenings = st.week_half_days = 0
+    st.week_tense_lost = 0.0
+
+
 def track_her(cfg, st, plan, fit, day):
     kind = time_demands.count_her_time(cfg, day, plan.her_hours, effects.half_day_hours(cfg, st.held),
                                        effects.crunch_evenings(cfg, st.held))
     if kind == "half_day" and "sunday_brunch" in st.held:
         pay(st, "sunday_brunch", effects.per_use_price(cfg, "sunday_brunch"))
-    st.week_evenings += kind == "evening"
-    st.week_half_days += kind == "half_day"
+        st.add_long("brunch", -effects.brunch_long_relief(cfg, st.held))
+    credit = 1.0
+    if kind and tense_evening(cfg, st, day):
+        credit = cfg["strain"]["tense_counts_as"]
+        st.week_tense_lost += 1 - credit
+        st.log["tense_days"].append(day)
+        st.add_short("tense_evening", cfg["stress"]["short"]["tense_evening"])
+        st.add_long("tense_evening", cfg["stress"]["long"]["tense_evening"])
+    st.week_evenings += credit if kind == "evening" else 0
+    st.week_half_days += credit if kind == "half_day" else 0
+    her_deadline(cfg, st, plan, kind, day)
     if fit["her_skipped"] and "shared_calendar" in st.held:
         st.log["her_skipped_weeks"].add(cal.week_of(day))
     if cal.is_week_end(day):
-        week = cal.week_of(day)
-        met = time_demands.week_met(cfg, st.week_evenings, st.week_half_days) and week not in st.log["her_skipped_weeks"]
-        st.rel_missed_streak = 0 if met else st.rel_missed_streak + 1
-        st.log["rel_weeks"].append({"week": week, "met": met, "streak": st.rel_missed_streak})
-        lg = cfg["stress"]["long"]
-        st.add_long("her_good_week" if met else "her_week_missed", lg["her_good_week"] if met else lg["her_week_missed"])
-        st.week_evenings = st.week_half_days = 0
+        close_her_week(cfg, st, day)
 
 
 # --- 11: end of day: loan, crisis, parents' ending ---------------------------------------------
 
 def end_of_day_cash(cfg, st, policy, day):
     if lifelines.loan_open(st):
-        lifelines.repay_loan(cfg, st, policy.loan_repayment(cfg, st), day)
+        st.repaid_today = lifelines.repay_loan(cfg, st, policy.loan_repayment(cfg, st), day) > 0
     st.log["cash_pre_lifeline"].append(st.cash)
     if st.cash < 0:
         st.log["crisis_days"].append(day)
+        st.log["crisis_causes"][day] = failure.crisis_causes(cfg, st, day)
         lifelines.resolve_crisis(cfg, st, day, policy.lifeline_order(cfg, st))
     reason = lifelines.parents_reason(cfg, st, day)
     if reason:
@@ -385,6 +470,10 @@ def end_of_day_cash(cfg, st, policy, day):
 
 
 # --- 12: stress --------------------------------------------------------------------------------
+
+def her_crunch_evening(cfg, day):
+    return cal.week_of(day) in cfg["her"]["crunch_weeks"] and not cal.is_weekend(day)
+
 
 def short_day(cfg, st, plan, fit, day, napped, bad):
     """The day's S drivers (§7.2), from the plan as fitted into the day."""
@@ -402,14 +491,15 @@ def short_day(cfg, st, plan, fit, day, napped, bad):
         sleep_cut=cut, short_night_streak=st.short_night_streak,
         deadlines_tomorrow=sum(1 for j in due if not j.offer.rush), rush_deadlines_tomorrow=sum(1 for j in due if j.offer.rush),
         rush_in_progress=any(j.offer.rush for j in st.jobs), rush_extra=effects.rush_extra_stress(cfg, st.held),
-        bad_interruption=bad,
+        bad_interruption=bad, obligations=fit["obligations"],
         leisure_hours=min(fit["leisure"], cfg["day"]["leisure_hours_cap"]),
         leisure_multiplier=effects.leisure_multiplier(cfg, st.held),
-        her_hours=plan.her_hours - fit["quiet"],
+        her_hours=plan.her_hours - fit["quiet"], her_crunch_evening=her_crunch_evening(cfg, day),
         book_hours=plan.book_hours - fit["quiet"] - session, book_relief_per_hour=book_relief,
         overlap_hours=fit["quiet"], overlap_relief=effects.param(cfg, "quiet_company", "overlap_relief"),
         session_hours=session, session_relief_per_hour=session_relief,
         extra_relief=effects.daily_relief(cfg, st.held, fit["pet_given"], napped),
+        events=sum(delta for _, delta in st.short_events),
     )
 
 
@@ -438,7 +528,9 @@ def update_stress(cfg, st, plan, fit, day, napped, bad, deficit_weight):
                                         long_day(cfg, st, day, deficit_weight))
     for label, delta in st.long_events:
         st.log["long_events"][label] += delta
-    st.long_events = []
+    for label, delta in st.short_events:
+        st.log["short_events"][label] += delta
+    st.long_events, st.short_events = [], []
     st.log["short"].append(lv.short)
     st.log["long"].append(lv.long)
     st.high_stress_streak = st.high_stress_streak + 1 if st.stress_today > cfg["stress"]["illness_threshold"] else 0
@@ -449,6 +541,7 @@ def update_stress(cfg, st, plan, fit, day, napped, bad, deficit_weight):
 
 def step(cfg, st, policy, offer_stream):
     day = st.day
+    st.morning_stress = st.stress
     receive_payments(cfg, st, day)
     if day == offer_stream["pe_switch_day"]:
         st.add_long("pe_switch", cfg["stress"]["long"]["pe_switch"])
@@ -458,7 +551,13 @@ def step(cfg, st, policy, offer_stream):
     plan = policy.plan_day(cfg, st)
     st.log["slips"].update({"her": plan.her_slip, "pet": plan.pet_slip})
     napped = effects.nap_today(cfg, st.held, st.levels.short)
+    obligations = time_demands.obligations(cfg, plan, day)
     fit = fit_plan(cfg, st, plan, day, napped)
+    fit["obligations"] = obligations
+    st.log["obligations"].append(obligations)
+    if time_demands.strain(cfg, st.morning_stress)["pet_extra_hours"] > 0:
+        st.log["unsettled_days"] += 1
+    plan.sleep_hours -= time_demands.broken_night(cfg, day)   # the creature's first ill night (counted as cut sleep)
     if cal.weekday(day) == 7:
         st.sitter_help_due = 0.0
     if plan.sitter:
@@ -467,6 +566,7 @@ def step(cfg, st, policy, offer_stream):
     if plan.writing_session and plan.book_hours > 0:
         st.writing_week = cal.week_of(day)
     ill = illness_today(cfg, st, day)
+    st.ill_today = ill
     if ill:
         st.log["illness_days"] += 1
         fit["leisure"] += plan.paid_hours + plan.book_hours
@@ -500,6 +600,7 @@ def step(cfg, st, policy, offer_stream):
     end_of_day_cash(cfg, st, policy, day)
     update_stress(cfg, st, plan, fit, day, napped, bad, deficit_weight)
     log_day(st, plan, effect_mult)
+    failure.track_day(cfg, st, policy, day)
 
 
 def log_day(st, plan, effect_mult):

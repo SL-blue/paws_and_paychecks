@@ -1,10 +1,12 @@
 """Per-run summary, the five ending goals, the money tier and the ending tier (SIM_BASELINE.md §9,
-§10.4, v0.4), and aggregation over many runs. A run that ends in the parents' ending is measured up
+§10.4, v0.5), and aggregation over many runs. v0.5 adds week 5, strain, the conversion cap, the
+longest gap without a job payment, and the failure-analysis fields (failure.py). A run that ends in the parents' ending is measured up
 to that day. Stress series are the day's values before the night's sleep."""
 from collections import Counter
 
 import numpy as np
 
+from . import failure
 from . import game_calendar as cal
 
 GOALS = ["pet", "relationship", "book", "stress", "finances"]
@@ -55,6 +57,33 @@ def weekly_counts(payments, sources, weeks):
     return [sum(1 for p in payments if p["source"] in sources and cal.week_of(p["day"]) == w) for w in range(1, weeks + 1)]
 
 
+def longest_pay_gap(cfg, payments):
+    """Longest gap in days between job payments (day-1 job and deposits included), counting from day 1
+    and to the last day of the run (§10.4, v0.5)."""
+    days = sorted({p["day"] for p in payments if p["source"] in ("job", "deposit")})
+    points = [1] + days + [cfg["calendar"]["days"]]
+    return max(b - a for a, b in zip(points, points[1:]))
+
+
+def week5_events(cfg, st):
+    """Per fixed week-5 event: met / refused / missed (None if the run ended before it)."""
+    w5, log = cfg["week5"], st.log["week5"]
+    urgent = None
+    if st.urgent_decision == "declined":
+        urgent = "refused"
+    elif st.urgent_decision:
+        urgent = log.get("urgent_outcome", "missed")   # taken but never delivered = missed
+    first, last = w5["illness"]["care_days"]
+    illness = None
+    if st.day >= last:
+        illness = "missed" if any(first <= d <= last for d in log_deficits(st)) else "met"
+    return {"urgent": urgent, "illness": illness, "her_evening": log.get("her_evening")}
+
+
+def log_deficits(st):
+    return st.log["deficit_day_list"]
+
+
 def summarize(cfg, st, policy):
     log = st.log
     pre, stress_series = log["cash_pre_lifeline"], log["stress"]
@@ -74,6 +103,8 @@ def summarize(cfg, st, policy):
     loan = st.loan or {}
     w5 = [s for d, s in enumerate(stress_series, start=1) if cal.week_of(d) == 5]
     picks = log["picks"]
+    s_w5 = [s for d, s in enumerate(log["short"], start=1) if cal.week_of(d) == 5]
+    busy = cfg["stress"]["short"]["busy_day_threshold"]
     return {
         "seed": st.seed, "policy": policy.name, "params": getattr(policy, "search_point", None),
         "end_day": st.day,
@@ -123,6 +154,21 @@ def summarize(cfg, st, policy):
         "regular_jobs": dict(log["regular_jobs"]), "story_decision": st.story_decision,
         "story_job_taken": st.story_decision in ("taken", "forced"),
         "costs": {k: float(v) for k, v in log["costs"].items()},
+        # v0.5: week 5, strain, stress cap, feedback
+        "week5": week5_events(cfg, st), "urgent_decision": st.urgent_decision,
+        "s_week5_above_30": sum(1 for s in s_w5 if s > 30),
+        "tense_days": list(log["tense_days"]), "tense_count": len(log["tense_days"]),
+        "tense_per_week": [sum(1 for d in log["tense_days"] if cal.week_of(d) == w) for w in range(1, weeks + 1)],
+        "unsettled_days": log["unsettled_days"], "her_weeks_lost_to_tense": log["her_weeks_lost_to_tense"],
+        "days_at_100": sum(1 for t in stress_series if t >= cfg["stress"]["max"] - 1e-9),
+        "conversion_cap_hits": st.levels.cap_hits, "busy_days": sum(1 for o in log["obligations"] if o > busy + 1e-9),
+        "short_events": dict(log["short_events"]),
+        "longest_pay_gap": longest_pay_gap(cfg, log["payments"]),
+        # failure and trap analysis (§10.7)
+        "goal_lost": failure.goal_lost_days(cfg, st, goals),
+        "parents_chain": failure.parents_chain(cfg, st),
+        "trap_entries": failure.trap_entries(st),
+        "value_series": [float(v) for v in log["value"]],
     }
 
 
@@ -208,5 +254,29 @@ def aggregate(runs):
         "story_job_taken": share(lambda r: r["story_job_taken"]),
         "story_declined": share(lambda r: r["story_decision"] == "declined"),
     }
+    out.update(aggregate_v05(runs, share, mean))
     out["good_or_better"] = out["tiers"]["best"] + out["tiers"]["good"]
     return out
+
+
+def event_shares(runs, event):
+    seen = [r["week5"][event] for r in runs if r["week5"][event] is not None]
+    return {k: (sum(1 for x in seen if x == k) / len(runs)) for k in ("met", "refused", "missed")}
+
+
+def aggregate_v05(runs, share, mean):
+    gaps = [r["longest_pay_gap"] for r in runs]
+    return {
+        "week5_events": {e: event_shares(runs, e) for e in ("urgent", "illness", "her_evening")},
+        "urgent_taken": share(lambda r: r["urgent_decision"] in ("taken", "forced")),
+        "s30_w5_3days": share(lambda r: r["s_week5_above_30"] >= 3),
+        "tense_count": mean("tense_count"),
+        "tense_per_week": [float(np.mean([r["tense_per_week"][w] for r in runs])) for w in range(6)],
+        "unsettled_days": mean("unsettled_days"),
+        "her_weeks_lost_to_tense": mean("her_weeks_lost_to_tense"),
+        "days_at_100_p50": pct([r["days_at_100"] for r in runs], 50),
+        "conversion_cap_hits": mean("conversion_cap_hits"),
+        "busy_days": mean("busy_days"),
+        "pay_gap_p50": pct(gaps, 50), "pay_gap_p90": pct(gaps, 90),
+        "pay_gap_le_10": share(lambda r: r["longest_pay_gap"] <= 10),
+    }

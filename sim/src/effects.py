@@ -1,4 +1,4 @@
-"""Effects, the roguelike layer (SIM_BASELINE.md §8, v0.4): offers, the pool, caps, synergies,
+"""Effects, the roguelike layer (SIM_BASELINE.md §8, v0.5): offers, the pool, caps, synergies,
 and what held effects do. The engine asks this module small questions ("what is the efficiency
 bonus of this work segment?"); every number comes from `effects.pool` in data/economy.yaml.
 
@@ -20,7 +20,7 @@ LINEAR = {
     "standard_rate_bonus", "random_offer_drop", "rush_extra_stress", "regular_rate_penalty",
     "deposit_share", "saturday_income", "living_saving", "daily_relief", "daily_long_relief", "nap_relief",
     "pet_hour_relief", "book_relief_extra", "overlap_speed_penalty", "care_reduction", "book_bonus",
-    "week_book_bonus", "single_project_efficiency",
+    "week_book_bonus", "single_project_efficiency", "rush_stress_reduction", "long_relief",
 }
 # Multipliers: 1 + (value - 1) x scale.
 MULTIPLIER = {"direct_offer_multiplier", "rush_offer_multiplier", "regular_job_multiplier",
@@ -292,7 +292,17 @@ def daily_long_relief(cfg, held):
 
 
 def rush_extra_stress(cfg, held):
-    return param(cfg, "rush_specialist", "rush_extra_stress") if "rush_specialist" in held else 0.0
+    """Change to the daily S of a rush job in progress: rush specialist adds, night owl removes (v0.5).
+    stress.short_delta keeps the rush driver at 0 or more."""
+    extra = param(cfg, "rush_specialist", "rush_extra_stress") if "rush_specialist" in held else 0.0
+    if "night_owl" in held:
+        extra -= param(cfg, "night_owl", "rush_stress_reduction")
+    return extra
+
+
+def brunch_long_relief(cfg, held):
+    """L relief per Sunday brunch (positive = less L; v0.5)."""
+    return param(cfg, "sunday_brunch", "long_relief") if "sunday_brunch" in held else 0.0
 
 
 def nap_today(cfg, held, short_stress):

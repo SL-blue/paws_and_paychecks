@@ -1,16 +1,23 @@
-"""How value-based policies rate an offered effect or a shop item (SIM_BASELINE.md §8.5).
+"""How value-based policies rate an offered effect or a shop item (SIM_BASELINE.md §8.5, v0.5).
 
 Method: a short analytic estimate of what the effect would change over the rest of the run for
-*this* player's schedule, in five currencies: money ($), stress points avoided, book hours
-gained, free hours gained, and risk (expected extra pet-deficit days or missed weeks with her).
+*this* player's schedule, in six currencies: money ($), stress points avoided, book hours
+gained, free hours gained, risk (expected extra pet-deficit days or missed weeks with her), and
+crisis risk (v0.5: cash safety, see `crisis_value`).
 The policy's hand-set weights (`value_weights` in data/policies.yaml) turn these into one number,
 and the policy picks the highest, or skips when none beats the skip reward (`skip_value`). Shop
 items are valued the same way, without their price, and bought when the value exceeds the price
 (`price_now`, in the policy's money weight). Stress points count S and L alike.
 Only player-visible information is used: the calendar, the config, the policy's own plan, the
-jobs it has accepted so far and its current state.
+jobs it has accepted so far, the "money owed" list (expected days only) and its current state.
+
+Crisis risk (v0.5): the policy projects its own cash path to day 42 (`projected_low`) from cash, the
+invoices it expects, the jobs in hand, its planned hours and the known costs. Its "crisis gap" is how
+far the projected low point falls below a safety margin (`crisis_margin`, $). An effect's crisis
+value is the share of that gap it closes by moving cash in before the low day (deposits, faster or
+less-late payments, side income, savings), times the policy's `crisis` weight ($ per whole gap).
 """
-from . import effects
+from . import costs, effects
 from . import game_calendar as cal
 from . import time_demands
 
@@ -57,6 +64,7 @@ def context(cfg, st, p):
         "over6": sum(max(0.0, (weekend_paid if cal.is_weekend(d) else weekday_paid) - 6) for d in days),
         "days_from_14": sum(1 for d in days if d >= 14),
         "deficit_share": 1 - p.get("pet_meet_chance", 1.0) if p.get("pet_care") != "meet" else 0.0,
+        "rush_days": 0.1 * len(days) + (3 if st.day < cfg["week5"]["urgent_commission"]["offer_day"] else 0),
     }
 
 
@@ -86,6 +94,8 @@ def estimate(cfg, st, eid, p, c):
         v["money"] += g * P * H
         if eid == "deep_focus":
             v["book"] += g * B
+    if eid == "night_owl":   # v0.5: rush jobs add less S
+        v["stress"] += par("rush_stress_reduction") * c["rush_days"]
     if eid == "sunday_planning":
         v["hours"] -= par("time_sunday") * c["sundays"]
     elif eid == "cat_tool":
@@ -109,13 +119,8 @@ def estimate(cfg, st, eid, p, c):
     elif eid == "loyal_client":
         extra = sum(cfg["regular_clients"][k]["prob_per_week"] for k in "ABC") * (par("regular_job_multiplier") - 1) * W
         v["money"] += extra * c["idle"] * offer_net - par("regular_rate_penalty") * c["regular"] * P * H
-    elif eid == "fast_invoicer":
-        v["money"] += p["value_weights"].get("liquidity", 0) * D / 42
+    elif eid == "fast_invoicer":   # cash-flow value: crisis_value
         v["hours"] -= par("time_monday") * c["mondays"]
-    elif eid == "invoice_reminders":
-        v["money"] += 0.3 * p["value_weights"].get("liquidity", 0) * D / 42
-    elif eid == "deposit_terms":   # 30% early on medium/large jobs, the rest 3 days later
-        v["money"] += (0.5 - 0.2) * p["value_weights"].get("liquidity", 0) * D / 42
     elif eid == "side_class":
         v["money"] += par("saturday_income") * c["saturdays"]
         v["hours"] -= par("time_saturday") * c["saturdays"]
@@ -140,6 +145,7 @@ def estimate(cfg, st, eid, p, c):
         uses = c["crunch_weeks_left"] if p.get("her") == "meet" else 0.5 * W
         v["hours"] += (cfg["her"]["half_day_hours"] - par("half_day_hours")) * uses
         v["money"] -= effects.per_use_price(cfg, eid) * uses
+        v["stress"] += par("long_relief") * uses   # v0.5: -2 L per brunch
     elif eid == "quiet_company":
         evenings = c["her_evenings_left"] if B > 0 else 0
         v["hours"] += par("overlap_hours") * evenings
@@ -154,7 +160,7 @@ def estimate(cfg, st, eid, p, c):
         v["hours"] += par("overlap_hours") * book_days
         v["stress"] += par("book_relief_extra") * B
         v["book"] -= par("overlap_speed_penalty") * par("overlap_hours") * book_days
-    elif eid == "neighbor_sitter":   # a day's care once a week, paid back with 2 h on Sunday
+    elif eid == "neighbor_sitter":   # a day's care once a week, paid back with help on Sunday
         need = time_demands.base_pet_need(cfg, st.day)
         v["hours"] += (need - par("help_hours_next_sunday")) * W + 0.5 * W   # + time moved off a busy day
         v["risk"] += W if c["pet_short"] else 0.0
@@ -187,6 +193,109 @@ def estimate(cfg, st, eid, p, c):
     return v
 
 
+# --- crisis risk (cash safety, v0.5) ------------------------------------------------------------
+
+MEDIUM_LARGE_SHARE = 0.88   # share of offered words in medium and large jobs (size table)
+PAY_LAG_DAYS = 10           # new work: ~3 days of work plus ~7 days to payment
+CASH_EFFECTS = ("deposit_terms", "fast_invoicer", "invoice_reminders", "side_class", "frugal_cooking")
+
+
+def mean_pay_days(cfg, offer):
+    if offer.fixed == "story":
+        return None
+    if offer.regular and cfg["regular_clients"][offer.regular]["pay_days"] is not None:
+        return cfg["regular_clients"][offer.regular]["pay_days"]
+    c = cfg["clients"][offer.client]
+    return (c["pay_days_min"] + c["pay_days_max"]) / 2
+
+
+def daily_income(cfg, p, c):
+    """Net $ a day of the policy's planned paid hours brings (average over the week)."""
+    hours = (5 * p.get("weekday_paid_hours", 0) + 2 * p.get("weekend_paid_hours", 0)) / 7
+    return hours * c["hourly"] * p.get("eff_margin", 0.8)
+
+
+def cash_inflows(cfg, st, p, c):
+    """{day: expected net $} from the money-owed list, the jobs in hand, and new work after a lag."""
+    net = cfg["work"]["net_factor"]
+    flows = {}
+    for inv in st.invoices:
+        flows[inv.expected_day] = flows.get(inv.expected_day, 0.0) + inv.amount
+    in_hand = 0.0
+    for job in st.jobs:
+        days = mean_pay_days(cfg, job.offer)
+        day = cfg["story_job"]["pay_day"] if days is None else round(job.deadline_day + days)
+        flows[day] = flows.get(day, 0.0) + job.offer.gross * job.rate_multiplier * net - job.deposit
+        in_hand += job.words_left / cfg["work"]["throughput"][job.kind]
+    per_day = daily_income(cfg, p, c)
+    hours_per_day = max(0.1, per_day / (c["hourly"] * p.get("eff_margin", 0.8)))
+    start = st.day + PAY_LAG_DAYS + round(in_hand / hours_per_day)
+    for day in range(start, cfg["calendar"]["days"] + 1):
+        flows[day] = flows.get(day, 0.0) + per_day
+    return flows
+
+
+def expected_bill(cfg, st):
+    row = next(r for r in cfg["costs"]["transformation_tier_probs"] if st.pet_deficit_before_bill <= r["max_deficit_days"])
+    return sum(t * q for t, q in zip(cfg["costs"]["transformation_tiers"], costs.tier_probs(cfg, row)))
+
+
+def cash_outflows(cfg, st, day):
+    out = costs.daily_running_cost(cfg, day, effects.living_saving(cfg, st.held))
+    out += sum(f["amount"] for f in cfg["costs"]["fixed"] if f["day"] == day) + costs.rent_due(cfg, day)
+    if day == cfg["costs"]["transformation_day"]:
+        out += expected_bill(cfg, st)
+    if st.loan and st.loan["left"] > 0 and day == st.loan["due_day"]:
+        out += st.loan["left"]
+    if st.deferred_rent and day == st.deferred_rent["due_day"]:
+        out += st.deferred_rent["amount"]
+    return out
+
+
+def projected_low(cfg, st, p, c):
+    """(lowest projected cash, its day) over the rest of the run."""
+    flows = cash_inflows(cfg, st, p, c)
+    cash, low, low_day = st.cash, st.cash, st.day
+    for day in range(st.day + 1, cfg["calendar"]["days"] + 1):
+        cash += flows.get(day, 0.0) - cash_outflows(cfg, st, day)
+        if cash < low:
+            low, low_day = cash, day
+    return low, low_day
+
+
+def cash_lift(cfg, st, eid, p, c, days_to_low):
+    """$ the effect moves in before the projected low day."""
+    par = lambda key: effects.param(cfg, eid, key)  # noqa: E731
+    income = daily_income(cfg, p, c)
+    if eid == "deposit_terms":
+        early = par("deposit_share") * MEDIUM_LARGE_SHARE * income * days_to_low
+        later = (1 - par("deposit_share")) * MEDIUM_LARGE_SHARE * income * min(par("remainder_extra_days"), days_to_low) * 0.5
+        return early - later
+    if eid == "fast_invoicer":
+        return cfg["clients"]["slow_agency"]["share"] * income * min(cfg["clients"]["slow_agency"]["pay_days_max"] - par("slow_pay_days"), days_to_low)
+    if eid == "invoice_reminders":
+        late = (cfg["clients"]["late_days_min"] + cfg["clients"]["late_days_max"]) / 2
+        return cfg["clients"]["late_share"] * income * late * (1 - par("late_factor")) * min(1.0, days_to_low / 7)
+    if eid == "side_class":
+        return par("saturday_income") * sum(1 for d in range(st.day + 1, st.day + days_to_low + 1) if cal.weekday(d) == 6)
+    if eid == "frugal_cooking":
+        return par("living_saving") * days_to_low
+    return 0.0
+
+
+def crisis_value(cfg, st, eid, p, c):
+    """Share of the policy's crisis gap (safety margin minus projected low) the effect closes."""
+    margin = p.get("crisis_margin", 0)
+    if eid not in CASH_EFFECTS or margin <= 0 or not p["value_weights"].get("crisis"):
+        return 0.0
+    low, low_day = projected_low(cfg, st, p, c)
+    gap = max(0.0, margin - low)
+    if gap <= 0:
+        return 0.0
+    lift = cash_lift(cfg, st, eid, p, c, low_day - st.day)
+    return max(0.0, min(lift, gap)) / margin
+
+
 def skip_value(cfg, p):
     """What skipping an offer is worth to the policy: the L relief, in its stress weight."""
     return cfg["effects"]["skip_long_relief"] * p["value_weights"]["stress_per_point"]
@@ -200,9 +309,11 @@ def price_now(cfg, st, eid):
 
 def value(cfg, st, eid, p, shop=False):
     w = p["value_weights"]
-    v = estimate(cfg, st, eid, p, context(cfg, st, p))
+    c = context(cfg, st, p)
+    v = estimate(cfg, st, eid, p, c)
     total = (w["money"] * v["money"] + w["stress_per_point"] * v["stress"] + w["book_per_hour"] * v["book"]
              + w.get("hour", 0) * v["hours"] + w.get("risk", 0) * v["risk"])
+    total += w.get("crisis", 0) * crisis_value(cfg, st, eid, p, c)
     only = p.get("category_only")
     if only and not shop and effects.category(cfg, eid) not in only:
         total = total * 0.05 - 1000   # grinder: efficiency/throughput/rate first, others only as a last resort
