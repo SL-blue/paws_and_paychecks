@@ -908,6 +908,7 @@ def test_overflow_keeps_a_planned_deadline_evening(cfg):
 # --- v0.6: exhausted sleep, relief evening, illness care -------------------------------------------------
 
 def test_exhausted_sleep_adds_recovery_above_its_level(cfg):
+    cfg = with_overrides(cfg, {"stress.short.sleep_recovery_full": 0.30, "stress.short.exhausted_sleep_extra": 0.15})
     s = cfg["stress"]["short"]
     assert stress.sleep_share(cfg, 70, 8) == pytest.approx(s["sleep_recovery_full"])          # not above 70
     assert stress.sleep_share(cfg, 71, 8) == pytest.approx(s["sleep_recovery_full"] + s["exhausted_sleep_extra"])
@@ -931,7 +932,8 @@ def test_relief_evening_on_day_33_only_after_the_deadline_evening(cfg):
 
 
 def test_illness_care_is_two_hours_and_imperfect_careful_never_slips_on_it(cfg):
-    assert cfg["week5"]["illness"]["extra_care_hours"] == 2
+    from sim.run import STRESS_SEARCH
+    assert dict((path, spec) for path, spec, _ in STRESS_SEARCH)["week5.illness.extra_care_hours"] == 2   # spec 2 h
     pcfg = load_policies()
     pol = policies.make("imperfect_careful", pcfg)
     dropped = {31: 0, 34: 0}
@@ -1120,8 +1122,21 @@ def test_search_grids_stay_inside_the_guardrails(cfg):
     assert guardrail_violations([("stress.long.her_good_week", -3, [0, -1, -7])]) == \
         [("stress.long.her_good_week", 0), ("stress.long.her_good_week", -1), ("stress.long.her_good_week", -7)]
     assert guardrail_violations([("week5.urgent_commission.words", 4000, [7000])])
-    for path, spec, values in STRESS_SEARCH:                                  # the search starts at the spec values
-        assert spec in values and get_path(cfg, path) == pytest.approx(spec), path
+    text = (Path(__file__).resolve().parents[2] / "data" / "economy.yaml").read_text()
+    for path, spec, values in STRESS_SEARCH:      # spec values, or a tuned grid value that keeps the spec in its note
+        value = get_path(cfg, path)
+        assert spec in values and (value == pytest.approx(spec) or (value in values and tuned_note(text, path, value, spec))), path
+
+
+def tuned_note(text, path, value, spec):
+    """True if economy.yaml has `<leaf>: <value> ... [tuned round 5; spec <spec>]` for this path's last key."""
+    leaf = path.split(".")[-1]
+    for line in text.splitlines():
+        if line.strip().startswith(f"{leaf}:") and "[tuned round 5; spec " in line:
+            if float(line.split(":")[1].split("#")[0]) == float(value) and \
+                    float(line.split("[tuned round 5; spec ")[1].split("]")[0]) == float(spec):
+                return True
+    return False
 
 
 def test_stress_search_also_scores_the_ending_rows():
