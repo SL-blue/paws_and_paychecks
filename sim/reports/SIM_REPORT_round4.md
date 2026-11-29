@@ -38,7 +38,7 @@ This report covers round 4 of the economy simulation, specified in `design/SIM_B
 - **Parents' endings** come from rent day (day 31) in almost every case. The usual chain is rent paid late →
   early payment → her loan → the floor on day 38–42 (§10.1).
 
-Reproduce with `python -m sim.run --all` (2,000 seeds per policy and variant; deterministic per (config, policy, seed)). Earlier rounds: `SIM_REPORT_round1.md`, `SIM_REPORT_round2.md`, `SIM_REPORT_round3.md`.
+Archived round-4 report (the current report is `SIM_REPORT.md`). It was produced by the round-4 code with `python -m sim.run --all` (2,000 seeds per policy and variant; deterministic per (config, policy, seed)). Earlier rounds: `SIM_REPORT_round1.md`, `SIM_REPORT_round2.md`, `SIM_REPORT_round3.md`.
 
 Sections: 1 Tuning · 2 Endings and money tiers · 3 Stress · 4 Week 5 · 5 Money, stress, time · 6 Acceptance
 targets · 7 Cash charts · 8 Effects · 9 Clients, story job, slips · 10 Failure and traps · 11 Sensitivity ·
@@ -383,7 +383,7 @@ Money tiers (with effects, story job always taken): good = no debt and end value
 
 S = short-term, L = long-term, T = min(100, S + L), all at the end of the day before the night's sleep. "Peak T d29-35" = each run's highest T in the convergence week; the table shows the median over runs. "Conversion days" = days on which S above the threshold moved into L.
 
-![Stress over time](charts/stress_over_time.png)
+![Stress over time](charts/stress_over_time_round4.png)
 
 ### Per policy (with effects, story job declinable)
 
@@ -660,9 +660,9 @@ standing desk.
 
 ## 7. Cash charts
 
-![Cash over time](charts/cash_over_time.png)
+![Cash over time](charts/cash_over_time_round4.png)
 
-![Day of lowest cash](charts/lowest_cash_day.png)
+![Day of lowest cash](charts/lowest_cash_day_round4.png)
 
 ## 8. Effects
 
@@ -1215,9 +1215,9 @@ Money tiers (with effects, story job always taken): good = no debt and end value
 | Grinder | 72.4 | 100 | 82 | 98% | 22.0 | 13 | 98 | 20.6 | 19.7 | 19.9 | 2.48 | 0% |
 | Careless | 33.7 | 97 | 99 | 99% | 9.0 | 3 | 92 | 0.4 | 0.3 | 0.4 | 0.69 | 1% |
 
-![Stress over time, recommended](charts/stress_over_time_recommended.png)
+![Stress over time, recommended](charts/stress_over_time_recommended_round4.png)
 
-![Cash over time, recommended](charts/cash_over_time_recommended.png)
+![Cash over time, recommended](charts/cash_over_time_recommended_round4.png)
 
 - **Illness care 3 h → 2 h** trades one stress target for two ending targets:
   - imperfect careful's best 34% → 38% (in band) and good or better 55% → 61%;
