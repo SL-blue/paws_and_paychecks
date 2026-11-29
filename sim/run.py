@@ -9,9 +9,10 @@ Tuning order (§10.3, v0.6):
  1. alternate the stress search and the starting-cash search, at most 3 cycles: one coordinate pass over
     STRESS_SEARCH (§7.6's order, every value inside the guardrails) at the current cash, scored on the §7.6
     targets plus the §9.3 ending rows of imperfect careful, ideal careful and book-heavy; then the cash
-    search (800-2,400, step 100, §9.3 rows except book-finish). Stop when a cycle repeats a cash value
-    already seen (the starting cash included) or after 3 cycles; the tie-break then picks, among the cash
-    values seen, the one meeting more §9.3 ending targets in the last cash search (tied: the lower);
+    search (800-2,400, step 100, §9.3 rows except book-finish). Stop when stable (cash and every stress
+    number repeat), when the cash swaps back to a value seen before the cycle's start, or after 3 cycles; in
+    the last two cases the tie-break picks, among the cash values seen, the one meeting more §9.3 ending
+    targets in the last cash search (tied: the lower);
  2. H for imperfect careful's book target;
  3. re-check starting cash once;
  4. CAT price (imperfect careful picks it 40-60% of the time when offered).
@@ -234,11 +235,11 @@ def sensitivity(cfg, pcfg, seeds, t0, rows):
 
 
 def alternate(cfg, pcfg, seeds, t0):
-    """§10.3 step 1: stress pass -> cash search, repeated until a cycle repeats a cash value already seen (the
-    starting cash included) or MAX_CYCLES pass; then the tie-break picks the cash among the values seen (more
-    §9.3 ending targets in the last cash search; tied: the lower). Returns (cfg, cycles, info) where info has
-    "stable" (the last cycle repeated its own starting cash and moved no stress number), "stop" (why it
-    stopped), "seen" and "tie_break" (the chosen cash)."""
+    """§10.3 step 1: stress pass -> cash search, repeated until stable (the cash choice and every stress number
+    repeat), or a cycle swaps back to a cash value seen before its own starting cash (A -> B -> A), or MAX_CYCLES
+    pass. In the last two cases the tie-break picks the cash among the values seen (more §9.3 ending targets in
+    the last cash search; tied: the lower). Returns (cfg, cycles, info) with "stable", "stop" ("stable" /
+    "repeat" / "max_cycles"), "seen" (the starting cash, then each cycle's choice) and "tie_break" (the cash used)."""
     stress_seeds = range(min(STRESS_SEEDS, len(seeds)))
     seen = [get_path(cfg, "start.cash")]
     cycles, stop = [], "max_cycles"
@@ -251,16 +252,16 @@ def alternate(cfg, pcfg, seeds, t0):
         moved = [st["path"] for st in steps if st["chosen"] != st["was"]]
         cycles.append({"cycle": n, "steps": steps, "cash_search": search, "cash": cash, "cash_before": cash_before,
                        "moved": moved})
-        repeated = cash in seen
+        stable = not moved and cash == cash_before
+        swapped = cash in seen[:-1]        # back to a value from before this cycle's start (A -> B -> A)
         seen.append(cash)
-        if repeated:
-            stop = "repeat"
+        if stable or swapped:
+            stop = "stable" if stable else "repeat"
             break
     last = cycles[-1]
-    chosen = analysis.tie_break_cash(seen, last["cash_search"])
+    chosen = cash if stop == "stable" else analysis.tie_break_cash(seen, last["cash_search"])
     cfg = with_overrides(cfg, {"start.cash": chosen})
-    stable = not last["moved"] and last["cash"] == last["cash_before"]
-    return cfg, cycles, {"stable": stable, "stop": stop, "seen": seen, "tie_break": chosen}
+    return cfg, cycles, {"stable": stop == "stable", "stop": stop, "seen": seen, "tie_break": chosen}
 
 
 def tune(base_cfg, pcfg, seeds, t0):
