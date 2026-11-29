@@ -156,7 +156,7 @@ def check_targets(agg, eff, urgent_agg=None, trap=None):
                  band(0.50, 0.80)(c["urgent_taken"])))
     if urgent_agg is not None:
         cost = urgent_cost(agg, urgent_agg)
-        rows.append((MAIN_PLAYER, "Urgent commission always taken costs best <= 5 points", f"{cost * 100:+.1f} pp",
+        rows.append((MAIN_PLAYER, "Urgent commission always taken costs best <= 5 points", f"{cost * 100:.1f} points",
                      cost <= URGENT_COST_MAX + 1e-9))
     return rows
 

@@ -1,0 +1,27 @@
+# Recommended tuning changes, round 5 (overlay on the tuned config), from sim/reports/SIM_REPORT.md §15.
+# NOT applied to economy.yaml: pending owner review. `python -m sim.run --all` (or --recommended) re-runs the
+# whole matrix with `changes` merged on top of the tuned config. Every value is inside the §10.3 guardrails.
+# Deliberately NOT here: the L arc's day-21 and day-42 checkpoints (no point inside the guardrails reaches
+# them, see Open issues), the grinder's days at T = 100, and the urgent commission's cost to the best ending.
+
+changes:
+  moving_in:
+    cost: 650                     # spec 1,000 (tune)
+  stress:
+    long:
+      payment_arrives: -1.5       # tuned -2 (spec -2)
+      her_good_week: -1.5         # tuned -3 (spec -3; guardrail edge)
+      runway_low: 2               # tuned 1 (spec 1; guardrail edge)
+      her_crunch_day: 2           # tuned 1 (spec 1; guardrail edge)
+
+rationale:
+  - key: moving_in.cost
+    from: 1000
+    to: 650
+    why: "Imperfect careful moves in in 25% of its good-or-better runs (target 40-60%). Its median cash on day 40 is about $1,370, below the $1,750 threshold (cost + $750). At $650 (threshold $1,400) the option opens in about 40% of runs, and no run that moves in loses its money goal."
+    expected: "Imperfect careful moves in in ~45% of its good-or-better runs; ideal careful ~45%; book-heavy stays near 0-3% (spec: expected low). Endings unchanged (best/good+ within 1 point)."
+  - key: "stress.long.payment_arrives, her_good_week, runway_low, her_crunch_day"
+    from: "-2, -3, 1, 1"
+    to: "-1.5, -1.5, 2, 2"
+    why: "Careful players' L falls from 25 to ~0 by day 14 and stays there (median L on day 14 1.5, target 12-20), because the reliefs (payments -36 L per run, her good weeks -15) outweigh the loads. No single parameter in the search moves it far enough, so the one-at-a-time search keeps the current values. Moved together, the four values give a slower settling-in and a higher week-5 peak."
+    expected: "Imperfect careful: median L on day 14 ~10 (target 12-20), week-5 peak T ~54 (target 55-75), average T ~17; endings unchanged. Ideal careful peak ~52 (target 50-70: met). Cost: grinder's median days at T = 100 rise from 10 to ~15 (target <= 5, already missed); its L >= 40 on day 42 rises to ~98% (target >= 80%: met). Imperfect careful's 'S above 30 on >= 3 days of week 5' falls from 61% to ~57% (target >= 60%) and its CAT pick rate from 50% to ~40% (band edge). Days 21 and 42 stay at L ~0."

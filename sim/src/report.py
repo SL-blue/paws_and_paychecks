@@ -126,7 +126,7 @@ def section_tuning(results, notes, out_dir):
     from sim.run import MAX_CYCLES, STRESS_SEEDS
     cycles, alt = t["cycles"], t["alternation"]
     stop = {"stable": "the cash choice and every stress number repeated (stable; no tie-break needed)",
-            "repeat": "the cash swapped back to a value seen before (tie-break applied)",
+            "repeat": "a cycle repeated a cash value seen before (tie-break applied)",
             "max_cycles": f"{MAX_CYCLES} cycles passed, the spec's maximum (tie-break applied)"}[alt["stop"]]
     if not t["stable"]:
         stop += "; the stress numbers are the last cycle's"
@@ -521,7 +521,7 @@ def section_week5(results, notes, matrix):
                   table(["Policy", "Accepts it (declinable)", "Best", "Good or better", "Parents' ending", "Stress goal met",
                          "Peak T d29-35 (median)"], rows), "",
                   f"Target (§10.5): taking it always costs imperfect careful's best ending no more than 5 points "
-                  f"(here {analysis.urgent_cost(a, f) * 100:+.1f} points).", ""]
+                  f"(here it costs {analysis.urgent_cost(a, f) * 100:.1f} points).", ""]
     rel = [[NAMES[p], pct(a[p]["relief_evening"])] for p in POLICIES]
     lines += ["### The day-33 relief evening: share of runs", "", table(["Policy", "Relief evening (−3 L)"], rel), ""]
     lines += ["### Short-term stress S on each day of week 5 (median / 90th percentile)", "",
