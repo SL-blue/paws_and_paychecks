@@ -1,7 +1,8 @@
 """Per-run summary, the five ending goals, the money tier and the ending tier (SIM_BASELINE.md §9,
-§10.4, v0.5), and aggregation over many runs. v0.5 adds week 5, strain, the conversion cap, the
-longest gap without a job payment, and the failure-analysis fields (failure.py). A run that ends in the parents' ending is measured up
-to that day. Stress series are the day's values before the night's sleep."""
+§10.4, v0.6), and aggregation over many runs. v0.5 adds week 5, strain, the conversion cap, the
+longest gap without a job payment, and the failure-analysis fields (failure.py). v0.6 adds the L-arc
+checkpoints, the support events, the early warning and moving in. A run that ends in the parents' ending is
+measured up to that day. Stress series are the day's values before the night's sleep."""
 from collections import Counter
 
 import numpy as np
@@ -169,7 +170,17 @@ def summarize(cfg, st, policy):
         "parents_chain": failure.parents_chain(cfg, st),
         "trap_entries": failure.trap_entries(st),
         "value_series": [float(v) for v in log["value"]],
+        # v0.6: L arc, support, early warning, moving in
+        "long_d14": day_value(log["long"], 14), "long_d21": day_value(log["long"], 21),
+        "support": dict(log["support"]), "warning_day": log["warning_day"],
+        "warning_response": log["warning_response"], "relief_evening": log["relief_evening"],
+        "move_open": log["move_in"]["open"], "moved_in": log["move_in"]["moved"], "cash_d40": log["move_in"]["cash"],
     }
+
+
+def day_value(series, day):
+    """A per-day series' value at the end of `day`, or None if the run ended before it."""
+    return float(series[day - 1]) if len(series) >= day else None
 
 
 def pct(values, q):
@@ -256,7 +267,37 @@ def aggregate(runs):
     }
     out.update(aggregate_v05(runs, share, mean))
     out["good_or_better"] = out["tiers"]["best"] + out["tiers"]["good"]
+    out.update(aggregate_v06(runs, share))
     return out
+
+
+def median_of(values):
+    values = [v for v in values if v is not None]
+    return float(np.median(values)) if values else float("nan")
+
+
+def aggregate_v06(runs, share):
+    """L-arc checkpoints, support events, the early warning and moving in (§10.4, v0.6)."""
+    good = [r for r in runs if r["tier"] in ("best", "good")]
+    moved = [r for r in runs if r["moved_in"]]
+    cash40 = [r["cash_d40"] for r in runs if r["cash_d40"] is not None]
+    fired = lambda who: [r["support"][who] for r in runs if who in r["support"]]  # noqa: E731
+    return {
+        "long_d14_p50": median_of([r["long_d14"] for r in runs]),
+        "long_d21_p50": median_of([r["long_d21"] for r in runs]),
+        "support_she": share(lambda r: "she" in r["support"]),
+        "support_creature": share(lambda r: "creature" in r["support"]),
+        "support_she_day_p50": median_of(fired("she")), "support_creature_day_p50": median_of(fired("creature")),
+        "warning": share(lambda r: r["warning_day"] is not None),
+        "warning_day_p50": median_of([r["warning_day"] for r in runs]),
+        "warning_response": share(lambda r: r["warning_response"]),
+        "relief_evening": share(lambda r: r["relief_evening"]),
+        "move_open": share(lambda r: r["move_open"]),
+        "moved_in": share(lambda r: r["moved_in"]),
+        "moved_in_of_good": (sum(1 for r in good if r["moved_in"]) / len(good)) if good else float("nan"),
+        "moved_finance_lost": (sum(1 for r in moved if not r["goals"]["finances"]) / len(moved)) if moved else float("nan"),
+        "cash_d40_p10": pct(cash40, 10), "cash_d40_p50": pct(cash40, 50), "cash_d40_p90": pct(cash40, 90),
+    }
 
 
 def event_shares(runs, event):

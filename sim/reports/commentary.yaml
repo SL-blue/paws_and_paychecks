@@ -1,234 +1,279 @@
-# Written commentary for SIM_REPORT.md (round 4, spec v0.5), merged in by sim/src/report.py.
+# Written commentary for SIM_REPORT.md (round 5, spec v0.6), merged in by sim/src/report.py.
 # Tables come from the data; numbers quoted here are from the committed 2,000-seed run.
 intro: |
-  This report covers round 4 of the economy simulation, specified in `design/SIM_BASELINE.md` §10 (v0.5).
+  This report covers round 5 of the economy simulation, specified in `design/SIM_BASELINE.md` §10 (v0.6).
   - **What ran:** six policies × {with effects, no effects} × {story job declinable, always taken}, plus client C's
     urgent commission always taken. Also:
-    - three stress ↔ starting-cash cycles, then the H, cash re-check and CAT-price searches;
-    - the failure and trap analysis with five rescue actions (§10);
-    - a 38-row sensitivity sweep;
+    - stress ↔ starting-cash cycles (from the v0.6 spec stress values), then the H, cash re-check and CAT-price searches;
+    - the failure and trap analysis with five rescue actions, plus re-runs with the support events and the early
+      warning switched off;
+    - a 44-row sensitivity sweep (plus the fixed NET reference row);
     - a re-run with the recommended overlay.
-  - **What's new in v0.5:**
-    - three fixed week-5 events (client C's urgent commission, the creature's illness, her deadline evening);
-    - new S drivers and the busy-day rule, and a daily cap on conversion into L;
-    - tense evenings and an unsettled creature at high stress;
-    - imperfect careful slips on busy days;
-    - the reworked brunch, night owl and neighbor;
-    - cash-safety valuation of effects.
-  - **Where things live:** economy numbers in `data/economy.yaml` (tuned values carry "[tuned round 4; spec X]"),
+  - **What's new in v0.6:**
+    - starting L 25 and a target L arc in place of the average-T targets;
+    - exhausted sleep and the day-33 relief evening;
+    - illness care at 2 h, which imperfect careful never drops;
+    - the support events and the early warning;
+    - moving in together on day 40, and savings valued toward it;
+    - the long walk and the reading nook; specialist niche at +10%;
+    - search guardrails, endings scored in the stress search, a tie-break, and the trap cut-off at day 36.
+  - **Where things live:** economy numbers in `data/economy.yaml` (tuned values carry "[tuned round 5; spec X]"),
     player behaviour in `data/policies.yaml`, the recommended overlay in `data/economy.recommended.yaml`. Owner
-    questions and interpretation choices are in §14.
+    questions and interpretation choices are in §16.
 
   **Headlines**
-  - **Tuned values:** starting cash **$1,400** (spec $1,500), **H = 57.5 h** (round 3: 62.5), CAT tool $55. The stress
-    search moved 20 of 22 stress numbers, most of them to the edge of their grids (§1). The main variant meets
-    **30 of 41** targets; with the recommended overlay, **31 of 41**.
-  - **Week 5 now bites everyone.** Imperfect and ideal careful have S above 30 on at least 3 days of week 5 in 64% and
-    69% of runs (target ≥ 60%). Their median week-5 peak T is 62 and 61 (round 3: 30 and 28). The goal-loss table
-    (§10.2) puts most of imperfect careful's lost pet, relationship and stress goals in week 5.
-  - **Imperfect careful is close to its targets:** best 34% (target 35–45%; 38% with the overlay), good or better 55%
-    (70–80%; 61%), book finished 43%, parents 0%. Its weakest goal after the book is the pet (70%): it misses the
-    illness care in 49% of runs, because a 0.5 h pet-care slip on an ill day counts double.
-  - **Average stress is still low for careful players:** T averages 15–17 (targets 25–40 and 15–35). Outside week 5
-    their days have almost no S. The search pushed every load to its limit and still could not lift the average
-    without breaking the stress-goal rows (§3, §14 issue 3).
-  - **Traps (§10.4):** high long-term stress (L ≥ 40) is the one real trap. Fewer than 20% of runs recover within a
-    week, with or without a rescue action, for every policy that gets there: imperfect careful (13% of runs enter
-    it before day 35), book-heavy (30%), grinder and careless. Cash states are not traps: low cash and deferred
-    rent recover in 91–100% of runs.
-  - **Parents' endings** come from rent day (day 31) in almost every case. The usual chain is rent paid late →
-    early payment → her loan → the floor on day 38–42 (§10.1).
+  - **Tuned values:** starting cash **$1,400**, **H = 57.5 h**, CAT tool **$50**. Two cycles; the second repeated the
+    first cycle's cash. The search moved 19 of 28 stress numbers, 12 of them to a guardrail edge (§1). The main
+    variant meets **31 of 46** targets.
+  - **The L arc isn't reached.** Careful players' L falls from 25 to about 0 by day 14 and stays there until week 5.
+    Their week-5 peak T is 47–48 (target 55–75), and day 42 ends at L 0 (target 12–28). Payments (−36 L per run) and
+    her good weeks (−15) outweigh every load. Even the most L-loading corner of the guardrails (tried, §16 issue 1)
+    misses days 21 and 42. This is the main owner question.
+  - **Endings are a little too good for imperfect careful:** best 47% (target 35–45%), good or better 83% (70–80%),
+    book 49%, parents 0%. Its stress goal never fails (0.1%; target misses 10–15%), so the only goals it loses are the
+    book (51%), the relationship (12%) and the pet (7%).
+  - **Support and the early warning rarely fire for careful players** (5% and 3% of runs), because their L seldom gets
+    near 40. They matter for the grinder: switching the support events off cuts its L ≥ 40 recovery from 19% to 14%.
+  - **Moving in:** imperfect careful moves in in 25% of its good-or-better runs (target 40–60%). Its median cash on
+    day 40 is $1,368, below the $1,750 threshold. The overlay's $650 cost gives 46%.
+  - **Traps:** only careless's L ≥ 40 is a trap (10% recover, 12% with the best rescue). The grinder's L ≥ 40 recovers
+    in 19%, and 31% with a day off. Imperfect careful almost never gets there (4 runs).
+  - **Overlay:** moving-in cost $650 and a joint L move (payments −1.5, her good week −1.5, runway and crunch +2):
+    **32 of 44** comparable targets, against 30 of the same 44 (§15).
 
 toc: |
-  Sections: 1 Tuning · 2 Endings and money tiers · 3 Stress · 4 Week 5 · 5 Money, stress, time · 6 Acceptance
-  targets · 7 Cash charts · 8 Effects · 9 Clients, story job, slips · 10 Failure and traps · 11 Sensitivity ·
-  12 Comparison with round 3 · 13 Recommended changes and re-run · 14 Open issues
+  Sections: 1 Tuning · 2 Endings and money tiers · 3 Stress · 4 The L arc, support and the early warning · 5 Week 5 ·
+  6 Moving in · 7 Money, stress, time · 8 Acceptance targets · 9 Cash charts · 10 Effects · 11 Clients, story job,
+  slips · 12 Failure and traps · 13 Sensitivity · 14 Comparison with round 4 · 15 Recommended changes and re-run ·
+  16 Open issues
 
 tuning_stress: |
   **Reading the cycles.**
-  - **No cycle was stable.** The starting cash swung 1,400 → 1,500 → 1,400. In each pass a few stress numbers moved
-    by small score gains, often at the third decimal: the score surface is flat near the optimum. The last cycle's
-    values are used, as §10.3 says.
-  - **Most chosen values sit at the edge of their grids:** commission words 6,000 (up to 7,000 was tried), illness care
-    3 h (top), broken night 4 h (top), busy-day S 4 per hour (top), conversion daily cap 1 (bottom), full-night
-    recovery 0.15 (bottom), rent due +8 L (top), runway +3 / +4 L, her good week 0, book milestone −2.
-    The search adds load wherever it can, because the average-T rows are far below target. It stops when the
-    stress-goal rows start to fail.
+  - **Cycle 1 moved 16 numbers; cycle 2 moved 5, by small score gains** (0.869 → 0.833 in total distance). The cash
+    stayed at $1,400 in both, so the second cycle repeated a previous cash value and the loop stopped (§10.3). The
+    tie-break had one value to choose from.
+  - **12 values sit at a guardrail edge.** These are the commission words 6,000, illness care 3 h, the broken night 4 h,
+    the busy-day S 2 per hour, conversion cap 2, the full-night recovery 0.15, runway-very-low and rent-due +4 L, the
+    book milestone −4, the calm day −0.5, she-notices S −20 and creature-comfort S −2.5. As in round 4, the search adds load wherever it
+    can, because the L-arc rows are far from their bands. It stops where the ending rows start to suffer.
+  - **The new ending rows in the score stop the round-4 problem** (week-5 sizes that broke the endings). Illness care
+    at 3 h costs imperfect careful little now (±25% moves its best by ≤ 2 points), because it never drops care on ill
+    days (v0.6).
+  - **The support sizes moved up** (she: −18 L / −20 S, the creature: −12 L), but only grinder runs fire them often, so
+    the score barely changes with them.
 
 tuning: |
-  - **Starting cash $1,400** is the round-3 trade-off again: book-heavy's best ending (53% at $1,400, 62% at $1,500)
-    against its parents-or-poor share (17% / 11%; band 15–30%).
-  - **H = 57.5 h** gives imperfect careful a 43% book finish (target 40–50%). Ideal careful finishes in 58%.
-  - **CAT tool:** $55 still gives a 44% pick rate (target 40–60%).
+  - **Starting cash $1,400** meets 12 of 15 cash rows, the most of any value. Book-heavy's best ending is the balance:
+    53% at $1,400, 61% at $1,500 (band 45–55%).
+  - **H = 57.5 h** gives imperfect careful a 49% book finish (target 40–50%). Ideal careful finishes in 66%.
+  - **CAT tool $50** gives a 50% pick rate (target 40–60%; $55 gave 35%).
 
 endings: |
-  - **Ideal careful** reaches a good or better ending in 90% of runs. Its book (58%) is the only goal it misses often.
-  - **Book-heavy** is at 46% best (target 45–55%). It loses the stress goal (57%) as often as money (57% good). The two
-    go together: rent and runway now add +8 and +3/+4 L per day, and book-heavy is the one careful-type policy
-    whose cash runs low (§10.3: L ≥ 40 is a trap for it).
-  - **Grinder and greedy-optimal** end "hard" in 99% of runs, with money good in 96–98%. They never reach good or
-    better because the book is never written, as designed.
-  - **Careless** ends with the parents in 62% of runs (round 3: 57%).
+  - **Imperfect careful** is above its bands: best 47%, good or better 83%. Two v0.6 changes help it: it no longer
+    drops illness care (pet goal 70% → 93%), and stress never costs it the stress goal.
+  - **Ideal careful** reaches good or better in 99% of runs. It misses only the book (33%).
+  - **Book-heavy** is at 53% best (band 45–55%). It loses finances (43%) and almost never stress (0.2%). Round 4's
+    stress cost for writing (57% stress goal) is gone.
+  - **Grinder and greedy-optimal** end "hard" in 99% of runs, with money good in 96–98%, as designed.
+  - **Careless** ends with the parents in 55% of runs (round 4: 62%).
 
 stress: |
-  - **Two different shapes.** Careful players' T is near zero until week 5, peaks around 60 on days 30–33, and
-    falls back by day 35. The grinder climbs from week 2 and stays near 100 (13 days at T = 100, median; target ≤ 5).
-  - **Conversion barely happens for careful players** (1.1–1.4 days per run). With the daily cap at 1, it caps the
-    grinder's L gain but doesn't stop its plateau: the grinder's median S alone is 96–99 on days 31–33.
-  - **What moves L:** payments (−36 per run) and skips (−6) on the relief side; late payments (+8), the illness
-    start (+8) and missed weeks with her on the load side. A missed deadline evening adds +1.2 L per imperfect
-    careful run on average (it misses the evening in 29% of runs).
+  - **Careful players are calm most of the game.** Their average T is 11–12 (§7.6 expects ~18–28). Outside days 30–33,
+    S is near 0, and L is near 0 from day 14 on. The week-5 peak (47–48) is all S: the illness, the broken night and
+    the commission.
+  - **The grinder** averages T 72, ends with L ≥ 40 in 77% of runs (target ≥ 80%) and spends 10 days at T = 100
+    (target ≤ 5). Within the guardrails these two rows pull against each other: more L load lengthens the plateau.
+  - **Conversion never happens for careful players.** At the tuned threshold of 70, their S doesn't get there.
+  - **What moves L for imperfect careful:** payments −36, her good weeks −15, book milestones −10 and skips −7 on the
+    relief side, against late payments +8, the illness start +8, missed weeks +6 and the PE switch +5. The situation
+    loads (runway, rent due) are small for players who keep cash.
+
+larc: |
+  - **The arc's shape is right for the first week only.** L eases from 25 to 14 by day 7 (the design's settling in).
+    Then it keeps falling to 0 by day 14–21, where §7.6 wants 12–20 and 8–16.
+  - **Week 5 adds S, not L.** The careful players' L on day 35 is 3–6, and the day-42 median is 0 (target 12–28). The
+    convergence week resolves before week 6 begins.
+  - **The grinder and careless have the opposite arc:** L climbs from week 2 (grinder) or week 4 (careless) and ends
+    at 62 and 81.
+  - **Support events fire where L is high:** in 74% of grinder runs ("she notices", median day 4, on T > 70) and in
+    2–5% of the others. The creature's comfort needs at most 2 weighted pet-deficit days so far, so careless rarely
+    earns it.
+  - **The early warning** (L > 30) fires in 93% of grinder and 98% of careless runs, which never answer it (by design).
+    It fires in 3% of imperfect careful runs (median day 35), so its response can't be measured on that policy.
+  - **On/off test (same seeds):** switching the support events off lowers the grinder's 7-day recovery from L ≥ 40
+    from 19% to 14%. Switching the warning off changes nothing for the grinder and careless (they don't answer it).
 
 week5: |
-  - **Urgent commission:** imperfect careful accepts it in 67% of runs (target 50–80%). Taking it always costs ideal
-    careful 13 points of best ending (56% → 43%), and imperfect careful 10 (34% → 24%). The +25% rate doesn't pay
-    for the week-5 hours. Book-heavy declines it in 52% of runs and gains when forced (46% → 52%), because the extra
-    money helps the goal it misses most.
-  - **Illness care** is met by every careful-type policy except imperfect careful (51%). Its 20% chance to drop
-    0.5 h of care is enough to miss a weighted day.
-  - **Her deadline evening** (day 32, see §14 issue 1) is met in 100% by ideal careful and book-heavy. Imperfect
-    careful misses it in 29%: its 30% chance to skip an evening with her under pressure applies on that day too.
-  - **Strain is small for careful players** (0.4 tense evenings per run, all in weeks 5–6). It rarely costs a whole week
-    (0.05 weeks per run). It's large only for the grinder (1.7 tense evenings, 21 unsettled-creature days).
+  - **Urgent commission:** imperfect careful accepts it in 64% of runs (target 50–80%). Taking it always costs its best
+    ending 11.5 points (target ≤ 5). Fewer words lower the cost but raise acceptance. At 4,500 words: accepted 81%,
+    cost 4.5 points. At 5,000: 76%, 5.9 points (1,000-seed checks). No word count meets both targets (§16 issue 4).
+  - **Illness care** is met in 100% of careful-type runs. The grinder and careless miss it in 84–88% of runs.
+  - **Her deadline evening:** imperfect careful misses it in 29% of runs. Its 30% evening slip under pressure still
+    applies that day. The relief evening then follows in 71%.
+  - **S in week 5:** imperfect careful's median S is 36–39 on days 30–32 and S > 30 on ≥ 3 days in 61% of runs
+    (target ≥ 60%). Strain is zero for careful players: no tense evenings, because their T stays below 60.
+
+moving: |
+  - **The threshold is too high for the money careful players have on day 40.** Imperfect careful's median day-40
+    cash is $1,368 (p90 $2,157) against a threshold of $1,750, so the option opens in 23% of runs. Every value-based
+    policy moves in whenever it can, and almost no run that moved in lost its money goal (≤ 1%).
+  - **The savings valuation doesn't change behaviour much.** Careful players already keep cash. Book-heavy (median
+    $392) and careless ($136) never reach the threshold. The grinder and greedy-optimal have the money, but they never
+    meet the relationship goal.
+  - **The overlay's $650 cost** (threshold $1,400) opens it in ~40% of imperfect careful runs. 46% of its
+    good-or-better runs then move in (target 40–60%). Endings stay within a point.
 
 summary: |
-  The grinder's median end value is $3,117 (round 3: $1,314). Round 4's lower stress numbers pin it at T = 100 for
-  fewer days than round 3's tuning did, so it loses less efficiency.
+  Imperfect careful's median end value is $2,179 (round 4: $2,561), after 198 paid hours. The grinder's is $3,492
+  (round 4: $3,117).
 
 feedback: |
-  Imperfect careful's longest gap without a job payment is ≤ 10 days in 82% of runs (target ≥ 80%). The median gap is
-  8 days. Book-heavy, which works the fewest paid hours, is at 65%.
+  Imperfect careful's longest gap without a job payment is ≤ 10 days in 81% of runs (target ≥ 80%; 79% with the story
+  job always taken, a near miss). The median gap is 8 days.
 
 targets: |
-  Misses: imperfect careful's best and good-or-better (near), the three average-T rows, imperfect careful's
-  stress-goal misses (16.7%, band 10–15%), ideal careful's stress goal (89.5%, target ≥ 90%), the grinder's plateau,
-  specialist niche in 73% of careful's top decile (limit 70%), the dead nap habit and Sunday brunch, and the unsold
-  standing desk.
+  The 15 misses fall into four groups:
+  - **The L arc (§16 issue 1):** the four checkpoints, imperfect careful's stress-goal misses, ideal careful's peak,
+    and imperfect careful's best and good-or-better (careful players lose no stress goal).
+  - **The grinder (§16 issue 3):** L ≥ 40 on day 42 at 77% and 10 days at T = 100.
+  - **Week 5 and moving in (§16 issues 2, 4):** the urgent-commission cost and the moving-in share.
+  - **Effects (§16 issues 6–8):** 10.5 held (target 7–9), the late-game boost (+7.6%, target ≥ 10%), and deposit terms
+    in 72% of careless's top decile.
+  The trap check is met, but on 4 imperfect careful runs that entered L ≥ 40 before day 36 (§16 issue 5).
 
 effects_method: |
-  Pick rates and holds are over offers each policy saw. The crisis-risk valuation (v0.5, `data/policies.yaml`
-  `crisis`) adds value to cash-flow effects when a policy projects its cash going low; it is why fast invoicer and
-  deposit terms are picked by careful players (27–31%).
+  Pick rates and holds are over offers each policy saw. v0.6: before day 40, effect values and shop prices use the
+  moving-in money valuation (full value up to the projected $1,750 on day 40, a quarter beyond).
 
 effects: |
-  - **Effect counts and boosts are in band** for imperfect careful: 8.9 effects held, +9.2% average boost,
-    +10.7% in the last 5 workdays.
-  - **Dead: nap habit and Sunday brunch.**
-    - The nap needs S above 50, which careful players reach on few days.
-    - Brunch's −2 L per use doesn't outweigh $25 in any policy's value.
-    - The overlay brings brunch back with $10 and −3 L. The nap at 35 stayed dead (tried, not recommended).
-  - **The night owl** is picked only by greedy-optimal (33% of offers; its rush-stress relief) and at random by
-    careless. Careful players rarely take rush jobs, so it is worth little to them.
-  - **Standing desk** is never bought by a value-based policy, even at $90 (tried).
+  - **Held 10.5 effects** (target 7–9; round 4: 8.9). The reading nook ($80) is bought in every careful run, and the
+    headphones and puppy class are too.
+  - **Stress relief is over-supplied:** the stress-relief cap is hit in 67–74% of careful-type runs. The nook, morning
+    pages and boundaries cover the little stress these players have.
+  - **The long walk is never picked by careful players** (0% of offers; book-heavy 19%). 2 h every Sunday is worth
+    more to them than −3 L at their low L. It doesn't count as dead because book-heavy uses it.
+  - **Specialist niche at +10%** is picked in 56% of offers and is in 50–56% of the careful players' top deciles (limit
+    70%; round 4: 73%).
+  - **The late-game boost** is +7.6% (target +10–20%; round 4: +10.7%). Careful players take few throughput effects
+    (the CAT tool 50%, termbase 3%).
 
 clients: |
-  Client C loses jobs to refusals of the urgent commission. Imperfect careful still averages 1.4 C jobs, about the
-  same as round 3. Slips per run: 1.5 skipped evenings with her (round-4 run before the fixed 13 h trigger: 4.3), 2.1
-  short pet-care days, 0.8 jobs that didn't fit.
+  Client C gives imperfect careful 1.3 jobs per run, the same as round 4. Slips per run: 1.4 skipped evenings with
+  her, 1.2 short pet-care days, 0.8 jobs that didn't fit. v0.6: no pet-care slips on ill days and no slips at all
+  on the early-warning light day.
 
 failure_method: |
-  Trap states that need a whole week of data (tense evenings in two weeks in a row, the spiral) can first appear at
-  the end of week 5, on day 35. The §10.7 rule judges rescues only on entries before day 35, so those two states
-  show a share of runs but no rescue result for careful players. The spiral appears in 15% of imperfect careful
-  runs, all from day 35 (§14 issue 9). The grinder, whose T is high from week 2, enters it in 86% of runs (29% before
-  day 35), and 55–59% of those recover within a week, with or without rescue.
+  v0.6 moves the cut-off to day 36, so the weekly trap states (tense evenings in two weeks, the spiral) can now be
+  tested when they first appear on day 35. Careful players don't reach them (their T stays below 60). The two extra
+  columns re-run the same seeds with the support events, then the early warning, switched off.
 
 failure_parents: |
-  Every policy's parents' endings start the same way: the day-31 rent overdraws the account. The lifelines then hold
-  for about a week, and the floor is hit between day 38 and 42. Late payments and running costs without income are
-  the other first causes for the careful policies (≤ 6%). The week-5 events show up as first causes only for
-  careless (the urgent commission delivered late 5%, the illness bill 2%) and the grinder (4 of its 11 parents'
-  runs).
+  Parents' endings are almost entirely book-heavy (4%), the grinder (1%) and careless (55%). For all three, the day-31
+  rent overdraws the account, the lifelines hold for about a week, and the floor comes on day 38–41. Imperfect careful
+  has 3 parents' runs in 2,000 and ideal careful 1, all from a late payment, rent or no income in weeks 5–6.
 
 failure_hardest: |
-  Day 35 is imperfect careful's hardest day (0.23 goals lost per run). The week-5 relationship check and the
-  "lost for good" pet and stress goals land at the end of the convergence week. Its book is lost earlier: 11% in
-  week 3, when the remaining work stops fitting its book hours.
+  Day 35 is imperfect careful's hardest day (0.15 goals lost per run): the week-5 relationship check (9% of runs lose
+  the relationship in week 5). Its book is lost in week 3 (11%) and week 5 (23%), when the commission and the illness
+  take the book hours. Book-heavy loses finances in weeks 5–6 (47%).
 
 traps: |
-  - **High L is the only state that traps.** For every policy that gets there, L ≥ 40 recovers in ≤ 17% of runs
-    within a week, with or without rescue. No rescue action adds more than 2 points.
-  - The structure explains it:
-    - L falls only through payments, milestones, skips and calm days (−1 per day);
-    - once it is above 40, the tuned loads (+8 per day before rent, +3/+4 per day at low cash) add more than a calm
-      day takes away;
-    - this is the "stress → more stress" loop §7.7 asked about, but its driver is money, not tense evenings.
-  - **High T with high L** recovers more often (51–60% for imperfect careful), because S falls fast at night.
-  - **Cash states are not traps:** low cash and deferred rent recover in 91–100%. Their endings depend on what
-    happens next: imperfect careful still reaches good or better in 33–53% of those runs.
+  - **One trap: careless's L ≥ 40** (88% of runs enter it before day 36; 10% recover, 12% with her evening).
+  - **The grinder's L ≥ 40 is not a trap but close:** 19% recover with no rescue, 31% with a day off, 14% with the
+    support events off. Round 4's money-driven L trap for careful players is gone. Their loads are smaller, and they
+    seldom get to L 40.
+  - **Cash states are not traps:** low cash and deferred rent recover in 91–100%. Imperfect careful still reaches good
+    or better in 81–84% of those runs; book-heavy in 44–60%.
 
 sensitivity: |
-  - **Strongest levers:** H (as designed), starting cash, rent and the busy-day threshold.
-    - At −25% (10.5 h), imperfect careful's best falls to 22% and it misses the stress goal in 50% of runs.
-    - At +25%, best is 37%.
-  - **Her crunch L load** is the strongest stress lever: at +25%, imperfect careful misses the stress goal in 33%.
-  - **Little effect (≤ 2 points):** the conversion numbers (threshold, rate, daily cap, sustained days), the
-    tense-evening chances and the unsettled-creature care. Conversion is rare for careful players, and tense evenings
-    are rare at their T.
+  - **Strongest levers:** H (as designed), rent and starting cash (through book-heavy and careless), and the S
+    sleep-recovery shares (through the grinder's stress goal).
+  - **Stress numbers barely move careful players' endings.** No stress row changes imperfect careful's best by more
+    than 2 points, which is the L-arc finding again: their stress goal isn't at risk.
+  - **The new v0.6 numbers** (support sizes and conditions, warning, exhausted sleep, moving-in cost, relief evening)
+    each move ≤ 6 points, all through the grinder. A ±25% moving-in cost moves endings ≤ 1 point (its share
+    effect is in §6 and §15).
 
-round3: |
-  Round 4 is harder for every careful-type policy:
-  - imperfect careful's best is 49% → 34% and good or better 90% → 55%;
-  - ideal careful's best is 72% → 56%.
-  The week-5 peak doubled (30 → 62), which is the v0.5 intent. Most of round 3's gap between imperfect careful and
-  its targets ("endings too good") is closed. It now sits slightly below them.
+round4: |
+  Round 5 is easier for every careful-type policy:
+  - imperfect careful's best is 34% → 47% and good or better 55% → 83%;
+  - ideal careful's best is 56% → 66%.
+  The reasons: the pet goal (70% → 93%: no more illness-care slips), the stress goal (83% → 100%) and the reset stress
+  numbers (round 4 tuned them to grid edges; v0.6 restarts from the spec, inside guardrails). The week-5 peak fell
+  from 62 to 48.
 
 recommended_intro: |
-  Two changes, both from the tuning results. Both were tested on 2,000 seeds before being added. Nap-habit and
-  standing-desk changes were tried and left out (no effect).
+  Two changes, both inside the guardrails. Both were tried on 1,000 seeds, then run on 2,000 here. The urgent
+  commission's word count was also tried (3,000–6,000) and left out, because no value meets both of its targets
+  (§16 issue 4).
 
 recommended: |
-  - **Illness care 3 h → 2 h** trades one stress target for two ending targets:
-    - imperfect careful's best 34% → 38% (in band) and good or better 55% → 61%;
-    - ideal careful's stress goal 89.5% → 92.6% (in band);
-    - but imperfect careful's "S above 30 on ≥ 3 days of week 5" falls from 64% to 50% (target ≥ 60%).
-    Total: 31 of 41 targets.
-  - **Brunch at $10 and −3 L** is no longer dead.
+  - **Moving-in cost $650** meets the moving-in target (25% → 46% of imperfect careful's good-or-better runs). No other
+    row changes.
+  - **The joint L move** is the closest the guardrails get to the arc without breaking the grinder:
+    - imperfect careful's L on day 14 1.5 → 10.5 (band 12–20); its week-5 peak 48 → 53 (band 55–75); average T 12 → 17;
+    - ideal careful's peak 47 → 51 (in band); the grinder's L ≥ 40 on day 42 77% → 98% (in band);
+    - costs: the grinder's plateau 10 → 15 days, imperfect careful's "S > 30 on ≥ 3 days" 61% → 57%, and its CAT pick
+      rate 50% → 40% (band edge).
+    Days 21 and 42 stay at L 0–2.
+  The one-at-a-time stress search can't find this point, because no single value improves the score on its own.
 
 open_issues: |
   **Owner decisions and questions**
-  1. **Her deadline evening is day 32 (Thursday)** (owner decision, 2026-11-28): the spec's "day 33 (Thursday)"
-     conflicted with day 1 = Monday. She is available that evening even though Thursday isn't one of her crunch
-     evenings.
-  2. **Imperfect careful's busy-day slip trigger is a fixed 13 h** (`slip_busy_hours` in `data/policies.yaml`), read
-     from §10.2's "obligations exceed 13 h". It is kept apart from the tunable S busy-day threshold. In a first full
-     run, the slips followed the S threshold, and the search lowered that to 11 h. Imperfect careful then slipped on
-     ~12 days per run: best 7%, good or better 11%, relationship goal 28%. Please confirm the fixed reading;
-     `slip_busy_hours: null` restores the tie.
-  3. **Average-T targets look out of reach** with the listed parameters: 15–17 for careful players (targets 25–40,
-     15–35, 20–40). Their days outside week 5 have almost no S. Raising L to lift the average makes the stress goal
-     fail (book-heavy is already at 57%). Options: lower the targets to 12–25, or add everyday S outside week 5
-     (e.g. a weekly admin or client-pressure driver). Design call.
-  4. **The stress search ignores endings.** It scores only §7.6 rows, so it set week-5 sizes (illness care 3 h,
-     commission 6,000 words, broken night 4 h) that cost imperfect careful ending targets. The overlay undoes the
-     largest one. Should the stress search also score the §9.3 ending rows?
-  5. **Grinder plateau:** 13 days at T = 100 (target ≤ 5). The conversion cap limits L, but S alone saturates: the
-     grinder's median S is 96–99 on days 31–33. Capping S, or a stronger nightly S recovery at high S, would be a structural change.
-  6. **L ≥ 40 is a trap** (§10.4), driven by the tuned money loads (rent due +8 L per day, runway +3/+4). Is that
-     wanted, or should high L decay faster (e.g. calm days worth more above 40)?
-  7. **Book-heavy's stress goal is 57%** and its L on day 42 is ≥ 40 in 44% of runs, through the same money loads.
-     No target covers book-heavy's stress goal. Is this the intended price of writing?
-  8. **Unstable alternation:** three cycles without the cash and stress numbers repeating (cash 1,400 ↔ 1,500). The
-     score differences between the last values are tiny. A fourth cycle would likely keep swapping.
-  9. **Weekly trap states start on day 35.** Tense evenings need T > 60, which careful players reach only in week 5.
-     So "tense evenings two weeks in a row" and the spiral first appear at day 35 or 42, and §10.7's "entered
-     before day 35" rule gives them no rescue test. Moving the cut-off to day 36 would include them.
-  10. **Dead effects:** nap habit (tried at S > 35: still dead) and Sunday brunch (fixed by the overlay). The standing
-      desk is unsold even at $90. Specialist niche is in 73% of careful's top decile (limit 70%).
+  1. **The L arc can't be reached inside the guardrails.** For careful players, L reaches 0 by day 14–21 and stays
+     there, so the day-21 (8–16) and day-42 (12–28) checkpoints fail. The week-5 peak (55–75) and the stress-goal
+     misses (10–15%) fail with them.
+     - The most L-loading corner of the guardrails (every relief at its smallest, every load and conversion setting
+       at its largest; 1,000 seeds) gives imperfect careful L 13.5 on day 14 (in band), 4.5 on day 21, a peak of 58
+       (in band) and 6 on day 42. The grinder then sits at T = 100 for 27 days.
+     - The cause: L only rises through money trouble, missed weeks and conversion. Careful players have none of these
+       after week 1, while payments (−2 L each) and good weeks keep pulling L down.
+     - Options:
+       - (a) a floor or slower decay for L, e.g. calm days and payments relieve only above some level;
+       - (b) a steady L source in weeks 3 and 6 (story events, the move, her lease talk);
+       - (c) lower checkpoints for days 21 and 42;
+       - (d) wider guardrails for the payment relief.
+     Design call.
+  2. **Moving-in threshold vs. careful players' savings.** At $1,000 (threshold $1,750), 25% of imperfect careful's
+     good-or-better runs move in. $650 gives 46% (overlay). Lowering the $750 margin instead would do the same, but it
+     is tied to the finance-good bar here (see DECISIONS). Which lever do you prefer?
+  3. **The grinder's two stress rows conflict.** L ≥ 40 on day 42 (≥ 80%) and ≤ 5 days at T = 100 pull in opposite
+     directions: every move that raises the grinder's L lengthens its plateau, and its median S alone is 71–80 on
+     days 30–32.
+     Drop or relax the plateau row, or cap S (structural)?
+  4. **The urgent commission's targets conflict.** Imperfect careful accepts 50–80% and the forced cost to best is
+     ≤ 5 points. At 4,500 words: 81% / 4.5 points. At 4,750: 79% / 5.2. At 6,000 (tuned): 64% / 11.5. Which target
+     gives way, or should the rate premium rise (+25% now)?
+  5. **The trap check passes on 4 runs.** Imperfect careful enters L ≥ 40 before day 36 in 4 of 2,000 runs. All of
+     them recover, so the row is met, but it says little. The early warning fires in 3% of its runs, so its response
+     can't be measured either. Both depend on issue 1.
+  6. **Effects held 10.5 (target 7–9).** Shop items count as held. The reading nook is bought in 100% of careful runs:
+     $80 for −0.5 L a day. Should shop items count toward 7–9, or should the nook cost more (as with round 4's desk)?
+  7. **The long walk is picked 0% by careful players** (2 h every Sunday). It isn't dead by the rule (book-heavy picks
+     it 19%). Shorten it to 1 h, or leave it as a book-heavy choice?
+  8. **Deposit terms in 72% of careless's top decile** (limit 70%). Careless picks at random. For it, the top decile is
+     the runs where cash-flow luck avoided the parents. Should the "no single effect > 70%" row cover only the
+     value-based policies?
+  9. **The late-game effect boost is +7.6%** (target +10–20%; round 4: +10.7%, before the specialist niche fell to
+     +10%). Is the target still right?
 
   **Interpretation choices (sim)**
-  - Client C's urgent commission is a rush job for every rule: the rush specialist's rate, the night owl's relief
-    and rush S. Lateness works as for any job (deadline end of day 32; a late delivery still pays).
-  - A tense deadline evening still counts as met (≥ 2 h spent), but adds its +3 S / +1 L.
-  - Missing the deadline evening makes the week missed (+6 L) and adds +4 L.
-  - When a day overflows 24 h, a planned deadline evening is kept, and book and paid work are cut first. Other
-    days, her time is cut first (round-3 rule).
-  - The broken night is not clamped to the minimum sleep. Obligations (busy-day rule) add the hours without netting
-    overlaps (reading aloud, quiet company).
-  - Her crunch week's relief (−1 S per hour with her) counts only on weekday evenings.
-  - Strain tiers use the morning's T. The unsettled creature's extra care is part of that day's pet-care need.
-  - Crisis-risk valuation is a proxy: each policy projects its own cash to day 42 from visible data (88% of
-    medium/large jobs, 10-day pay lag) and values an effect by how much it lifts the projected low.
-  - Trap definitions and rescue lengths are sim choices (`sim/src/failure.py`, `data/policies.yaml` `rescue`).
-    "Recovers" means one day out of the state within 7 days.
-  - Book lost for good means the remaining words no longer fit the policy's own book hours at base speed.
+  - Exhausted sleep adds 0.15 to the night's share (0.30 + 0.15 with a full night at S > 70).
+  - The day-33 relief evening is −3 L only, with no hours and no evening credit, if the day-32 evening was met.
+  - Support events are checked at the end of the day and applied the next day. "She notices" forces a ≥ 2 h evening
+    with her that is never tense and counts as an evening with her. Nothing fires on day 42.
+  - Early warning: the first day with L > 30. The response is a lighter next day: no random offers, ≤ 6 paid hours,
+    2 h with her if she is free (or at the weekend), and no imperfect-careful slips. Imperfect careful answers it
+    with a 50% roll per (seed, policy).
+  - Moving in: decided on the morning of day 40 after payments. The relationship check uses closed weeks 1–5. The
+    threshold is the moving-in cost plus the finance-good bar. Careless moves in with a 70% chance when it can.
+  - The savings valuation is a piecewise utility of the policy's projected day-40 cash. It applies before day 40, to
+    effect values and shop prices. Greedy-optimal keeps full value.
+  - The long walk takes 2 h of effect time every Sunday. The reading nook gives −0.5 L on days with ≥ 1 h of leisure.
+  - Alternation stop: stable, or a cycle's cash equals a value seen before its own starting cash, or 3 cycles. Here
+    both cycles chose $1,400, so cycle 2 stopped the loop.
+  - The stress search scores all §9.3 ending rows of imperfect careful, ideal careful and book-heavy (moving in and
+    book rows included).
+  - The support-off / warning-off trap re-runs judge the seeds that still enter the state before day 36 in that
+    variant.
+  - Round-4 numbers in §1 and §14 come from `sim/reports/round4_headline.yaml` (extracted from the round-4 results).

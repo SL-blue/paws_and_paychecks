@@ -10,33 +10,51 @@ Format:
 
 ## Now
 
-- (nothing yet)
+- (nothing yet; round 5 is in review)
 
 ## Waiting on Nancy
 
 - Open decisions from before the pause are on the board: M0 #13–#21, M1 #30–#34, M2 #43, M3 #45.
-- **Open the PR for `feat/econ-sim-round4`** (round 4, spec v0.5) and review it.
-- **Round 4 decisions** (`sim/reports/SIM_REPORT.md` §14):
-  - confirm imperfect careful's fixed 13 h busy-day slip trigger;
-  - the average-T targets look out of reach (lower them, or add everyday S outside week 5?);
-  - should the stress search also score the ending targets?
-  - the grinder's plateau at T = 100;
-  - L ≥ 40 is a trap, and book-heavy's stress goal is 57%: intended?
-  - should the trap cut-off move to day 36 so weekly states can be tested?
-  - apply the recommended overlay (illness care 2 h, brunch $10 / −3 L)?
+- **Open the PR for `feat/econ-sim-round5`** (round 5, spec v0.6) and review it.
+- **Round 5 decisions** (`sim/reports/SIM_REPORT.md` §16):
+  - the L arc can't be reached inside the guardrails (careful players' L is ~0 from day 14): floor or slower L decay,
+    an L source in weeks 3 and 6, lower checkpoints, or wider guardrails?
+  - moving in: lower the $1,000 cost (overlay: $650) or the $750 margin?
+  - the grinder's L ≥ 40 and plateau rows conflict: which gives way?
+  - the urgent commission's acceptance (50–80%) and cost (≤ 5 points) targets conflict: which gives way?
+  - should shop items count toward the 7–9 effects held? The reading nook is bought in every careful run;
+  - the long walk (unused by careful players), deposit terms in careless's top decile, the late-game boost target;
+  - apply the recommended overlay (moving-in cost $650, joint L move)?
 
 ## To-dos
 
 - [x] Re-run the stress search at the final starting cash (or alternate stress and cash searches) · sim · ? · added 2026-11-28 (done in round 4)
 - [x] Model a convergence-week job for careful players and measure its short-term stress · sim · ? · added 2026-11-28 (done in round 4: client C's urgent commission)
-- [ ] Test the weekly trap states (tense two weeks, spiral) with a day-36 cut-off, if Nancy agrees · sim · ? · added 2026-11-28
-- [ ] Let the stress search also score the ending targets, if Nancy agrees · sim · ? · added 2026-11-28
+- [x] Test the weekly trap states (tense two weeks, spiral) with a day-36 cut-off, if Nancy agrees · sim · ? · added 2026-11-28 (done in round 5)
+- [x] Let the stress search also score the ending targets, if Nancy agrees · sim · ? · added 2026-11-28 (done in round 5)
 
 <!-- Format: - [ ] <short imperative title> · <label> · <milestone or "?"> · added YYYY-MM-DD -->
 
 ## Log
 
-### Economy simulation round 4 (spec v0.5) · issue none · In review
+### Economy simulation round 5 (spec v0.6) · issue none · In review
+- **2026-11-29:** Built the v0.6 rules:
+  - starting L 25 and the target L arc;
+  - exhausted sleep and the day-33 relief evening;
+  - illness care at 2 h with no imperfect-careful slips on it;
+  - the support events and the early warning;
+  - moving in together on day 40, with savings valued toward it;
+  - the long walk, the reading nook and specialist niche at +10%;
+  - search guardrails, ending rows in the stress-search score, the tie-break, and the trap cut-off at day 36.
+
+  Merged and deleted the round-4 overlay, reset stress to the v0.6 spec values, and archived round 4 as
+  `SIM_REPORT_round4.md` (with `round4_headline.yaml`).
+
+  Result at 2,000 seeds: 31/46 targets. Cash $1,400, H 57.5, CAT $50. With the overlay: 32 of 44 comparable targets.
+  Main finding: careful players' L reaches 0 by day 14, so the arc checkpoints can't be met inside the guardrails.
+  Imperfect careful's best is 47% and good or better 83% (slightly above band). The full run takes ~80 min.
+
+### Economy simulation round 4 (spec v0.5) · issue none · Done
 - **2026-11-28:** Built the v0.5 rules:
   - the week-5 events (client C's urgent commission, the creature's illness, her deadline evening on day 32 by
     Nancy's decision);

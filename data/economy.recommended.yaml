@@ -1,25 +1,27 @@
-# Recommended tuning changes, round 4 (overlay on the tuned config), from sim/reports/SIM_REPORT.md §13.
+# Recommended tuning changes, round 5 (overlay on the tuned config), from sim/reports/SIM_REPORT.md §15.
 # NOT applied to economy.yaml: pending owner review. `python -m sim.run --all` (or --recommended) re-runs the
-# whole matrix with `changes` merged on top of the tuned config.
-# Deliberately NOT here: the average-T targets (no listed stress parameter reaches them without breaking the
-# stress-goal targets), the grinder's days at T = 100, and the nap habit and standing desk (tried at
-# stress_above 35 and $90: both stayed unused). Those need owner decisions; see the report's Open issues.
+# whole matrix with `changes` merged on top of the tuned config. Every value is inside the §10.3 guardrails.
+# Deliberately NOT here: the L arc's day-21 and day-42 checkpoints (no point inside the guardrails reaches
+# them, see Open issues), the grinder's days at T = 100, and the urgent commission's cost to the best ending.
 
 changes:
-  week5:
-    illness: {extra_care_hours: 2}      # tuned 3 (grid top); spec 1.5
-  effects:
-    pool:
-      sunday_brunch: {price_per_use: 10, long_relief: 3}   # were 25 and 2
+  moving_in:
+    cost: 650                     # spec 1,000 (tune)
+  stress:
+    long:
+      payment_arrives: -1.5       # tuned -2 (spec -2)
+      her_good_week: -1.5         # tuned -3 (spec -3; guardrail edge)
+      runway_low: 2               # tuned 1 (spec 1; guardrail edge)
+      her_crunch_day: 2           # tuned 1 (spec 1; guardrail edge)
 
 rationale:
-  - key: week5.illness.extra_care_hours
-    from: 3
-    to: 2
-    why: "The stress search scores only the §7.6 stress rows, so it pushed illness care to the top of its grid. At 3 h imperfect careful misses the illness care in 49% of runs (pet goal 70%) and its best ending is 34% (target 35-45%); ideal careful meets the stress goal in 89.5% (target >= 90%)."
-    expected: "Imperfect careful best ~38%, good or better ~61%; ideal careful stress goal ~93%; stress targets 6/11 instead of 5/11. Cost: imperfect careful's 'S above 30 on >= 3 days of week 5' falls from 64% to ~50% (target >= 60%), and its median week-5 peak T from 62 to ~56 (still in band)."
-  - key: effects.pool.sunday_brunch
-    from: "price_per_use 25, long_relief 2"
-    to: "price_per_use 10, long_relief 3"
-    why: "Dead: no value-based policy picks it. A 2 h half-day only helps players who use weekend half-days, and $25 per use outweighs -2 L in every policy's estimate."
-    expected: "Picked by careful players in some runs; no longer flagged as dead."
+  - key: moving_in.cost
+    from: 1000
+    to: 650
+    why: "Imperfect careful moves in in 25% of its good-or-better runs (target 40-60%). Its median cash on day 40 is about $1,370, below the $1,750 threshold (cost + $750). At $650 (threshold $1,400) the option opens in about 40% of runs, and no run that moves in loses its money goal."
+    expected: "Imperfect careful moves in in ~45% of its good-or-better runs; ideal careful ~45%; book-heavy stays near 0-3% (spec: expected low). Endings unchanged (best/good+ within 1 point)."
+  - key: "stress.long.payment_arrives, her_good_week, runway_low, her_crunch_day"
+    from: "-2, -3, 1, 1"
+    to: "-1.5, -1.5, 2, 2"
+    why: "Careful players' L falls from 25 to ~0 by day 14 and stays there (median L on day 14 1.5, target 12-20), because the reliefs (payments -36 L per run, her good weeks -15) outweigh the loads. No single parameter in the search moves it far enough, so the one-at-a-time search keeps the current values. Moved together, the four values give a slower settling-in and a higher week-5 peak."
+    expected: "Imperfect careful: median L on day 14 ~10 (target 12-20), week-5 peak T ~54 (target 55-75), average T ~17; endings unchanged. Ideal careful peak ~52 (target 50-70: met). Cost: grinder's median days at T = 100 rise from 10 to ~15 (target <= 5, already missed); its L >= 40 on day 42 rises to ~98% (target >= 80%: met). Imperfect careful's 'S above 30 on >= 3 days of week 5' falls from 61% to ~57% (target >= 60%) and its CAT pick rate from 50% to ~40% (band edge). Days 21 and 42 stay at L ~0."

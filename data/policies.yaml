@@ -6,6 +6,11 @@
 # value exceeds its price, keeping at least `shop_reserve_days` of costs in cash (sim choice).
 # v0.5: "crisis" = value ($) of closing the whole gap between the policy's projected cash low point and its
 # safety margin `crisis_margin` ($); it replaces round 3's flat "liquidity" weight (spec §8.5).
+# v0.6: "surplus_money_share" = what a dollar is worth, as a share of the money weight, once the policy's projected
+# cash on the moving-in day is above the moving-in threshold (cost + the finance-good bar; spec §8.5). Below it,
+# money keeps its full weight. "warning_response_chance" = chance the policy answers the early warning (L first
+# above 30) with a lighter next day: no new random offers, at most `warning_max_paid_hours`, an evening with her if
+# she is free (spec §10.2). "move_in_chance" = chance it moves in when the option is open (default 1).
 # Hours are per day. "eff_margin" = share of planned hours a policy expects to turn into finished work
 # when it checks whether a new job fits (interruptions, stress).
 
@@ -19,7 +24,9 @@ imperfect_careful:
   pet_drop_hours: 0.5
   job_slip_chance: 0.15       # per week: accepts one job that doesn't fit its schedule check
   slip_busy_hours: 13         # h; §10.2's fixed "obligations exceed 13 h", kept apart from the tunable S busy-day
-                              # threshold (economy.yaml). null = follow that threshold instead (round 4 report §14)
+                              # threshold (economy.yaml; owner-confirmed 2026-11-29). null = follow that threshold
+  warning_response_chance: 0.5   # v0.6: answers the early warning half the time (ideal careful: always)
+  # v0.6: never slips on the creature's illness care (days 30-33): a real player puts a sick creature first
 
 careful:                      # "ideal careful" (reference) since v0.4
   weekday_paid_hours: 6.5     # 6-7 h/weekday
@@ -39,6 +46,9 @@ careful:                      # "ideal careful" (reference) since v0.4
   shop_reserve_days: 14       # buy only if cash stays above this many days of costs
   effect_pick: value          # highest expected value (effect_value.py)
   crisis_margin: 700          # $ of projected low cash it wants to keep (~14 days of costs)
+  surplus_money_share: 0.25   # v0.6 (§8.5)
+  warning_response_chance: 1.0    # v0.6: always plans a lighter day after the early warning
+  warning_max_paid_hours: 6       # ...with at most this many paid hours
   value_weights: {money: 1.0, stress_per_point: 2.0, book_per_hour: 15.0, hour: 5.0, risk: 40.0, crisis: 600.0}
 
 book_heavy:
@@ -59,6 +69,7 @@ book_heavy:
   shop_reserve_days: 14       # buy only if cash stays above this many days of costs
   effect_pick: value
   crisis_margin: 700
+  surplus_money_share: 0.25   # v0.6 (§8.5); ignores the early warning (no warning_response_chance)
   value_weights: {money: 0.6, stress_per_point: 4.0, book_per_hour: 40.0, hour: 5.0, risk: 40.0, crisis: 600.0}
 
 grinder:
@@ -85,6 +96,7 @@ grinder:
   effect_pick: value
   category_only: [efficiency, throughput, rate]   # efficiency/rate only; others get a tiny weight
   crisis_margin: 350          # keeps a thinner cushion
+  surplus_money_share: 0.25   # v0.6 (§8.5); ignores the early warning
   value_weights: {money: 1.0, stress_per_point: 0.3, book_per_hour: 0.0, hour: 2.0, risk: 0.0, crisis: 300.0}
 
 careless:
@@ -111,6 +123,7 @@ careless:
   lifeline_order: [early_payment, borrow]   # random in round 1; borrowing is always last in v0.3
   shop: {random_chance_per_day: 0.05, min_cash: 300}   # careless buys at random, not by value
   effect_pick: random        # picks at random among the three; never skips (sim choice)
+  move_in_chance: 0.7         # v0.6 (sim choice): not value-based, so it moves in at random (its accept chance)
 
 greedy_optimal:
   # SEARCH-BASED and allowed to read hidden future state (the run's full offer stream).
@@ -124,11 +137,12 @@ greedy_optimal:
   lifeline_order: [rent_late, early_payment, borrow]
   shop_reserve_days: 7
   effect_pick: value
+  surplus_money_share: 1.0    # maximizes end money value: no use for the moving-in threshold
   value_weights: {money: 1.0, stress_per_point: 0.0, book_per_hour: 0.0, hour: 0.0, risk: 0.0, crisis: 0.0}
 
 rescue:
   # Failure analysis (SIM_BASELINE.md §10.7): from the morning after a run first enters a trap state (before
-  # day 35), the policy applies one recovery action for this many days. Simulator-only.
+  # day 36, v0.6), the policy applies one recovery action for this many days. Simulator-only.
   day_off: 1                  # take a day off: no paid work and no book
   decline_jobs: 5             # decline every new offer
   early_payment: 1            # ask a client to pay early (the lifeline), once, if an invoice is open

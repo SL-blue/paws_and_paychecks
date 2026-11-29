@@ -14,8 +14,13 @@ obligations over the busy-day threshold) count as pressure too. Client C's week-
 is decided like the story job (`decide_urgent`). Pet care includes the week-5 illness care and the
 unsettled creature's extra need, which every policy sees from its own stress.
 
+v0.6: every policy decides whether to move in together when the option is open (`decide_move_in`; all
+value-based policies do); policies with a `warning_response_chance` answer the early warning with a lighter
+next day (`light_day`: no new random offers, at most `warning_max_paid_hours`, an evening with her if she is
+free); imperfect careful never slips on the creature's illness care.
+
 RescuePolicy (failure analysis, §10.7) wraps a player policy: from the morning after the run first
-enters a trap state (before day 35), it applies one simple recovery action for a few days.
+enters a trap state (before day 36, v0.6), it applies one simple recovery action for a few days.
 """
 from . import costs, effect_value, effects, lifelines, offers, stress, time_demands
 from . import game_calendar as cal
@@ -87,6 +92,8 @@ class Policy:
         return needed_today(cfg, st, jobs, hours_fn, eff) <= hours_fn(st.day) + 1e-9
 
     def choose_offers(self, cfg, st, seen):
+        if self.light_day(st):
+            return []
         chosen, jobs = [], list(st.jobs)
         planned = self.capped(cfg, st, self.planned_paid)
         for offer in sorted(seen, key=lambda o: (-o.rate * cfg["work"]["throughput"][o.kind], o.id)):
@@ -104,6 +111,27 @@ class Policy:
     def decide_urgent(self, cfg, st, offer):
         """Client C's urgent commission (§3.8): hard to refuse, so the same check as the story job."""
         return self.decide_story(cfg, st, offer)
+
+    def decide_move_in(self, cfg, st):
+        """Moving in together (§3.9), when the option is open: value-based policies always do (v0.6)."""
+        chance = self.p.get("move_in_chance", 1.0)
+        return chance >= 1.0 or self.rng(st, "move_in").random() < chance
+
+    # the early warning (v0.6, §10.2)
+    def light_day(self, st):
+        """Today is the lighter day planned after the early warning (the day after it, if the policy answers it)."""
+        chance = self.p.get("warning_response_chance", 0.0)
+        if st.warning_day is None or st.day != st.warning_day + 1 or chance <= 0:
+            return False
+        return chance >= 1.0 or stream(st.seed, "policy", self.name, "warning").random() < chance
+
+    def lighten(self, cfg, st, plan):
+        """The lighter day: at most `warning_max_paid_hours` paid hours, and an evening with her if she is free."""
+        plan.paid_hours = min(plan.paid_hours, self.p["warning_max_paid_hours"])
+        free = cal.is_weekend(st.day) or time_demands.her_available_evening(cfg, st.day, effects.crunch_evenings(cfg, st.held))
+        if free:
+            plan.her_hours = max(plan.her_hours, cfg["her"]["evening_hours"])
+        st.log["warning_response"] = True
 
     # day plan
     def paid_hours_today(self, cfg, st):
@@ -165,6 +193,8 @@ class Policy:
         if self.writing_session(cfg, st, plan):
             plan.writing_session = True
             plan.book_hours = max(plan.book_hours, effects.param(cfg, "writing_group", "session_hours"))
+        if self.light_day(st):
+            self.lighten(cfg, st, plan)
         return plan
 
     # effects and shop
@@ -181,7 +211,8 @@ class Policy:
             if eid in st.held:
                 continue
             price = effect_value.price_now(cfg, st, eid)
-            if cash - price >= reserve and effect_value.value(cfg, st, eid, self.p, shop=True) > self.p["value_weights"]["money"] * price:
+            cost = -effect_value.money_value(cfg, st, self.p, -price)   # v0.6: surplus money is worth less
+            if cash - price >= reserve and effect_value.value(cfg, st, eid, self.p, shop=True) > self.p["value_weights"]["money"] * cost:
                 buys.append(eid)
                 cash -= effects.one_off_price(cfg, eid) + effects.weekly_price(cfg, eid)
         return buys
@@ -211,7 +242,8 @@ class ImperfectCareful(Careful):
     - on a day starting with T above `pressure_stress`, or whose planned obligations exceed
       `slip_busy_hours` (null: the S busy-day threshold, §7.2), or with a deadline at risk, it skips a planned weekday evening with
       her with `her_skip_chance`, and drops `pet_drop_hours` of pet care with `pet_drop_chance`;
-    - with `job_slip_chance` per week it accepts one job that doesn't fit its schedule check."""
+    - with `job_slip_chance` per week it accepts one job that doesn't fit its schedule check.
+    v0.6: it never drops pet care on the creature's illness days (30-33); other slips still apply."""
 
     def under_pressure(self, cfg, st, plan):
         limit = self.p.get("slip_busy_hours")
@@ -221,14 +253,15 @@ class ImperfectCareful(Careful):
 
     def plan_day(self, cfg, st):
         plan = super().plan_day(cfg, st)
-        if not self.under_pressure(cfg, st, plan):
+        if self.light_day(st) or not self.under_pressure(cfg, st, plan):   # answering the warning: no slips that day
             return plan
         rng = self.rng(st, "slip")
         her_roll, pet_roll = rng.random(), rng.random()
         evening = not cal.is_weekend(st.day) and plan.her_hours >= cfg["her"]["evening_hours"] - 1e-9
         if evening and her_roll < self.p["her_skip_chance"]:
             plan.her_hours, plan.her_slip = 0.0, True
-        if plan.pet_hours > 0 and not plan.sitter and pet_roll < self.p["pet_drop_chance"]:
+        ill = time_demands.ill(cfg, st.day)
+        if plan.pet_hours > 0 and not plan.sitter and not ill and pet_roll < self.p["pet_drop_chance"]:
             plan.pet_hours, plan.pet_slip = max(0.0, plan.pet_hours - self.p["pet_drop_hours"]), True
         return plan
 
@@ -240,7 +273,7 @@ class ImperfectCareful(Careful):
         chosen = super().choose_offers(cfg, st, seen)
         taken = {o.id for o in chosen}
         rest = [o for o in seen if o.id not in taken]
-        if rest and self.slip_week(st):
+        if rest and not self.light_day(st) and self.slip_week(st):
             st.week_slip_used = cal.week_of(st.day)
             st.log["slips"]["job"] += 1
             chosen.append(min(rest, key=lambda o: (-o.rate * cfg["work"]["throughput"][o.kind], o.id)))
@@ -395,7 +428,7 @@ class GreedyCandidate(Policy):
 
 class RescuePolicy:
     """Failure analysis (§10.7): a player policy that switches to one recovery action for a few days,
-    from the morning after the run first enters `state` (only if that is before `before_day`).
+    from the morning after the run first enters `state` (only if that is before `before_day`, day 36 in v0.6).
     Until then it behaves exactly like the wrapped policy, so the run is the same up to the entry.
     Actions (lengths in data/policies.yaml `rescue`): day_off (no paid work or book), decline_jobs
     (accept no new offers), early_payment (ask a client to pay early, once), her_evening (an extra

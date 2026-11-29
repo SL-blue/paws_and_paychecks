@@ -1,4 +1,4 @@
-"""How value-based policies rate an offered effect or a shop item (SIM_BASELINE.md §8.5, v0.5).
+"""How value-based policies rate an offered effect or a shop item (SIM_BASELINE.md §8.5, v0.6).
 
 Method: a short analytic estimate of what the effect would change over the rest of the run for
 *this* player's schedule, in six currencies: money ($), stress points avoided, book hours
@@ -16,6 +16,10 @@ invoices it expects, the jobs in hand, its planned hours and the known costs. It
 far the projected low point falls below a safety margin (`crisis_margin`, $). An effect's crisis
 value is the share of that gap it closes by moving cash in before the low day (deposits, faster or
 less-late payments, side income, savings), times the policy's `crisis` weight ($ per whole gap).
+
+Savings for moving in (v0.6): before the moving-in day, money is worth its full weight up to the moving-in
+threshold (the moving-in cost plus the finance-good bar, $1,750) and `surplus_money_share` of it beyond, judged
+against the policy's projected cash on the moving-in day (`money_value`).
 """
 from . import costs, effects
 from . import game_calendar as cal
@@ -59,13 +63,23 @@ def context(cfg, st, p):
         "pet_short": p.get("pet_care") != "meet",
         "max_extra": max(0.0, weekday_paid + p.get("extra_paid_hours", 0) - 8),
         "has_weekend_work": weekend_paid > 0,
-        "high_stress_share": sum(1 for s in st.log["short"] if s > 50) / max(1, len(st.log["short"])),
         "weekday_paid": weekday_paid * sum(1 for d in days if not cal.is_weekend(d)),
-        "over6": sum(max(0.0, (weekend_paid if cal.is_weekend(d) else weekday_paid) - 6) for d in days),
         "days_from_14": sum(1 for d in days if d >= 14),
         "deficit_share": 1 - p.get("pet_meet_chance", 1.0) if p.get("pet_care") != "meet" else 0.0,
         "rush_days": 0.1 * len(days) + (3 if st.day < cfg["week5"]["urgent_commission"]["offer_day"] else 0),
+        "leisure_share": leisure_share(cfg, st, p),
     }
+
+
+def leisure_share(cfg, st, p):
+    """Rough share of the rest of the run's days with at least 1 h of leisure, from the policy's own
+    weekday plan (reading nook, v0.6): free hours after sleep, routines, lunch, paid work, book, pet care and
+    her (3 evenings a week if it meets her needs), capped to 0..1."""
+    her = cfg["her"]["evening_hours"] * (3 / 7 if p.get("her") == "meet" else 1 / 7)
+    used = (p.get("sleep_hours", 8) + cfg["day"]["routine_hours"] + cfg["day"]["lunch_hours"]
+            + p.get("weekday_paid_hours", 0) + p.get("book_weekday_hours", 0) * p.get("book_chance", 1.0)
+            + time_demands.base_pet_need(cfg, st.day) + her)
+    return min(1.0, max(0.0, 24 - used))
 
 
 def marginal_throughput(cfg, st, bonus, kind_share):
@@ -132,10 +146,9 @@ def estimate(cfg, st, eid, p, c):
         relief = effects.book_relief_per_hour(cfg, [eid])[0] + cfg["stress"]["short"]["book_hour"]
         v["stress"] += (par("daily_relief") + par("daily_long_relief")) * D + relief * B
         v["hours"] -= par("time_daily") * D
-    elif eid == "nap_habit":
-        days = c["high_stress_share"] * D
-        v["stress"] += par("nap_relief") * days
-        v["hours"] -= par("time_nap") * days
+    elif eid == "long_walk":   # v0.6: a 2 h walk alone each Sunday, -L and -S
+        v["stress"] += (par("long_relief") + par("short_relief")) * c["sundays"]
+        v["hours"] -= par("time_sunday") * c["sundays"]
     elif eid == "boundaries":
         v["stress"] += par("daily_relief") * D + (par("leisure_relief_multiplier") - 1) * 2 * 3 * D
         v["money"] -= c["max_extra"] * 0.5 * c["weekdays"] * H
@@ -181,8 +194,8 @@ def estimate(cfg, st, eid, p, c):
         v["hours"] -= par("extra_pet_care_hours") * c["weekdays"]
     elif eid == "second_monitor":
         v["money"] += marginal_throughput(cfg, st, par("bonus"), 1 - c["pe"]) * P * H
-    elif eid == "standing_desk":
-        v["stress"] += (cfg["stress"]["short"]["work_hour_over"] - par("work_hour_over")) * c["over6"]
+    elif eid == "reading_nook":   # v0.6: -0.5 L on days with at least 1 h of leisure
+        v["stress"] += par("first_leisure_hour_long_relief") * c["leisure_share"] * D
     elif eid == "puppy_class":
         classes = sum(1 for wk in par("saturday_weeks") if wk * 7 - 1 > st.day)
         v["hours"] += par("care_reduction") * c["days_from_14"] - par("time_saturday") * classes
@@ -252,15 +265,45 @@ def cash_outflows(cfg, st, day):
     return out
 
 
-def projected_low(cfg, st, p, c):
-    """(lowest projected cash, its day) over the rest of the run."""
+def projected_path(cfg, st, p, c):
+    """{day: projected end-of-day cash} for the rest of the run."""
     flows = cash_inflows(cfg, st, p, c)
-    cash, low, low_day = st.cash, st.cash, st.day
+    cash, path = st.cash, {}
     for day in range(st.day + 1, cfg["calendar"]["days"] + 1):
         cash += flows.get(day, 0.0) - cash_outflows(cfg, st, day)
+        path[day] = cash
+    return path
+
+
+def projected_low(cfg, st, p, c):
+    """(lowest projected cash, its day) over the rest of the run."""
+    low, low_day = st.cash, st.day
+    for day, cash in projected_path(cfg, st, p, c).items():
         if cash < low:
             low, low_day = cash, day
     return low, low_day
+
+
+# --- savings for moving in (v0.6, §8.5) ---------------------------------------------------------------
+
+def moving_threshold(cfg):
+    return cfg["moving_in"]["cost"] + cfg["endings"]["finance_good_min_value"]
+
+
+def money_value(cfg, st, p, amount, c=None):
+    """$ `amount` in the policy's money terms (before its money weight): full value up to the moving-in
+    threshold on the moving-in day, `surplus_money_share` beyond it. Judged against the projected cash on that
+    day; on or after it (or with moving in off), money keeps its full value."""
+    m, share = cfg["moving_in"], p.get("surplus_money_share", 1.0)
+    if not amount or share >= 1.0 or not m["enabled"] or st.day >= m["day"]:
+        return amount
+    c = c or context(cfg, st, p)
+    start = projected_path(cfg, st, p, c).get(m["day"], st.cash)
+    top = moving_threshold(cfg)
+
+    def u(x):
+        return x if x <= top else top + share * (x - top)
+    return u(start + amount) - u(start)
 
 
 def cash_lift(cfg, st, eid, p, c, days_to_low):
@@ -311,7 +354,7 @@ def value(cfg, st, eid, p, shop=False):
     w = p["value_weights"]
     c = context(cfg, st, p)
     v = estimate(cfg, st, eid, p, c)
-    total = (w["money"] * v["money"] + w["stress_per_point"] * v["stress"] + w["book_per_hour"] * v["book"]
+    total = (w["money"] * money_value(cfg, st, p, v["money"], c) + w["stress_per_point"] * v["stress"] + w["book_per_hour"] * v["book"]
              + w.get("hour", 0) * v["hours"] + w.get("risk", 0) * v["risk"])
     total += w.get("crisis", 0) * crisis_value(cfg, st, eid, p, c)
     only = p.get("category_only")

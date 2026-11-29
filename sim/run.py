@@ -1,22 +1,26 @@
-"""Run the economy simulation (SIM_BASELINE.md §10, v0.5) and write the report.
+"""Run the economy simulation (SIM_BASELINE.md §10, v0.6) and write the report.
 
     python -m sim.run --all          # everything: searches, matrix, sensitivity, trap rescues, recommended overlay, report
     python -m sim.run --report       # rebuild the report from saved results only
     python -m sim.run --recommended  # re-run only the recommended overlay on saved results, then report
     python -m sim.run --all --seeds 200   # quicker, smaller run (not the committed report)
 
-Tuning order (§10.3, v0.5):
- 1. alternate the stress search and the starting-cash search until stable, at most 3 cycles: one
-    coordinate pass over STRESS_SEARCH (§7.6's order) at the current cash, scored on the §7.6
-    targets, then the cash search (800-2,400, step 100, §9.3 rows except book-finish). Stop when the
-    cash choice repeats and no stress parameter moved in the pass;
+Tuning order (§10.3, v0.6):
+ 1. alternate the stress search and the starting-cash search, at most 3 cycles: one coordinate pass over
+    STRESS_SEARCH (§7.6's order, every value inside the guardrails) at the current cash, scored on the §7.6
+    targets plus the §9.3 ending rows of imperfect careful, ideal careful and book-heavy; then the cash
+    search (800-2,400, step 100, §9.3 rows except book-finish). Stop when stable (cash and every stress
+    number repeat), when the cash swaps back to a value seen before the cycle's start, or after 3 cycles; in
+    the last two cases the tie-break picks, among the cash values seen, the one meeting more §9.3 ending
+    targets in the last cash search (tied: the lower);
  2. H for imperfect careful's book target;
  3. re-check starting cash once;
  4. CAT price (imperfect careful picks it 40-60% of the time when offered).
 The searches, the CAT check and the sensitivity sweep run the five player policies only;
 greedy-optimal (a 12-plan search per seed, ~12x the cost) runs in the main matrix and the
 recommended re-run. The failure analysis (§10.7) re-runs, for each player policy and trap state,
-the seeds that entered the state before day 35, once per rescue action.
+the seeds that entered the state before day 36, once per rescue action, and once each with the support
+events and the early warning switched off.
 """
 import argparse
 import pickle
@@ -33,33 +37,57 @@ RECOMMENDED_PATH = ROOT / "data" / "economy.recommended.yaml"
 STRESS_SEEDS = 600           # seeds per point of the stress search
 MAX_CYCLES = 3               # §10.3: at most 3 stress/cash cycles
 RESCUE_SEEDS = 1000          # at most this many entering seeds per (policy, trap state) in the rescue tests
-# (dotted path, candidate values), in §7.6's suggested order: week-5 event sizes; the busy-day rule;
-# conversion threshold, rate and daily cap; sleep recovery shares; L load and relief sizes; the strain on
-# her and the creature. Starting values are the v0.4 spec values (§7.1) and the v0.5 numbers.
+# (dotted path, spec value, candidate values), in §7.6's suggested order: week-5 event sizes; the busy-day
+# threshold; conversion threshold, rate and daily cap; sleep recovery shares and the exhausted-sleep bonus; L
+# load and relief sizes; the support-event sizes; the strain on her and the creature. The search starts from the
+# spec values (§7.1). Guardrails (§10.3): every value within 1/2x-2x its spec value, or inside the listed range for
+# the week-5 event sizes (GUARDRAIL_RANGES); reliefs never 0 (checked by `guardrail_violations`, tested).
 STRESS_SEARCH = [
-    ("week5.urgent_commission.words", [3000, 4000, 5000, 6000, 7000]),
-    ("week5.illness.extra_care_hours", [1.0, 1.5, 2.0, 2.5, 3.0]),
-    ("week5.illness.broken_night_hours", [1, 2, 3, 4]),
-    ("stress.short.busy_day_threshold", [10, 11, 12, 13, 14]),
-    ("stress.short.busy_day_hour", [1, 2, 3, 4]),
-    ("stress.conversion.threshold", [40, 45, 50, 55, 60]),
-    ("stress.conversion.share", [0.1, 0.25, 0.4, 0.5]),
-    ("stress.conversion.daily_cap", [1, 2, 3, 4, 6, 8]),
-    ("stress.short.sleep_recovery_full", [0.15, 0.2, 0.25, 0.3, 0.4]),
-    ("stress.short.sleep_recovery_short", [0.05, 0.1, 0.15, 0.2, 0.25]),
-    ("stress.long.runway_low", [0.5, 1, 2, 3]),
-    ("stress.long.runway_very_low", [1, 2, 3, 4]),
-    ("stress.long.rent_due", [1, 2, 4, 6, 8]),
-    ("stress.long.her_crunch_day", [0.5, 1, 2, 3, 4]),
-    ("stress.long.payment_arrives", [-0.5, -1, -2, -3]),
-    ("stress.long.book_milestone", [-2, -4, -6, -8, -10]),
-    ("stress.long.her_good_week", [0, -1, -2, -3, -4]),
-    ("stress.long.calm_day", [0, -0.5, -1]),
-    ("strain.tiers.0.tense_chance", [0.15, 0.25, 0.35, 0.45]),
-    ("strain.tiers.1.tense_chance", [0.3, 0.4, 0.5, 0.6]),
-    ("strain.tiers.0.pet_extra_hours", [0.25, 0.5]),
-    ("strain.tiers.1.pet_extra_hours", [0.5, 0.75, 1.0, 1.25]),
+    ("week5.urgent_commission.words", 4000, [3000, 4000, 5000, 6000]),
+    ("week5.illness.extra_care_hours", 2, [1.0, 1.5, 2.0, 2.5, 3.0]),
+    ("week5.illness.broken_night_hours", 2, [1, 2, 3, 4]),
+    ("stress.short.busy_day_threshold", 13, [11, 12, 13, 14, 15]),
+    ("stress.short.busy_day_hour", 1, [0.5, 1, 1.5, 2]),
+    ("stress.conversion.threshold", 60, [45, 50, 55, 60, 70]),
+    ("stress.conversion.share", 0.25, [0.15, 0.25, 0.35, 0.5]),
+    ("stress.conversion.daily_cap", 4, [2, 3, 4, 6, 8]),
+    ("stress.short.sleep_recovery_full", 0.30, [0.15, 0.2, 0.3, 0.4, 0.5]),
+    ("stress.short.sleep_recovery_short", 0.15, [0.1, 0.15, 0.2, 0.25, 0.3]),
+    ("stress.short.exhausted_sleep_extra", 0.15, [0.075, 0.1, 0.15, 0.2, 0.3]),
+    ("stress.long.runway_low", 1, [0.5, 1, 1.5, 2]),
+    ("stress.long.runway_very_low", 2, [1, 2, 3, 4]),
+    ("stress.long.rent_due", 2, [1, 2, 3, 4]),
+    ("stress.long.her_crunch_day", 1, [0.5, 1, 1.5, 2]),
+    ("stress.long.payment_arrives", -2, [-1, -1.5, -2, -3, -4]),
+    ("stress.long.book_milestone", -8, [-4, -6, -8, -12, -16]),
+    ("stress.long.her_good_week", -3, [-1.5, -2, -3, -4.5, -6]),
+    ("stress.long.calm_day", -1, [-0.5, -1, -1.5, -2]),
+    ("stress.long.relief_evening", -3, [-1.5, -3, -4.5, -6]),
+    ("support.she_notices.long_relief", 12, [6, 9, 12, 18, 24]),
+    ("support.she_notices.short_relief", 10, [5, 10, 15, 20]),
+    ("support.creature_comforts.long_relief", 8, [4, 6, 8, 12, 16]),
+    ("support.creature_comforts.short_relief", 5, [2.5, 5, 7.5, 10]),
+    ("strain.tiers.0.tense_chance", 0.25, [0.15, 0.25, 0.35, 0.5]),
+    ("strain.tiers.1.tense_chance", 0.40, [0.25, 0.4, 0.55, 0.7]),
+    ("strain.tiers.0.pet_extra_hours", 0.25, [0.125, 0.25, 0.5]),
+    ("strain.tiers.1.pet_extra_hours", 0.5, [0.25, 0.5, 0.75, 1.0]),
 ]
+GUARDRAIL_RANGES = {"week5.urgent_commission.words": (3000, 6000), "week5.illness.extra_care_hours": (1, 3),
+                    "week5.illness.broken_night_hours": (1, 4)}
+RELIEF_PATHS = {"stress.long.payment_arrives", "stress.long.book_milestone", "stress.long.her_good_week",
+                "stress.long.calm_day", "stress.long.relief_evening", "support.she_notices.long_relief",
+                "support.she_notices.short_relief", "support.creature_comforts.long_relief",
+                "support.creature_comforts.short_relief", "stress.short.exhausted_sleep_extra"}
+
+
+def guardrail_violations(search=None):
+    """[(path, value)] outside the §10.3 guardrails: 1/2x-2x the spec value (or the listed event-size range),
+    or a relief at 0."""
+    bad = []
+    for path, spec, values in search or STRESS_SEARCH:
+        lo, hi = GUARDRAIL_RANGES.get(path, sorted((spec / 2, spec * 2)))
+        bad += [(path, v) for v in values if not lo - 1e-9 <= v <= hi + 1e-9 or (path in RELIEF_PATHS and v == 0)]
+    return bad
 
 CASH_VALUES = list(range(800, 2401, 100))
 H_VALUES = [50 + 2.5 * i for i in range(13)]          # 50 ... 80 hours
@@ -68,8 +96,23 @@ CAT_TARGET = (0.40, 0.60)
 
 PLUS_MINUS = (("-25%", 0.75), ("+25%", 1.25))
 SUSTAINED = (("2 days", 2 / 3), ("4 days", 4 / 3))
-SENSITIVITY = {   # label: (dotted config paths scaled together, sides)
-    # new in v0.5
+SUPPORT_SIZES = ["support.she_notices.long_relief", "support.she_notices.short_relief",
+                 "support.creature_comforts.long_relief", "support.creature_comforts.short_relief"]
+SENSITIVITY = {   # label: (dotted config paths scaled together, sides); a side's value may be {path: value} instead of a factor
+    # new in v0.6
+    "support: relief sizes": (SUPPORT_SIZES, PLUS_MINUS),
+    "support: triggers (L 40, T 70)": (["support.trigger_long", "support.trigger_total"], PLUS_MINUS),
+    "support: earned conditions": ([], (("stricter (3 weeks, 5 days, <= 1 deficit)",
+                                         {"support.she_notices.no_missed_weeks": 3, "support.she_notices.no_tense_days": 5,
+                                          "support.creature_comforts.max_deficit_days": 1}),
+                                        ("looser (1 week, 1 day, <= 4 deficits)",
+                                         {"support.she_notices.no_missed_weeks": 1, "support.she_notices.no_tense_days": 1,
+                                          "support.creature_comforts.max_deficit_days": 4}))),
+    "early warning": ([], (("off", {"early_warning.enabled": False}), ("at L > 35", {"early_warning.long_above": 35}))),
+    "exhausted-sleep bonus": (["stress.short.exhausted_sleep_extra"], PLUS_MINUS),
+    "moving-in cost": (["moving_in.cost"], PLUS_MINUS),
+    "relief-evening size": (["stress.long.relief_evening"], PLUS_MINUS),
+    # from v0.5
     "week 5: commission words": (["week5.urgent_commission.words"], PLUS_MINUS),
     "week 5: illness care hours": (["week5.illness.extra_care_hours"], PLUS_MINUS),
     "week 5: broken-night hours": (["week5.illness.broken_night_hours"], PLUS_MINUS),
@@ -132,11 +175,12 @@ def agg_at(cfg, pcfg, seeds, overrides, names=experiments.PLAYER_POLICIES):
 
 
 def stress_pass(cfg, pcfg, seeds, t0, cycle):
-    """One coordinate pass over STRESS_SEARCH at the config's current cash, scored on the §7.6 targets.
-    Returns (cfg, [{"pass", "path", "points": {value: agg}, "chosen", "was"}])."""
+    """One coordinate pass over STRESS_SEARCH at the config's current cash, scored on the §7.6 targets and
+    the ending rows (analysis.stress_search_rows). Returns (cfg, [{"pass", "path", "points": {value: agg},
+    "chosen", "was"}])."""
     names = experiments.STRESS_POLICIES
     steps = []
-    for path, values in STRESS_SEARCH:
+    for path, _, values in STRESS_SEARCH:
         current = get_path(cfg, path)
         points = {v: agg_at(cfg, pcfg, seeds, {path: v}, names) for v in sorted(set(values) | {current})}
         chosen = analysis.pick_closest(points, analysis.stress_score, prefer=current)
@@ -175,6 +219,9 @@ def cat_search(cfg, pcfg, seeds, t0):
 
 
 def scaled(cfg, paths, factor):
+    """paths scaled by `factor`, or (factor a dict) those {path: value} overrides."""
+    if isinstance(factor, dict):
+        return with_overrides(cfg, factor)
     return with_overrides(cfg, {p: get_path(cfg, p) * factor for p in paths})
 
 
@@ -188,10 +235,14 @@ def sensitivity(cfg, pcfg, seeds, t0, rows):
 
 
 def alternate(cfg, pcfg, seeds, t0):
-    """§10.3 step 1: stress pass -> cash search, repeated until the cash choice repeats and no stress
-    parameter moved (at most MAX_CYCLES). Returns (cfg, cycles, stopped because stable)."""
+    """§10.3 step 1: stress pass -> cash search, repeated until stable (the cash choice and every stress number
+    repeat), or a cycle swaps back to a cash value seen before its own starting cash (A -> B -> A), or MAX_CYCLES
+    pass. In the last two cases the tie-break picks the cash among the values seen (more §9.3 ending targets in
+    the last cash search; tied: the lower). Returns (cfg, cycles, info) with "stable", "stop" ("stable" /
+    "repeat" / "max_cycles"), "seen" (the starting cash, then each cycle's choice) and "tie_break" (the cash used)."""
     stress_seeds = range(min(STRESS_SEEDS, len(seeds)))
-    cycles, stable = [], False
+    seen = [get_path(cfg, "start.cash")]
+    cycles, stop = [], "max_cycles"
     for n in range(1, MAX_CYCLES + 1):
         cash_before = get_path(cfg, "start.cash")
         cfg, steps = stress_pass(cfg, pcfg, stress_seeds, t0, n)
@@ -201,15 +252,21 @@ def alternate(cfg, pcfg, seeds, t0):
         moved = [st["path"] for st in steps if st["chosen"] != st["was"]]
         cycles.append({"cycle": n, "steps": steps, "cash_search": search, "cash": cash, "cash_before": cash_before,
                        "moved": moved})
-        if not moved and cash == cash_before:
-            stable = True
+        stable = not moved and cash == cash_before
+        swapped = cash in seen[:-1]        # back to a value from before this cycle's start (A -> B -> A)
+        seen.append(cash)
+        if stable or swapped:
+            stop = "stable" if stable else "repeat"
             break
-    return cfg, cycles, stable
+    last = cycles[-1]
+    chosen = cash if stop == "stable" else analysis.tie_break_cash(seen, last["cash_search"])
+    cfg = with_overrides(cfg, {"start.cash": chosen})
+    return cfg, cycles, {"stable": stop == "stable", "stop": stop, "seen": seen, "tie_break": chosen}
 
 
 def tune(base_cfg, pcfg, seeds, t0):
     """§10.3 tuning order: stress <-> starting cash until stable -> H -> starting cash again -> CAT price."""
-    cfg, cycles, stable = alternate(base_cfg, pcfg, seeds, t0)
+    cfg, cycles, alt = alternate(base_cfg, pcfg, seeds, t0)
     cash1 = get_path(cfg, "start.cash")
     hsearch = h_search(cfg, pcfg, seeds, t0)
     h = analysis.pick_h(hsearch)
@@ -219,7 +276,7 @@ def tune(base_cfg, pcfg, seeds, t0):
     cfg = with_overrides(cfg, {"start.cash": cash2})
     cat_rates, cat_price = cat_search(cfg, pcfg, seeds, t0)
     cfg = with_overrides(cfg, {"effects.pool.cat_tool.price_per_week": cat_price})
-    return cfg, {"cycles": cycles, "stable": stable, "cash_1": cash1, "h_search": hsearch,
+    return cfg, {"cycles": cycles, "stable": alt["stable"], "alternation": alt, "cash_1": cash1, "h_search": hsearch,
                  "h": h, "cash_search_2": search2, "cash_2": cash2, "cat_rates": cat_rates, "cat_price": cat_price}
 
 
@@ -241,16 +298,20 @@ def simulate(n_seeds):
     return results
 
 
+SWITCHED_OFF = {"support_off": {"support.enabled": False}, "warning_off": {"early_warning.enabled": False}}
+
+
 def trap_analysis(cfg, pcfg, matrix, t0):
     """§10.7 step 3: per player policy and trap state, natural recovery on the main runs, then the same
-    seeds (those entering before day 35, at most RESCUE_SEEDS) re-run once per rescue action."""
+    seeds (those entering before day 36, at most RESCUE_SEEDS) re-run once per rescue action, and once each
+    with the support events and the early warning switched off (v0.6)."""
     out = {}
     for pol in experiments.TRAP_POLICIES:
         runs = matrix[(pol, True, False)]
         for state in failure.TRAP_STATES:
             base = analysis.trap_baseline(runs, state)
             seeds = base.pop("seeds")[:RESCUE_SEEDS]
-            rescue = {}
+            rescue, off = {}, {}
             if len(seeds) >= analysis.MIN_TRAP_RUNS:
                 chosen = set(seeds)
                 same = analysis.trap_baseline([r for r in runs if r["seed"] in chosen], state)
@@ -259,7 +320,10 @@ def trap_analysis(cfg, pcfg, matrix, t0):
                     rr = experiments.run_batch(main_variant(cfg), pcfg, pol, seeds, keep=False,
                                                rescue=(state, action, failure.ENTRY_BEFORE))
                     rescue[action] = analysis.rescue_result(rr, state)
-            out[(pol, state)] = {"base": base, "rescue": rescue, "n": len(seeds)}
+                for name, overrides in SWITCHED_OFF.items():
+                    rr = experiments.run_batch(main_variant(with_overrides(cfg, overrides)), pcfg, pol, seeds, keep=False)
+                    off[name] = analysis.rescue_result(rr, state)
+            out[(pol, state)] = {"base": base, "rescue": rescue, "off": off, "n": len(seeds)}
         log(f"trap rescues: {pol}", t0)
     return out
 

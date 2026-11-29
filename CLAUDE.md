@@ -69,7 +69,7 @@ Note: `STORY_CONCEPT_V2.md` mentions `GAME_DESIGN.md`, `TECH_SPEC.md` and a `CLA
 (Fill in once scaffolded.)
 - Install: `pip install -r sim/requirements.txt`
 - Tests: `pytest sim/tests`
-- Full run + report: `python -m sim.run --all` (~65 min on 10 cores, incl. three stress/cash cycles, trap rescues and the recommended overlay; raw results go to `sim/reports/raw/`, gitignored)
+- Full run + report: `python -m sim.run --all` (~80 min on 10 cores with two stress/cash cycles, up to ~95 min with three; incl. trap rescues and the recommended overlay; raw results go to `sim/reports/raw/`, gitignored)
 - Rebuild the report from saved results: `python -m sim.run --report`
 - Re-run only the recommended overlay (`data/economy.recommended.yaml`) on saved results: `python -m sim.run --recommended` (~2.5 min)
 

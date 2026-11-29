@@ -1,4 +1,4 @@
-"""Write sim/reports/SIM_REPORT.md (SIM_BASELINE.md §10.6, v0.5) from saved results.
+"""Write sim/reports/SIM_REPORT.md (SIM_BASELINE.md §10.6, v0.6) from saved results.
 
 Tables and target checks are generated from the numbers; the written commentary lives in
 sim/reports/commentary.yaml (keyed by section) so it is reviewed like any other text.
@@ -63,10 +63,12 @@ def stress_search_table(steps):
     for st in steps:
         a = st["points"][st["chosen"]]
         met, dist, total = analysis.stress_score(a)
+        s_met = analysis.score(analysis.stress_rows(a))
         tried = ", ".join(f"{v:g}" for v in st["points"])
         mark = "" if st["chosen"] == st["was"] else " (moved)"
-        rows.append([f"`{st['path']}`", f"{st['was']:g}", f"**{st['chosen']:g}**{mark}", tried, f"{met}/{total}", f"{dist:.3f}"])
-    return table(["Parameter", "Before", "Chosen", "Values tried", "§7.6 met", "Distance"], rows)
+        rows.append([f"`{st['path']}`", f"{st['was']:g}", f"**{st['chosen']:g}**{mark}", tried,
+                     f"{s_met[0]}/{s_met[2]}", f"{met}/{total}", f"{dist:.3f}"])
+    return table(["Parameter", "Before", "Chosen", "Values tried", "§7.6 met", "§7.6 + endings met", "Distance"], rows)
 
 
 def cash_table(search, chosen):
@@ -87,25 +89,34 @@ def cash_table(search, chosen):
 
 def searched_paths():
     from sim.run import STRESS_SEARCH   # local import: run.py imports this module's package
-    return [p for p, _ in STRESS_SEARCH] + ["start.cash", "book.remaining_hours", "effects.pool.cat_tool.price_per_week"]
+    return [p for p, _, _ in STRESS_SEARCH] + ["start.cash", "book.remaining_hours", "effects.pool.cat_tool.price_per_week"]
 
 
-def round3_values(out_dir):
-    path = Path(out_dir) / "round3_headline.yaml"
+def guardrail_text(path):
+    from sim.run import GUARDRAIL_RANGES, STRESS_SEARCH
+    spec = {p: s for p, s, _ in STRESS_SEARCH}.get(path)
+    if spec is None:
+        return "-"
+    lo, hi = GUARDRAIL_RANGES.get(path, sorted((spec / 2, spec * 2)))
+    return f"{lo:g} to {hi:g}"
+
+
+def previous_values(out_dir):
+    path = Path(out_dir) / "round4_headline.yaml"
     return yaml.safe_load(path.read_text()) if path.exists() else {}
 
 
-def moved_table(results, r3):
-    """Every searched number: its starting value (v0.4 spec or v0.5), the tuned value, and round 3's."""
-    old = dict(r3.get("tuned_stress", {}), **{"start.cash": r3.get("chosen_cash"), "book.remaining_hours": r3.get("h"),
-                                              "effects.pool.cat_tool.price_per_week": r3.get("cat_price")})
+def moved_table(results, r4):
+    """Every searched number: its starting value (v0.6 spec), the guardrail range, the tuned value, and round 4's."""
+    old = dict(r4.get("tuned_stress", {}), **{"start.cash": r4.get("chosen_cash"), "book.remaining_hours": r4.get("h"),
+                                              "effects.pool.cat_tool.price_per_week": r4.get("cat_price")})
     rows = []
     for path in searched_paths():
         before, after = get_path(results["config_file"], path), get_path(results["config"], path)
-        r3v = old.get(path)
-        rows.append([f"`{path}`", f"{before:g}", f"**{after:g}**" if after != before else f"{after:g}",
-                     "-" if r3v is None else f"{r3v:g}"])
-    return table(["Config key", "Start of search (v0.4 spec / v0.5)", "Tuned (round 4)", "Round 3 tuned"], rows)
+        r4v = old.get(path)
+        rows.append([f"`{path}`", f"{before:g}", guardrail_text(path), f"**{after:g}**" if after != before else f"{after:g}",
+                     "-" if r4v is None else f"{r4v:g}"])
+    return table(["Config key", "Start of search (v0.6 spec)", "Guardrail", "Tuned (round 5)", "Round 4 tuned"], rows)
 
 
 def section_tuning(results, notes, out_dir):
@@ -113,24 +124,34 @@ def section_tuning(results, notes, out_dir):
     h = t["h"]
     lo, hi = h * (1 - cfg["book"]["remaining_hours_variation"]), h * (1 + cfg["book"]["remaining_hours_variation"])
     from sim.run import MAX_CYCLES, STRESS_SEEDS
-    cycles = t["cycles"]
-    stop = ("the cash choice and every stress parameter repeated" if t["stable"]
-            else f"not stable after {MAX_CYCLES} cycles (the spec's maximum); the last cycle's values are used")
+    cycles, alt = t["cycles"], t["alternation"]
+    stop = {"stable": "the cash choice and every stress number repeated (stable; no tie-break needed)",
+            "repeat": "a cycle repeated a cash value seen before (tie-break applied)",
+            "max_cycles": f"{MAX_CYCLES} cycles passed, the spec's maximum (tie-break applied)"}[alt["stop"]]
+    if not t["stable"]:
+        stop += "; the stress numbers are the last cycle's"
+    seen = ", ".join(f"${money(c)}" for c in alt["seen"])
     lines = ["## 1. Tuning: stress and cash (alternating), H, cash re-check, CAT price", "",
-             f"- **Starting cash (after day-1 rent): ${money(t['cash_2'])}** (after the cycles: ${money(t['cash_1'])}).",
+             f"- **Starting cash (after day-1 rent): ${money(t['cash_2'])}** (after the cycles and the tie-break: "
+             f"${money(t['cash_1'])}).",
              f"- **Book: H = {h:g} hours** of hard chapters left (±5% per run: {lo:.1f}–{hi:.1f} h). With a whole "
              f"book of {cfg['book']['total_hours_reference']} h (sim choice), the implied starting progress is "
              f"**{implied_start_progress(cfg):.0%}**.",
              f"- **CAT tool: ${t['cat_price']}/week.**",
-             f"- **Stress/cash cycles: {len(cycles)}**; stopped because {stop}.", "",
-             "Order (§10.3): stress search ↔ starting-cash search until stable (at most 3 cycles) → H → starting cash "
-             "again → CAT price. Stress numbers start from the v0.4 spec values (§7.1), not round 3's.", "",
+             f"- **Stress/cash cycles: {len(cycles)}**; stopped because {stop}. Cash values seen: {seen}. "
+             f"**Tie-break** (§10.3: more §9.3 ending targets met in the last cash search; tied, the lower cash): "
+             f"**${money(alt['tie_break'])}**.", "",
+             "Order (§10.3): stress search ↔ starting-cash search (at most 3 cycles, tie-break) → H → starting cash "
+             "again → CAT price. Stress numbers start from the v0.6 spec values (§7.1), not round 4's.", "",
              "**Stress search.** One coordinate pass per cycle: each parameter in turn, in §7.6's suggested order, over "
-             "the values listed, with the others fixed, at the cycle's current starting cash. Each point runs imperfect "
-             f"careful, ideal careful, book-heavy and grinder, with effects and the story job declinable, "
-             f"{STRESS_SEEDS:,} seeds. A value is chosen by the smallest total distance to the eleven §7.6 targets "
-             "(shares in points of 100%, stress levels in points of 100, days at T = 100 in points of 42), then by "
-             "targets met, then by closeness to the current value.", "",
+             "the values listed, with the others fixed, at the cycle's current starting cash. **Guardrails:** every value "
+             "tried is within ½×–2× its spec value (the week-5 event sizes within their listed ranges), and no relief is 0 "
+             "(checked by a unit test). Each point runs imperfect careful, ideal careful, book-heavy and grinder, with "
+             f"effects and the story job declinable, {STRESS_SEEDS:,} seeds. A value is chosen by the smallest total "
+             "distance to the §7.6 targets **plus the §9.3 ending rows of imperfect careful, ideal careful and "
+             "book-heavy** (shares in points of 100%, stress levels in points of 100, days at T = 100 in points of 42), "
+             "then by targets met, then by closeness to the current value. The trap check (§7.6, last row) needs the "
+             "rescue runs and is checked only in §8.", "",
              "**Cash search.** 800–2,400 in steps of 100; each point runs the five player policies, "
              f"{results['seeds']:,} seeds. Scored on the §9.3 rows except book-finish (H sets those), plus imperfect "
              "careful's low-point target: most met, then smallest distance, then lower cash.", ""]
@@ -153,9 +174,10 @@ def section_tuning(results, notes, out_dir):
     rows = [[f"${p}" + (" **(chosen)**" if p == t["cat_price"] else ""), pct(r)] for p, r in t["cat_rates"].items()]
     lines += ["### CAT-tool price; target: imperfect careful picks it 40–60% of the time when offered", "",
               table(["Price/week", "Imp. careful pick rate"], rows), "",
-              "### All searched values: start, tuned, and round 3", "",
-              "Bold = moved by the round-4 tuning. Round 3's tuned values are for comparison only (v0.5 restarts from the "
-              "spec values).", "", moved_table(results, round3_values(out_dir)), ""]
+              "### All searched values: spec, guardrail, tuned, and round 4", "",
+              "Bold = moved by the round-5 tuning. Round 4's tuned values are for comparison only (v0.6 restarts from the "
+              "spec values). New in v0.6, so no round-4 value: exhausted sleep, the relief evening, the support sizes.", "",
+              moved_table(results, previous_values(out_dir)), ""]
     lines += note(notes, "tuning")
     return lines
 
@@ -246,11 +268,13 @@ def section_stress(results, notes, out_dir):
              "### Per policy (with effects, story job declinable)", "",
              table(STRESS_HEADER, stress_rows_table(a, matrix, MAIN)), "",
              f"### §7.6 stress targets: {met_text(analysis.stress_rows(a))} met", "",
+             f"Not a target: imperfect careful's average T is **{a['imperfect_careful']['mean_stress']:.1f}** (§7.6 "
+             "expects about 18–28). The trap check is in §8 (it needs the rescue runs).", "",
              table(["Policy", "Target", "Result", "Met"], target), "",
              "### What moves L: events per run", "",
              "Situation drivers (runway, rent due, crunch, loan open, pet deficit, sustained S, calm days) are not "
              "events and are not in this table.", "", long_event_rows(matrix), "",
-             "### New S events (v0.5): sum per run", "", "Borrowing's +10 S is applied directly and not listed.", "",
+             "### S events: sum per run", "", "Borrowing's +10 S is applied directly and not listed.", "",
              short_event_rows(matrix), ""]
     return lines + note(notes, "stress")
 
@@ -278,7 +302,7 @@ def summary_rows(matrix, variant):
 
 
 def section_summary(results, notes, matrix):
-    lines = ["## 5. Money, stress, time: summary per policy", "",
+    lines = ["## 7. Money, stress, time: summary per policy", "",
              "Means or shares over runs unless marked median. \"End value\" = cash + 0.9 × receivables − debts.", ""]
     for variant in (MAIN, FORCED, (False, False), (False, True)):
         lines += [f"### {VARIANT_NAMES[variant]}", "", table(SUMMARY_HEADER, summary_rows(matrix, variant)), ""]
@@ -307,25 +331,40 @@ def section_feedback(results, notes, matrix):
 
 # --- 5. targets --------------------------------------------------------------------------------
 
-def target_rows(results, matrix, variant):
+def target_rows(results, matrix, variant, urgent=None, traps=None):
     a = aggs(matrix, variant)
     eff = analysis.effects_summary(runs_of(matrix, variant), results["config"])
-    return [[NAMES.get(p, p), t, v, "yes" if ok else "**no**"] for p, t, v, ok in analysis.check_targets(a, eff)]
+    urgent_agg = {p: aggregate(runs) for p, runs in urgent.items()} if urgent else None
+    trap = analysis.trap_check(traps) if traps else None
+    return [[NAMES.get(p, p), t, v, "yes" if ok else "**no**"]
+            for p, t, v, ok in analysis.check_targets(a, eff, urgent_agg, trap)]
 
 
-def targets_met(results, matrix, variant=MAIN):
-    rows = target_rows(results, matrix, variant)
+def main_extras(results, matrix):
+    """The urgent-forced runs and the trap analysis belong to the main matrix only (not the re-run)."""
+    if matrix is results["matrix"]:
+        return results.get("urgent_forced"), results.get("traps")
+    return None, None
+
+
+def targets_met(results, matrix, variant=MAIN, extras=True):
+    """(met, total) over the comparable rows: without the urgent-forced and trap-check rows when extras=False
+    (the recommended re-run has neither)."""
+    urgent, traps = main_extras(results, matrix) if extras else (None, None)
+    rows = target_rows(results, matrix, variant, urgent, traps)
     return sum(1 for r in rows if r[3] == "yes"), len(rows)
 
 
-def section_targets(results, notes, matrix, heading="## 6. Acceptance targets (§10.5)"):
-    main = target_rows(results, matrix, MAIN)
-    forced = target_rows(results, matrix, FORCED)
-    rows = [m + [f[2], f[3]] for m, f in zip(main, forced)]
+def section_targets(results, notes, matrix, heading="## 8. Acceptance targets (§10.5)"):
+    urgent, traps = main_extras(results, matrix)
+    main = target_rows(results, matrix, MAIN, urgent, traps)
+    forced = {r[1]: r for r in target_rows(results, matrix, FORCED)}
+    rows = [m + ([forced[m[1]][2], forced[m[1]][3]] if m[1] in forced else ["-", "-"]) for m in main]
     met = sum(1 for r in main if r[3] == "yes")
+    extra = ("" if urgent else " (The urgent-commission-forced and trap-check rows need runs this re-run doesn't have.)")
     lines = [heading, "",
              f"Main variant (with effects, story job declinable): **{met} of {len(main)} met.** "
-             "The right-hand columns repeat the check with the story job always taken.", "",
+             "The right-hand columns repeat the check with the story job always taken." + extra, "",
              table(["Policy", "Target", "Result (declinable)", "Met", "Result (always taken)", "Met"], rows), ""]
     return lines + note(notes, "targets")
 
@@ -338,7 +377,7 @@ def section_charts(results, notes, out_dir):
     runs = runs_of(results["matrix"])
     charts.cash_over_time(runs, charts_dir / "cash_over_time.png", "Cash over time (with effects, story job declinable)")
     charts.lowest_cash_day(runs, charts_dir / "lowest_cash_day.png", "Day of lowest cash (with effects, story job declinable)")
-    lines = ["## 7. Cash charts", "", "![Cash over time](charts/cash_over_time.png)", "",
+    lines = ["## 9. Cash charts", "", "![Cash over time](charts/cash_over_time.png)", "",
              "![Day of lowest cash](charts/lowest_cash_day.png)", ""]
     if "recommended" in results:
         rruns = runs_of(results["recommended"]["matrix"])
@@ -353,7 +392,7 @@ def section_charts(results, notes, out_dir):
 SOURCES = ("weekly_reflection", "work_milestone", "book_milestone")
 
 
-def section_effects(results, notes, matrix, heading="## 8. Effects"):
+def section_effects(results, notes, matrix, heading="## 10. Effects"):
     cfg = results["config"]
     summary = analysis.effects_summary(runs_of(matrix), cfg)
     reports = summary["reports"]
@@ -426,7 +465,7 @@ def section_clients(results, notes, matrix):
                   pct(a[p]["story_job_taken"]), pct(a[p]["story_declined"])] for p in POLICIES]
     ic = matrix[("imperfect_careful", *MAIN)]
     slips = {k: np.mean([r["slips"].get(k, 0) for r in ic]) for k in ("her", "pet", "job")}
-    return ["## 9. Regular clients, the story job and imperfect careful's slips", "",
+    return ["## 11. Regular clients, the story job and imperfect careful's slips", "",
             "Jobs accepted per run from each regular client (B includes the day-1 job; A includes the story job).", "",
             table(["Policy", "Client A jobs", "Client B jobs", "Client C jobs", "Story job taken", "Story job declined"], rows),
             "", f"**Imperfect careful's slips per run (main variant):** {slips['her']:.2f} skipped evenings with her, "
@@ -462,12 +501,14 @@ def section_week5(results, notes, matrix):
     strain = [[NAMES[p], f"{a[p]['tense_count']:.2f}", " / ".join(f"{x:.2f}" for x in a[p]["tense_per_week"]),
                f"{a[p]['her_weeks_lost_to_tense']:.2f}", f"{a[p]['unsettled_days']:.1f}", f"{a[p]['busy_days']:.1f}",
                f"{a[p]['rel_weeks_missed']:.2f}"] for p in POLICIES]
-    lines = ["## 4. Week 5: the convergence week", "",
+    lines = ["## 5. Week 5: the convergence week", "",
              "### The fixed events: met / refused / missed (share of all runs)", "",
              "The urgent commission is \"met\" when it is delivered by the end of day 32 and \"missed\" when it is "
              "late or never delivered. The illness care is \"missed\" if any day of 30–33 is a pet-care deficit day. "
              "Her deadline evening is \"missed\" when he spends less than 2 h with her that evening. A run that ended "
-             "with the parents before the event counts in none of the three.", "",
+             "with the parents before the event counts in none of the three. v0.6: illness care is 2 h a day and imperfect "
+             "careful never drops it; the day-33 relief evening (−3 L) follows a met deadline evening; the day-26 rent "
+             "reminder is story only (no mechanic).", "",
              table(["Policy"] + [f"{name} (met / refused / missed)" for _, name in EVENTS], week5_event_rows(a)), ""]
     if "urgent_forced" in results and matrix is results["matrix"]:
         f = {p: aggregate(runs) for p, runs in results["urgent_forced"].items()}
@@ -478,7 +519,11 @@ def section_week5(results, notes, matrix):
                  f"{a[p]['peak_stress_w5_p50']:.0f} → {f[p]['peak_stress_w5_p50']:.0f}"] for p in POLICIES]
         lines += ["### Declinable vs. always taken (client C's urgent commission)", "",
                   table(["Policy", "Accepts it (declinable)", "Best", "Good or better", "Parents' ending", "Stress goal met",
-                         "Peak T d29-35 (median)"], rows), ""]
+                         "Peak T d29-35 (median)"], rows), "",
+                  f"Target (§10.5): taking it always costs imperfect careful's best ending no more than 5 points "
+                  f"(here it costs {analysis.urgent_cost(a, f) * 100:.1f} points).", ""]
+    rel = [[NAMES[p], pct(a[p]["relief_evening"])] for p in POLICIES]
+    lines += ["### The day-33 relief evening: share of runs", "", table(["Policy", "Relief evening (−3 L)"], rel), ""]
     lines += ["### Short-term stress S on each day of week 5 (median / 90th percentile)", "",
               "End of day, before the night's sleep. Target (§7.6): imperfect careful has S above 30 on at least 3 days "
               "of week 5 in ≥ 60% of runs (last column).", "",
@@ -495,8 +540,8 @@ def section_week5(results, notes, matrix):
 
 def section_failure(results, notes):
     matrix = results["matrix"]
-    lines = ["## 10. Failure and trap analysis (§10.7)", "", "Main variant (with effects, story job declinable). Every "
-             "player policy; greedy-optimal is left out.", "", "### 10.1 Why parents' endings happen", ""]
+    lines = ["## 12. Failure and trap analysis (§10.7)", "", "Main variant (with effects, story job declinable). Every "
+             "player policy; greedy-optimal is left out.", "", "### 12.1 Why parents' endings happen", ""]
     lines += note(notes, "failure_method")
     for p in analysis.MAIN_PLAYER, "careful", "book_heavy", "grinder", "careless":
         runs = matrix[(p, *MAIN)]
@@ -512,7 +557,7 @@ def section_failure(results, notes):
                   table(["Most common chains (median days)", "Share of parents' runs", "Share of all runs"],
                         [[c, pct(sp), pct(sa)] for c, sp, sa in chains]), ""]
     lines += note(notes, "failure_parents")
-    lines += ["### 10.2 Where the game is hardest: the week each goal is lost for good", "",
+    lines += ["### 12.2 Where the game is hardest: the week each goal is lost for good", "",
               "Share of all runs that lose each goal for good in each week. Lost for good: pet = the deficit day that "
               "takes the weighted count above 4; relationship = the second missed week, or a second missed week in a "
               "row (or the loan coming due unpaid); book = the day the remaining work no longer fits the policy's own "
@@ -529,13 +574,15 @@ def section_failure(results, notes):
                   table(["Goal lost in"] + [f"wk{w}" for w in range(1, 7)] + ["Total"], rows), ""]
     lines += note(notes, "failure_hardest")
     traps = results.get("traps", {})
-    lines += ["### 10.3 Traps: situations that are hard to get out of", "",
+    lines += ["### 12.3 Traps: situations that are hard to get out of", "",
               f"Each state is checked at the end of every day. \"Recovers\" = the state lets go on at least one day "
               f"within {failure.RECOVERY_DAYS} days of its first entry. Recovery rates use runs that entered before day "
               f"{failure.ENTRY_BEFORE}. Rescue: from the morning after entry, the policy switches to one simple action "
               "(lengths in `data/policies.yaml` `rescue`), then goes back to its normal rules; the same seeds are re-run. "
               f"A **trap** = fewer than {analysis.TRAP_LIMIT:.0%} recover even with the best rescue action "
-              f"(judged only with ≥ {analysis.MIN_TRAP_RUNS} entering runs).", "",
+              f"(judged only with ≥ {analysis.MIN_TRAP_RUNS} entering runs). v0.6: the same seeds are also re-run with the "
+              "support events off and with the early warning off (last two columns; recovery among the seeds that still "
+              "enter before the cut-off). The plain runs have both on.", "",
               table(["State", "Definition"], [[f"`{k}`", v] for k, v in failure.TRAP_STATES.items()]), ""]
     found = []
     for p in PLAYERS:
@@ -552,15 +599,20 @@ def section_failure(results, notes):
                 found.append((p, state, b, best, res[best]))
             cells = [" / ".join(pct(res[a][k]) for k in ("recovered", "good_or_better")) if a in res else "-"
                      for a in RESCUE_ACTIONS]
+            off = t.get("off", {})
+            cells += [" / ".join(pct(off[o][k]) for k in ("recovered", "good_or_better")) if o in off else "-"
+                      for o in ("support_off", "warning_off")]
             rows.append([f"`{state}`" + (" **TRAP**" if is_trap else ""), pct(b["entered"]), pct(b["entered_early"]),
                          money(b["entry_day_p50"]), f"{pct(b['recovered'])} / {pct(b['good_or_better'])}"] + cells
                         + [best or "-"])
         lines += [f"**{NAMES[p]}** (each cell: recovered within 7 days / good-or-better ending)", "",
-                  table(["State", "Entered", "Entered before d35", "Entry day (median)", "No rescue"]
-                        + [a.replace("_", " ") for a in RESCUE_ACTIONS] + ["Best action"], rows), ""]
-    lines += ["### 10.4 Traps found", ""]
+                  table(["State", "Entered", f"Entered before d{failure.ENTRY_BEFORE}", "Entry day (median)", "No rescue"]
+                        + [a.replace("_", " ") for a in RESCUE_ACTIONS] + ["Support off", "Warning off", "Best action"],
+                        rows), ""]
+    lines += ["### 12.4 Traps found", ""]
     if found:
-        lines += [table(["Policy", "State", "Entered before d35", "Entry day (median)", "Recovery: none / best rescue",
+        lines += [table(["Policy", "State", f"Entered before d{failure.ENTRY_BEFORE}", "Entry day (median)",
+                         "Recovery: none / best rescue",
                          "Best action", "Good+ with best action"],
                         [[NAMES[p], f"`{s_}`", pct(b["entered_early"]), money(b["entry_day_p50"]),
                           f"{pct(b['recovered'])} / {pct(r['recovered'])}", best, pct(r["good_or_better"])]
@@ -595,8 +647,9 @@ def section_sensitivity(results, notes):
     sweep, ref = results["sensitivity"], results["reference_rows"]
     ranked = analysis.sensitivity_rank(base, sweep)
     rows = sens_rows(base, sweep, ranked) + sens_rows(base, ref, [(k, None) for k in ref])
-    return ["## 11. Sensitivity", "",
-            "Each parameter at its low / baseline / high value (±25% unless stated), all else at the tuned config, "
+    return ["## 13. Sensitivity", "",
+            "Each parameter at its low / baseline / high value (±25% unless stated; on/off and stricter/looser rows "
+            "list their two sides), all else at the tuned config, "
             f"with effects and the story job declinable, {results['seeds']:,} seeds per point. Sorted by the largest "
             "change in any player policy's parents' / best / good-or-better / stress-goal-missed share. NET is fixed "
             "(§4) and shown as a reference row only. \"Stress missed\" = share of runs missing the stress goal.", "",
@@ -606,55 +659,170 @@ def section_sensitivity(results, notes):
         + note(notes, "sensitivity")
 
 
-# --- comparison with round 3 -------------------------------------------------------------------------
+# --- comparison with round 4 -------------------------------------------------------------------------
 
-def section_round3(results, notes, out_dir):
-    r3 = round3_values(out_dir)
-    if not r3:
+def section_round4(results, notes, out_dir):
+    r4 = previous_values(out_dir)
+    if not r4:
         return []
     a = aggs(results["matrix"])
     rows = []
     for p in POLICIES:
-        old, new = r3["policies"][p], a[p]
+        old, new = r4["policies"][p], a[p]
         rows.append([NAMES[p], f"{pct(old['parents'])} → {pct(new['parents'])}", f"{pct(old['best'])} → {pct(new['tiers']['best'])}",
                      f"{pct(old['good_or_better'])} → {pct(new['good_or_better'])}",
                      f"{pct(old['book_finished'])} → {pct(new['book_finished'])}",
-                     f"{pct(old['finance_good'])} → {pct(new['finance_good'])}",
+                     f"{pct(old['pet_goal'])} → {pct(new['goals']['pet'])}",
+                     f"{pct(old['relationship_goal'])} → {pct(new['goals']['relationship'])}",
                      f"{pct(old['stress_goal'])} → {pct(new['goals']['stress'])}",
+                     f"{pct(old['finance_good'])} → {pct(new['finance_good'])}",
                      f"{old['mean_stress']:.0f} → {new['mean_stress']:.0f}",
+                     f"{old['long_d14_p50']:.0f} / {old['long_d21_p50']:.0f} → {new['long_d14_p50']:.0f} / {new['long_d21_p50']:.0f}",
                      f"{old['peak_stress_w5_p50']:.0f} → {new['peak_stress_w5_p50']:.0f}",
                      f"{old['long_end_p50']:.0f} → {new['long_end_p50']:.0f}",
+                     f"{old['days_at_100_p50']:.0f} → {new['days_at_100_p50']:.0f}",
                      f"{money(old['end_value_p50'])} → {money(new['end_value_p50'])}",
-                     f"{old['effects_count']:.1f} → {new['effects_count']:.1f}",
-                     f"{old['avg_effect_boost']:+.0%} → {new['avg_effect_boost']:+.0%}",
-                     f"{pct(old['story_job_taken'])} → {pct(new['story_job_taken'])}"])
-    return ["## 12. Comparison with round 3", "",
-            f"Round 3 (spec v0.4, `SIM_REPORT_round3.md`): starting cash ${money(r3['chosen_cash'])}, H = {r3['h']:g} h, "
-            "stress numbers tuned far from the spec, no week-5 events. Round 4: the tuned v0.5 config. Both: with effects, "
-            "story job declinable, 2,000 seeds. Round 3's tuned stress numbers are in §1 (last table).", "",
-            table(["Policy", "Parents' ending", "Best", "Good or better", "Book finished", "Finances good", "Stress goal met",
-                   "Average T", "Peak T d29-35", "L day 42 (median)", "End value (median)", "Effects held",
-                   "Effect boost (avg)", "Story job taken"], rows), ""] + note(notes, "round3")
+                     f"{pct(old['urgent_taken'])} → {pct(new['urgent_taken'])}",
+                     f"{old['effects_count']:.1f} → {new['effects_count']:.1f}"])
+    return ["## 14. Comparison with round 4", "",
+            f"Round 4 (spec v0.5, `SIM_REPORT_round4.md`): starting cash ${money(r4['chosen_cash'])}, H = {r4['h']:g} h, "
+            "starting L 10, stress numbers tuned to the edges of their grids, no support, warning or moving in. Round 5: "
+            "the tuned v0.6 config. Both: with effects, story job declinable, 2,000 seeds. Round 4's tuned stress numbers "
+            "are in §1 (last table).", "",
+            table(["Policy", "Parents' ending", "Best", "Good or better", "Book finished", "Pet goal", "Relationship goal",
+                   "Stress goal", "Finances good", "Average T", "L day 14 / 21 (median)", "Peak T d29-35",
+                   "L day 42 (median)", "Days at T = 100 (median)", "End value (median)", "Urgent commission taken",
+                   "Effects held"], rows), ""] + note(notes, "round4")
+
+
+# --- the L arc, support and the early warning (v0.6) ---------------------------------------------------
+
+def arc_cell(runs, day):
+    vals = [r["long_series"][day - 1] for r in runs if len(r["long_series"]) >= day]
+    return f"{np.median(vals):.0f} ({np.percentile(vals, 10):.0f}–{np.percentile(vals, 90):.0f})" if vals else "-"
+
+
+def recovery_with_support(runs):
+    """Among runs entering L >= 40 before the cut-off: recovery within 7 days, split by whether a support
+    event fired by the entry day (inclusive)."""
+    out = {}
+    for label, pred in (("with", True), ("without", False)):
+        group = [r for r in runs if "long_high" in r["trap_entries"] and r["trap_entries"]["long_high"][0] < failure.ENTRY_BEFORE
+                 and (min(r["support"].values(), default=99) <= r["trap_entries"]["long_high"][0]) == pred]
+        out[label] = (np.mean([r["trap_entries"]["long_high"][1] for r in group]) if group else float("nan"), len(group))
+    return out
+
+
+def section_larc(results, notes, out_dir):
+    matrix = results["matrix"]
+    charts_dir = out_dir / "charts"
+    charts_dir.mkdir(parents=True, exist_ok=True)
+    charts.long_arc(runs_of(matrix, MAIN, PLAYERS), charts_dir / "long_arc.png",
+                    "Long-term stress L over time (with effects, story job declinable)")
+    a = aggs(matrix, MAIN, PLAYERS)
+    days = (1, 7, 14, 21, 28, 35, 42)
+    arc = [[NAMES[p]] + [arc_cell(matrix[(p, *MAIN)], d) for d in days] + [f"{a[p]['peak_stress_w5_p50']:.0f}"] for p in PLAYERS]
+    targets = [[NAMES[p], label, v, "yes" if ok else "**no**"] for p, label, v, ok, _ in analysis.stress_rows(a)
+               if label.startswith("L arc")]
+    sup = []
+    for p in PLAYERS:
+        runs = matrix[(p, *MAIN)]
+        rec = recovery_with_support(runs)
+        sup.append([NAMES[p], f"{pct(a[p]['support_she'])} (d{money(a[p]['support_she_day_p50'])})",
+                    f"{pct(a[p]['support_creature'])} (d{money(a[p]['support_creature_day_p50'])})",
+                    f"{pct(a[p]['warning'])} (d{money(a[p]['warning_day_p50'])})", pct(a[p]["warning_response"]),
+                    f"{pct(rec['with'][0])} (n = {rec['with'][1]})", f"{pct(rec['without'][0])} (n = {rec['without'][1]})"])
+    traps = results.get("traps", {})
+    onoff = []
+    for p in PLAYERS:
+        t_ = traps.get((p, "long_high"))
+        if not t_ or not t_.get("off"):
+            continue
+        b, off = t_["base"], t_["off"]
+        onoff.append([NAMES[p], t_["n"], f"{pct(b['recovered'])} / {pct(b['good_or_better'])}",
+                      f"{pct(off['support_off']['recovered'])} / {pct(off['support_off']['good_or_better'])}",
+                      f"{pct(off['warning_off']['recovered'])} / {pct(off['warning_off']['good_or_better'])}"])
+    lines = ["## 4. The L arc, support events and the early warning (v0.6)", "",
+             "v0.6 starts L at 25 (just moved, money tight, the creature new). The design arc (§7.6): L eases through "
+             "weeks 1–3, peaks with T in week 5 and resolves in week 6. The chart shows L at the end of each day (median, "
+             "10th–90th percentile); dark bars on the imperfect-careful panel are the §7.6 checkpoints.", "",
+             "![L over time](charts/long_arc.png)", "",
+             "### L at the end of selected days: median (10th–90th percentile)", "",
+             table(["Policy"] + [f"d{d}" for d in days] + ["Peak T d29-35 (median)"], arc), "",
+             "### The arc checkpoints (imperfect careful, §7.6)", "",
+             table(["Policy", "Target", "Result", "Met"], targets), "",
+             "### Support events and the early warning (§7.9)", "",
+             "Share of runs in which each fires (median day). \"Warning answered\" = the policy planned the lighter day "
+             "(ideal careful always, imperfect careful half the time, the others never). The last two columns split "
+             "the runs that enter L ≥ 40 before day 36 by whether a support event had fired by the entry day, and give "
+             "the share that leaves L ≥ 40 within 7 days (observational, not a controlled test; the controlled "
+             "on/off test is the next table).", "",
+             table(["Policy", "She notices", "The creature comforts him", "Early warning", "Warning answered",
+                    "L ≥ 40 recovery: support fired", "...no support yet"], sup), ""]
+    if onoff:
+        lines += ["### Recovery from L ≥ 40 with support and the warning on and off (controlled re-runs)", "",
+                  "Same seeds (those entering L ≥ 40 before day 36 in the plain runs), re-run with the support events off, "
+                  "then with the early warning off. Each cell: recovered within 7 days / good-or-better ending.", "",
+                  table(["Policy", "Seeds", "Both on (plain)", "Support off", "Warning off"], onoff), ""]
+    return lines + note(notes, "larc")
+
+
+# --- moving in together (v0.6) ------------------------------------------------------------------------------
+
+def section_moving(results, notes, matrix):
+    cfg = results["config"]
+    m = cfg["moving_in"]
+    rows = []
+    for variant in (MAIN, FORCED):
+        a = aggs(matrix, variant)
+        rows += [[NAMES[p] + (" (story forced)" if variant == FORCED else ""), pct(a[p]["move_open"]), pct(a[p]["moved_in"]),
+                  pct(a[p]["moved_in_of_good"]), pct(a[p]["moved_finance_lost"]),
+                  f"{money(a[p]['cash_d40_p10'])} / {money(a[p]['cash_d40_p50'])} / {money(a[p]['cash_d40_p90'])}"]
+                 for p in POLICIES]
+    lines = ["## 6. Moving in together (v0.6, §3.9)", "",
+             f"Day {m['day']}: the option is open when the relationship goal is still met and cash ≥ ${money(m['cost'])} + "
+             f"${money(cfg['endings']['finance_good_min_value'])}. Moving in costs ${money(m['cost'])} that day. Every "
+             "value-based policy moves in when it can; careless decides at random (70%). \"Finances lost after moving\" = "
+             "share of the runs that moved in whose money goal still failed on day 42 (end value below the bar after "
+             "two more days of costs). Cash on day 40 is measured in the morning, after the day's payments.", "",
+             table(["Policy", "Option open", "Moved in", "Moved in, of good-or-better runs (target 40-60%)",
+                    "Finances lost after moving", "Cash on day 40 (p10 / median / p90)"], rows), ""]
+    if "urgent_forced" in results and matrix is results["matrix"]:
+        a = aggs(matrix, MAIN)
+        f = {p: aggregate(runs) for p, runs in results["urgent_forced"].items()}
+        rows = [[NAMES[p], f"{pct(a[p]['moved_in'])} → {pct(f[p]['moved_in'])}",
+                 f"{pct(a[p]['moved_in_of_good'])} → {pct(f[p]['moved_in_of_good'])}",
+                 f"{money(a[p]['cash_d40_p50'])} → {money(f[p]['cash_d40_p50'])}"] for p in PLAYERS]
+        lines += ["### Client C's urgent commission: declinable → always taken", "",
+                  table(["Policy", "Moved in", "Moved in, of good-or-better", "Cash on day 40 (median)"], rows), ""]
+    return lines + note(notes, "moving")
 
 
 # --- 11. recommended changes and re-run ------------------------------------------------------------
 
 def section_recommended(results, notes):
     if "recommended" not in results:
-        return ["## 13. Recommended changes", "", "(No `data/economy.recommended.yaml` found.)", ""]
+        return ["## 15. Recommended changes", "", "(No `data/economy.recommended.yaml` found.)", ""]
     rec = results["recommended"]
     rows = [[f"`{c['key']}`", c["from"], c["to"], c["why"], c["expected"]] for c in rec["overlay"]["rationale"]]
     met, total = targets_met(results, rec["matrix"])
-    base_met, _ = targets_met(results, results["matrix"])
+    base_met, _ = targets_met(results, results["matrix"], extras=False)
     a = aggs(rec["matrix"], MAIN, PLAYERS)
-    lines = ["## 13. Recommended changes and re-run", "",
+    lines = ["## 15. Recommended changes and re-run", "",
              "The changes live in `data/economy.recommended.yaml` as an overlay on the tuned config. They are "
              "**not** merged into `economy.yaml`, pending the owner's review.", "",
              table(["Config key", "Tuned value", "Recommended", "Why", "Expected effect"], rows), "",
-             f"**Result:** {met} of {total} targets met (tuned config: {base_met}).", ""]
+             f"**Result:** {met} of {total} comparable targets met (tuned config: {base_met} of the same {total}; the "
+             "urgent-forced and trap-check rows are not re-run).", ""]
     lines += note(notes, "recommended_intro")
     lines += section_targets(results, {}, rec["matrix"], "### Acceptance targets with the recommendations")
     lines += section_endings(results, {}, rec["matrix"], "### Endings with the recommendations")
+    ra = aggs(rec["matrix"], MAIN, PLAYERS)
+    lines += ["### L arc and moving in with the recommendations", "",
+              table(["Policy", "L d14 (median)", "L d21", "Peak T d29-35", "L d42", "Moved in, of good-or-better"],
+                    [[NAMES[p], f"{ra[p]['long_d14_p50']:.0f}", f"{ra[p]['long_d21_p50']:.0f}",
+                      f"{ra[p]['peak_stress_w5_p50']:.0f}", f"{ra[p]['long_end_p50']:.0f}", pct(ra[p]["moved_in_of_good"])]
+                     for p in PLAYERS]), ""]
     lines += ["### Stress with the recommendations", "", table(STRESS_HEADER, stress_rows_table(a, rec["matrix"], MAIN)), "",
               "![Stress over time, recommended](charts/stress_over_time_recommended.png)", "",
               "![Cash over time, recommended](charts/cash_over_time_recommended.png)", ""]
@@ -665,16 +833,18 @@ def write(results, out_dir):
     out_dir = Path(out_dir)
     notes_path = out_dir / "commentary.yaml"
     notes = yaml.safe_load(notes_path.read_text()) if notes_path.exists() else {}
-    lines = ["# Paws & Paychecks: economy simulation report — round 4 (spec v0.5)", ""]
+    lines = ["# Paws & Paychecks: economy simulation report — round 5 (spec v0.6)", ""]
     lines += note(notes, "intro")
     lines += [f"Reproduce with `python -m sim.run --all` ({results['seeds']:,} seeds per policy and variant; "
               "deterministic per (config, policy, seed)). Earlier rounds: `SIM_REPORT_round1.md`, `SIM_REPORT_round2.md`, "
-              "`SIM_REPORT_round3.md`.", ""]
+              "`SIM_REPORT_round3.md`, `SIM_REPORT_round4.md`.", ""]
     lines += note(notes, "toc")
     lines += section_tuning(results, notes, out_dir)
     lines += section_endings(results, notes, results["matrix"])
     lines += section_stress(results, notes, out_dir)
+    lines += section_larc(results, notes, out_dir)
     lines += section_week5(results, notes, results["matrix"])
+    lines += section_moving(results, notes, results["matrix"])
     lines += section_summary(results, notes, results["matrix"])
     lines += section_feedback(results, notes, results["matrix"])
     lines += section_targets(results, notes, results["matrix"])
@@ -683,9 +853,9 @@ def write(results, out_dir):
     lines += section_clients(results, notes, results["matrix"])
     lines += section_failure(results, notes)
     lines += section_sensitivity(results, notes)
-    lines += section_round3(results, notes, out_dir)
+    lines += section_round4(results, notes, out_dir)
     lines += section_recommended(results, notes)
-    lines += ["## 14. Open issues", ""] + note(notes, "open_issues")
+    lines += ["## 16. Open issues", ""] + note(notes, "open_issues")
     text = "\n".join(lines)
     while "\n\n\n" in text:
         text = text.replace("\n\n\n", "\n\n")

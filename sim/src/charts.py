@@ -104,3 +104,32 @@ def stress_over_time(runs_by_policy, path, title):
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)
+
+
+# v0.6 §7.6: the target L arc for imperfect careful (day, low, high)
+ARC_TARGETS = ((14, 12, 20), (21, 8, 16), (42, 12, 28))
+
+
+def long_arc(runs_by_policy, path, title, targets_for="imperfect_careful"):
+    """Long-term stress L per day (median, 10th-90th percentile), one panel per policy. On the
+    `targets_for` panel, dark bars mark the §7.6 arc checkpoints (median L between low and high)."""
+    cols = len(runs_by_policy)
+    fig, axes = plt.subplots(1, cols, figsize=(3.0 * cols, 3.0), sharey=True)
+    for ax, (policy, runs) in zip(axes, runs_by_policy.items()):
+        _band_plot(ax, runs, "long_series")
+        ax.set_ylim(0, 100)
+        ax.axhline(40, color=MUTED, linewidth=0.8, linestyle=":")
+        ax.axhline(30, color=GRID, linewidth=0.8, linestyle="--")
+        if policy == targets_for:
+            for day, lo, hi in ARC_TARGETS:
+                ax.plot([day, day], [lo, hi], color=TEXT, linewidth=4, solid_capstyle="butt", zorder=5,
+                        label="target band" if day == 14 else None)
+        ax.set_title(LABELS[policy], fontsize=9, color=TEXT, loc="left")
+        ax.set_xlabel("day", fontsize=8, color=MUTED)
+    axes[0].set_ylabel("long-term stress L (end of day)", fontsize=8, color=MUTED)
+    axes[0].legend(fontsize=7, frameon=False, loc="upper left")
+    fig.suptitle(title + "  (grey band = convergence week; dotted: L = 40; dashed: early warning, L = 30)",
+                 fontsize=10, color=TEXT, x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
