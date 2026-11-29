@@ -39,6 +39,9 @@ def new_log():
         "short_events": Counter(), "value": [], "obligations": [], "tense_days": [], "unsettled_days": 0,
         "her_weeks_lost_to_tense": 0, "week5": {}, "crisis_causes": {}, "traps": {}, "goal_lost": {},
         "late_days": [], "deficit_day_list": [],
+        # v0.6
+        "support": {}, "warning_day": None, "warning_response": False, "relief_evening": False,
+        "move_in": {"open": False, "moved": False, "cash": None},
     }
 
 
@@ -62,6 +65,12 @@ class State:
     ill_today: bool = False
     repaid_today: bool = False
     weekly_states: dict = field(default_factory=dict)   # weekly trap states, set at each week's end
+    # v0.6: support, early warning, moving in
+    warning_day: int = None           # day L first passed the early-warning level (visible: the warning sign)
+    support_evening_day: int = None   # the evening she steps in (the day after "she notices")
+    pending_long: list = field(default_factory=list)    # L events queued for tomorrow (support reliefs)
+    pending_short: list = field(default_factory=list)   # S events queued for tomorrow
+    moved_in: bool = False
     stress_today: float = 0.0         # today's T as recorded at the end of the day
     last_sleep_cut: float = 0.0
     jobs: list = field(default_factory=list)          # accepted, not yet delivered

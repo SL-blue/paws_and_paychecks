@@ -1,5 +1,6 @@
 """Turn run results into the numbers the report needs: targets (SIM_BASELINE.md §7.6, §9.3, §10.5,
-v0.5), the stress, starting-cash and H searches, effects analysis, sensitivity, and the failure and
+v0.6), the stress, starting-cash and H searches (v0.6: the stress search also scores the ending rows, and
+the cash/stress alternation ends with a tie-break), effects analysis, sensitivity, and the failure and
 trap analysis (§10.7).
 
 Reading of the targets' wording (listed in the report's Open issues):
@@ -28,12 +29,13 @@ def at_least(lo):
     return lambda x: x >= lo - 1e-9
 
 
-# (policy, label, metric key, lo, hi): lo/hi give the distance to the target when missed (§9.3, v0.5)
+# (policy, label, metric key, lo, hi): lo/hi give the distance to the target when missed (§9.3, v0.6)
 ENDING_TARGETS = [
     ("imperfect_careful", "Finishes book ~40-50%", "book_finished", 0.40, 0.50),
     ("imperfect_careful", "Best ~35-45%", "best", 0.35, 0.45),
     ("imperfect_careful", "Good or better ~70-80%", "good_or_better", 0.70, 0.80),
     ("imperfect_careful", "Parents' ending <= 8%", "parents", 0.0, 0.08),
+    ("imperfect_careful", "Moves in together in 40-60% of its good-or-better runs", "moved_in_of_good", 0.40, 0.60),
     ("careful", "Parents' ending <= 2%", "parents", 0.0, NEAR_ZERO),
     ("book_heavy", "Finishes book >= 95%", "book_finished", 0.95, 1.0),
     ("book_heavy", "Best ~45-55%", "best", 0.45, 0.55),
@@ -53,14 +55,16 @@ ENDING_TARGETS = [
 
 # §7.6 stress targets: (policy, label, metric key, lo, hi, scale). `scale` turns a miss into the same
 # units as a share (stress points / 100), so misses can be summed.
-STRESS_TARGETS = [   # v0.5
-    ("imperfect_careful", "Average T over the run 25-40", "mean_stress", 25, 40, 100),
-    ("imperfect_careful", "Median peak T in days 29-35 55-75", "peak_stress_w5_p50", 55, 75, 100),
-    ("imperfect_careful", "Misses the stress goal in 10-15% of runs", "stress_goal_missed", 0.10, 0.15, 1),
+STRESS_TARGETS = [   # v0.6: the L arc replaces the average-T rows of the careful players and book-heavy
+    ("imperfect_careful", "L arc: median L on day 14 12-20 (settling in)", "long_d14_p50", 12, 20, 100),
+    ("imperfect_careful", "L arc: median L on day 21 8-16 (the good day)", "long_d21_p50", 8, 16, 100),
+    ("imperfect_careful", "L arc: median peak T in days 29-35 55-75", "peak_stress_w5_p50", 55, 75, 100),
+    ("imperfect_careful", "L arc: median L on day 42 12-28", "long_end_p50", 12, 28, 100),
     ("imperfect_careful", "S above 30 on >= 3 days of week 5 in >= 60% of runs", "s30_w5_3days", 0.60, 1.0, 1),
-    ("careful", "Average T 15-35", "mean_stress", 15, 35, 100),
+    ("imperfect_careful", "Misses the stress goal in 10-15% of runs", "stress_goal_missed", 0.10, 0.15, 1),
     ("careful", "Meets the stress goal in >= 90% of runs", "stress_goal_met", 0.90, 1.0, 1),
-    ("book_heavy", "Average T 20-40", "mean_stress", 20, 40, 100),
+    ("careful", "Median peak T in days 29-35 50-70", "peak_stress_w5_p50", 50, 70, 100),
+    ("book_heavy", "Meets the stress goal in >= 60% of runs", "stress_goal_met", 0.60, 1.0, 1),
     ("grinder", "Average T 60-85", "mean_stress", 60, 85, 100),
     ("grinder", "L >= 40 on day 42 in >= 80% of runs", "long_end_40", 0.80, 1.0, 1),
     ("grinder", "Fails the stress goal in >= 80% of runs", "stress_goal_missed", 0.80, 1.0, 1),
@@ -80,10 +84,13 @@ def miss(value, lo, hi):
     return max(0.0, lo - value) + max(0.0, value - hi)
 
 
+LEVEL_KEYS = ("mean_stress", "peak_stress_w5_p50", "long_d14_p50", "long_d21_p50", "long_end_p50")
+
+
 def fmt(key, v):
     if key == "days_at_100_p50":
         return f"{v:.0f} days"
-    return f"{v:.1f}" if key in ("mean_stress", "peak_stress_w5_p50") else f"{v:.1%}"
+    return f"{v:.1f}" if key in LEVEL_KEYS else f"{v:.1%}"
 
 
 def target_rows(targets, agg_by_policy):
@@ -110,9 +117,22 @@ FEEDBACK_SHARE = 0.80
 MAIN_PLAYER = "imperfect_careful"
 
 
-def check_targets(agg, eff):
-    """All §10.5 rows: (policy, target, value text, met). `eff` = effects_summary()."""
+URGENT_COST_MAX = 0.05     # §10.5: taking the urgent commission always costs imperfect careful's best <= 5 points
+TRAP_CHECK_SHARE = 0.25    # §7.6: >= 25% of imperfect careful's L >= 40 runs recover (best rescue or early warning)
+
+
+def urgent_cost(agg, urgent_agg):
+    """Imperfect careful's best-ending share, declinable minus always taken."""
+    return agg[MAIN_PLAYER]["tiers"]["best"] - urgent_agg[MAIN_PLAYER]["tiers"]["best"]
+
+
+def check_targets(agg, eff, urgent_agg=None, trap=None):
+    """All §10.5 rows: (policy, target, value text, met). `eff` = effects_summary(); `urgent_agg` = the
+    urgent-commission-always-taken aggregates; `trap` = trap_check() (both optional: not in every re-run)."""
     rows = [r[:4] for r in ending_rows(agg)] + [r[:4] for r in stress_rows(agg)]
+    if trap is not None:
+        rows.append((MAIN_PLAYER, "Trap check: L >= 40 entered before day 36, >= 25% recover within 7 days "
+                     "(best rescue or the early-warning response)", trap["text"], trap["met"]))
     c = agg[MAIN_PLAYER]
     rows.append((MAIN_PLAYER, "Lowest cash in days 28-35 in >= 60% of runs", f"{c['low_day_28_35']:.1%}", c["low_day_28_35"] >= 0.60))
     held = eff["held_mean"]
@@ -134,7 +154,25 @@ def check_targets(agg, eff):
     rows.append((MAIN_PLAYER, "Story job accepted in >= 70% of runs (declinable)", f"{c['story_job_taken']:.0%}", c["story_job_taken"] >= 0.70))
     rows.append((MAIN_PLAYER, "Accepts client C's urgent commission in 50-80% of runs", f"{c['urgent_taken']:.0%}",
                  band(0.50, 0.80)(c["urgent_taken"])))
+    if urgent_agg is not None:
+        cost = urgent_cost(agg, urgent_agg)
+        rows.append((MAIN_PLAYER, "Urgent commission always taken costs best <= 5 points", f"{cost * 100:+.1f} pp",
+                     cost <= URGENT_COST_MAX + 1e-9))
     return rows
+
+
+def trap_check(traps):
+    """§7.6 trap check from the trap analysis: imperfect careful's L >= 40 (`long_high`) runs entering before
+    day 36; met if the best rescue action or the plain runs (which include the early-warning response) let
+    >= 25% recover within 7 days."""
+    t = traps.get((MAIN_PLAYER, "long_high"))
+    if not t:
+        return {"text": "not entered", "met": True}
+    plain = t["base"]["recovered"]
+    best = max((r["recovered"] for r in t["rescue"].values()), default=float("nan"))
+    value = np.nanmax([plain, best]) if t["rescue"] else plain
+    return {"text": f"plain {plain:.0%}, best rescue {best:.0%}" if t["rescue"] else f"plain {plain:.0%}",
+            "met": bool(value >= TRAP_CHECK_SHARE - 1e-9)}
 
 
 # --- searches -----------------------------------------------------------------------------------
@@ -144,8 +182,17 @@ def score(rows):
     return sum(1 for r in rows if r[3]), sum(r[4] for r in rows), len(rows)
 
 
+STRESS_ENDING_POLICIES = ("imperfect_careful", "careful", "book_heavy")
+
+
+def stress_search_rows(agg_by_policy):
+    """v0.6 (§10.3): the stress search scores the §7.6 rows and the §9.3 ending rows of imperfect careful,
+    ideal careful and book-heavy, so it can't buy stress targets with endings."""
+    return stress_rows(agg_by_policy) + [r for r in ending_rows(agg_by_policy) if r[0] in STRESS_ENDING_POLICIES]
+
+
 def stress_score(agg_by_policy):
-    return score(stress_rows(agg_by_policy))
+    return score(stress_search_rows(agg_by_policy))
 
 
 def cash_score(agg_by_policy):
@@ -168,6 +215,16 @@ def pick_closest(search, score_fn, prefer):
 def pick_cash(search):
     """Most targets met, then smallest distance, then lowest cash."""
     return min(search, key=lambda cash: (-cash_score(search[cash])[0], cash_score(search[cash])[1], cash))
+
+
+def ending_met(agg_by_policy):
+    return sum(1 for r in ending_rows(agg_by_policy) if r[3])
+
+
+def tie_break_cash(seen, search):
+    """§10.3 tie-break: among the cash values the cycles saw, the one meeting more §9.3 ending targets
+    in `search` (the last cash search); if tied, the lower cash."""
+    return min(sorted(set(seen)), key=lambda cash: (-ending_met(search[cash]), cash))
 
 
 def pick_h(search, target=0.45):
@@ -354,10 +411,14 @@ def trap_baseline(runs, state):
 
 
 def rescue_result(runs, state):
-    if not runs:
-        return {"recovered": float("nan"), "good_or_better": float("nan")}
-    return {"recovered": float(np.mean([state in r["trap_entries"] and r["trap_entries"][state][1] for r in runs])),
-            "good_or_better": float(np.mean([r["tier"] in ("best", "good") for r in runs]))}
+    """Recovery among the re-run seeds that entered the state before the cut-off (with a rescue action that is
+    every seed, since the run is unchanged up to the entry; with support or the warning switched off, a seed can
+    enter later, earlier or not at all), and their good-or-better share."""
+    entered = [r for r in runs if state in r["trap_entries"] and r["trap_entries"][state][0] < failure.ENTRY_BEFORE]
+    if not entered:
+        return {"recovered": float("nan"), "good_or_better": float("nan"), "n": 0}
+    return {"recovered": float(np.mean([r["trap_entries"][state][1] for r in entered])),
+            "good_or_better": float(np.mean([r["tier"] in ("best", "good") for r in entered])), "n": len(entered)}
 
 
 TRAP_LIMIT = 0.20        # §10.7: a trap if fewer than 20% recover even with the best rescue action

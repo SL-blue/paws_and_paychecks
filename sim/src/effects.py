@@ -1,4 +1,4 @@
-"""Effects, the roguelike layer (SIM_BASELINE.md §8, v0.5): offers, the pool, caps, synergies,
+"""Effects, the roguelike layer (SIM_BASELINE.md §8, v0.6): offers, the pool, caps, synergies,
 and what held effects do. The engine asks this module small questions ("what is the efficiency
 bonus of this work segment?"); every number comes from `effects.pool` in data/economy.yaml.
 
@@ -18,7 +18,8 @@ LINEAR = {
     "evening_bonus", "evening_penalty", "short_day_bonus", "bonus", "interruption_reduction",
     "pet_interruption_reduction", "pe_bonus", "standard_efficiency_penalty", "book_penalty",
     "standard_rate_bonus", "random_offer_drop", "rush_extra_stress", "regular_rate_penalty",
-    "deposit_share", "saturday_income", "living_saving", "daily_relief", "daily_long_relief", "nap_relief",
+    "deposit_share", "saturday_income", "living_saving", "daily_relief", "daily_long_relief", "short_relief",
+    "first_leisure_hour_long_relief",
     "pet_hour_relief", "book_relief_extra", "overlap_speed_penalty", "care_reduction", "book_bonus",
     "week_book_bonus", "single_project_efficiency", "rush_stress_reduction", "long_relief",
 }
@@ -269,11 +270,12 @@ def leisure_multiplier(cfg, held):
     return min(1 + cap(cfg, "stress_relief"), param(cfg, "boundaries", "leisure_relief_multiplier"))
 
 
-def work_hour_over(cfg, held):
-    return param(cfg, "standing_desk", "work_hour_over") if "standing_desk" in held else cfg["stress"]["short"]["work_hour_over"]
+def long_walk_today(held, day):
+    """The long walk alone (v0.6): once a week, on Sunday."""
+    return "long_walk" in held and cal.weekday(day) == 7
 
 
-def daily_relief(cfg, held, pet_hours, napped):
+def daily_relief(cfg, held, pet_hours, day):
     """Extra S relief today from effects (positive = less S)."""
     relief = 0.0
     for eid in ("morning_pages", "boundaries"):
@@ -281,14 +283,20 @@ def daily_relief(cfg, held, pet_hours, napped):
             relief += param(cfg, eid, "daily_relief")
     if "walk_routine" in held:
         relief += param(cfg, "walk_routine", "pet_hour_relief") * pet_hours
-    if napped:
-        relief += param(cfg, "nap_habit", "nap_relief")
+    if long_walk_today(held, day):
+        relief += param(cfg, "long_walk", "short_relief")
     return relief
 
 
-def daily_long_relief(cfg, held):
-    """L relief per day from effects (only morning pages: "processing")."""
-    return param(cfg, "morning_pages", "daily_long_relief") if "morning_pages" in held else 0.0
+def daily_long_relief(cfg, held, day, leisure_hours):
+    """L relief today from effects (positive = less L): morning pages ("processing"), the long walk on
+    Sundays, and the reading nook on days with at least 1 h of leisure (v0.6)."""
+    relief = param(cfg, "morning_pages", "daily_long_relief") if "morning_pages" in held else 0.0
+    if long_walk_today(held, day):
+        relief += param(cfg, "long_walk", "long_relief")
+    if "reading_nook" in held and leisure_hours >= 1 - 1e-9:
+        relief += param(cfg, "reading_nook", "first_leisure_hour_long_relief")
+    return relief
 
 
 def rush_extra_stress(cfg, held):
@@ -305,14 +313,9 @@ def brunch_long_relief(cfg, held):
     return param(cfg, "sunday_brunch", "long_relief") if "sunday_brunch" in held else 0.0
 
 
-def nap_today(cfg, held, short_stress):
-    """A nap on days starting with S above the threshold."""
-    return "nap_habit" in held and short_stress > param(cfg, "nap_habit", "stress_above")
-
-
 # --- time costs, her, pet -----------------------------------------------------------------------
 
-def time_costs(cfg, held, day, napped, neighbor_help=0.0):
+def time_costs(cfg, held, day, neighbor_help=0.0):
     """(hours taken from the day by effects, of which hours that count as paid work for stress).
     `neighbor_help` = hours of help owed to the neighbor, given on Sunday."""
     wd, hours, paid_like = cal.weekday(day), 0.0, 0.0
@@ -323,6 +326,8 @@ def time_costs(cfg, held, day, napped, neighbor_help=0.0):
             hours += param(cfg, eid, "time_daily")
     if "sunday_planning" in held and wd == 7:
         hours += param(cfg, "sunday_planning", "time_sunday")
+    if long_walk_today(held, day):
+        hours += param(cfg, "long_walk", "time_sunday")
     if "fast_invoicer" in held and wd == 1:
         hours += param(cfg, "fast_invoicer", "time_monday")
     if "side_class" in held and wd == 6:
@@ -330,8 +335,6 @@ def time_costs(cfg, held, day, napped, neighbor_help=0.0):
         paid_like += param(cfg, "side_class", "time_saturday")
     if "puppy_class" in held and wd == 6 and cal.week_of(day) in param(cfg, "puppy_class", "saturday_weeks"):
         hours += param(cfg, "puppy_class", "time_saturday")
-    if napped:
-        hours += param(cfg, "nap_habit", "time_nap")
     return hours, paid_like
 
 

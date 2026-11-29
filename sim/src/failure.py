@@ -1,4 +1,4 @@
-"""Failure and trap analysis bookkeeping (SIM_BASELINE.md §10.7, v0.5). The engine calls
+"""Failure and trap analysis bookkeeping (SIM_BASELINE.md §10.7, v0.6). The engine calls
 `track_day` at the end of every day and `crisis_causes` on crisis days; metrics.py turns the logs
 into per-run results (`goal_lost_days`, `parents_chain`).
 
@@ -11,7 +11,7 @@ from . import costs, effects, lifelines
 from . import game_calendar as cal
 
 RECOVERY_DAYS = 7
-ENTRY_BEFORE = 35        # a trap must be entered before this day (§10.7)
+ENTRY_BEFORE = 36        # a trap must be entered before this day (§10.7; v0.6, was 35, so weekly states ending on day 35 count)
 
 # name: short description (report)
 TRAP_STATES = {
