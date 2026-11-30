@@ -397,8 +397,11 @@ def add_recommended(results, pcfg, t0):
         return
     rec = load_yaml(RECOMMENDED_PATH)
     rec_cfg = deep_merge(results["config"], rec.get("changes", {}))
+    seeds = range(results["seeds"])
     results["recommended"] = {"overlay": rec, "config": rec_cfg,
-                              "matrix": experiments.run_matrix(rec_cfg, pcfg, range(results["seeds"]))}
+                              "matrix": experiments.run_matrix(rec_cfg, pcfg, seeds),
+                              # the §10.5 urgent trade-off rows read imperfect careful only
+                              "urgent_forced": experiments.run_urgent_forced(rec_cfg, pcfg, seeds, ["imperfect_careful"])}
     log("recommended matrix", t0)
 
 

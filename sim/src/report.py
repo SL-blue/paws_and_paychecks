@@ -357,16 +357,21 @@ def target_rows(results, matrix, variant, urgent=None, traps=None):
 
 
 def main_extras(results, matrix):
-    """The urgent-forced runs and the trap analysis belong to the main matrix only (not the re-run)."""
+    """The urgent-forced runs and the trap analysis belong to the main matrix; the recommended re-run has its own
+    urgent-forced runs (imperfect careful only) and no trap analysis."""
     if matrix is results["matrix"]:
         return results.get("urgent_forced"), results.get("traps")
+    rec = results.get("recommended", {})
+    if matrix is rec.get("matrix"):
+        return rec.get("urgent_forced"), None
     return None, None
 
 
-def targets_met(results, matrix, variant=MAIN, extras=True):
-    """(met, total) over the comparable rows: without the urgent-forced and trap-check rows when extras=False
-    (the recommended re-run has neither)."""
+def targets_met(results, matrix, variant=MAIN, extras=True, traps_row=True):
+    """(met, total) over the comparable rows: without the urgent-forced and trap-check rows when extras=False,
+    without only the trap-check row when traps_row=False (the recommended re-run has no trap analysis)."""
     urgent, traps = main_extras(results, matrix) if extras else (None, None)
+    traps = traps if traps_row else None
     rows = target_rows(results, matrix, variant, urgent, traps)
     return sum(1 for r in rows if r[3] == "yes"), len(rows)
 
@@ -377,7 +382,8 @@ def section_targets(results, notes, matrix, heading="## 9. Acceptance targets (�
     forced = {r[1]: r for r in target_rows(results, matrix, FORCED)}
     rows = [m + ([forced[m[1]][2], forced[m[1]][3]] if m[1] in forced else ["-", "-"]) for m in main]
     met = sum(1 for r in main if r[3] == "yes")
-    extra = ("" if urgent else " (The urgent-commission-forced and trap-check rows need runs this re-run doesn't have.)")
+    extra = ("" if urgent and traps else " (The trap-check row needs the trap analysis, which this re-run doesn't have.)"
+             if urgent else " (The urgent-commission-forced and trap-check rows need runs this re-run doesn't have.)")
     lines = [heading, "",
              f"Main variant (with effects, story job declinable): **{met} of {len(main)} met.** "
              "The right-hand columns repeat the check with the story job always taken." + extra, "",
@@ -539,6 +545,19 @@ def short_by_day(runs, days=range(29, 36)):
     return out
 
 
+
+def cfg_of(results):
+    return results["config"]
+
+
+def minus(x):
+    return f"−{abs(x):g}" if x < 0 else f"+{x:g}"
+
+
+def relief_l(results):
+    return minus(cfg_of(results)["stress"]["long"]["relief_evening"])
+
+
 def section_week5(results, notes, matrix):
     a = aggs(matrix, MAIN)
     rows_s = [[NAMES[p]] + short_by_day(matrix[(p, *MAIN)]) + [pct(a[p]["s30_w5_3days"])] for p in POLICIES]
@@ -551,8 +570,8 @@ def section_week5(results, notes, matrix):
              "late or never delivered. The illness care is \"missed\" if any day of 30–33 is a pet-care deficit day. "
              "Her deadline evening is \"missed\" when he spends less than 2 h with her that evening. A run that ended "
              "with the parents before the event counts in none of the three. v0.6: illness care is 2 h a day and imperfect "
-             "careful never drops it; the day-33 relief evening (−3 L) follows a met deadline evening; the day-26 rent "
-             "reminder is story only (no mechanic).", "",
+             f"careful never drops it; the day-33 relief evening ({relief_l(results)} L) follows a met deadline evening; the "
+             "day-26 rent reminder is story only (no mechanic).", "",
              table(["Policy"] + [f"{name} (met / refused / missed)" for _, name in EVENTS], week5_event_rows(a)), ""]
     if "urgent_forced" in results and matrix is results["matrix"]:
         f = {p: aggregate(runs) for p, runs in results["urgent_forced"].items()}
@@ -564,10 +583,11 @@ def section_week5(results, notes, matrix):
         lines += ["### Declinable vs. always taken (client C's urgent commission)", "",
                   table(["Policy", "Accepts it (declinable)", "Best", "Good or better", "Parents' ending", "Stress goal met",
                          "Peak T d29-35 (median)"], rows), "",
-                  f"Target (§10.5): taking it always costs imperfect careful's best ending no more than 5 points "
+                  f"Target (§10.5, v0.7): taking it always costs imperfect careful's best ending no more than "
+                  f"{analysis.URGENT_COST_MAX * 100:.0f} points "
                   f"(here it costs {analysis.urgent_cost(a, f) * 100:.1f} points).", ""]
     rel = [[NAMES[p], pct(a[p]["relief_evening"])] for p in POLICIES]
-    lines += ["### The day-33 relief evening: share of runs", "", table(["Policy", "Relief evening (−3 L)"], rel), ""]
+    lines += ["### The day-33 relief evening: share of runs", "", table(["Policy", f"Relief evening ({relief_l(results)} L)"], rel), ""]
     lines += ["### Short-term stress S on each day of week 5 (median / 90th percentile)", "",
               "End of day, before the night's sleep. Target (§7.6): imperfect careful has S above 30 on at least 3 days "
               "of week 5 in ≥ 60% of runs (last column).", "",
@@ -801,7 +821,7 @@ def section_larc(results, notes, out_dir):
              table(["Policy"] + [f"d{d}" for d in days] + ["Peak T d29-35 (median)"], arc), "",
              "### The arc checkpoints (imperfect careful, §7.6)", "",
              table(["Policy", "Target", "Result", "Met"], targets), ""]
-    lines += relief_waste_lines(matrix, a)
+    lines += relief_waste_lines(results, a)
     lines += ["### Support events and the early warning (§7.9)", "",
              f"Share of runs in which each fires (median day). The warning fires when L first passes "
              f"{results['config']['early_warning']['long_above']:g}. \"Warning answered\" = the policy planned the lighter day "
@@ -824,7 +844,7 @@ RELIEF_ORDER = ("payment", "calm_day", "her_good_week", "brunch", "morning_pages
                 "support_she", "support_creature")
 
 
-def relief_waste_lines(matrix, a):
+def relief_waste_lines(results, a):
     """§7.3 (v0.7): per relief, the share of its uses that met a floor and the share of its L relief wasted."""
     from .stress import EVERYDAY
     rows = []
@@ -837,10 +857,11 @@ def relief_waste_lines(matrix, a):
     good = [[NAMES[p], pct(a[p]["good_day"]), f"{a[p]['drifted']:.1f}"] for p in PLAYERS]
     return ["### Reliefs wasted against the floor (§7.3)", "",
             "Each cell: share of the relief's L that the floor wasted (L offered per run, mean). A relief at the floor "
-            "does nothing; payments are summed and capped at −2 a day before the floor.", "",
+            f"does nothing; payments are summed and capped at −{cfg_of(results)['stress']['long']['payment_relief_max']:g} a day "
+            "before the floor.", "",
             table(["Relief", "Kind"] + [NAMES[p] for p in PLAYERS], rows), "",
             "### The day-21 good day and the drift", "",
-            table(["Policy", "Good day (−6 L) earned", "L added by the drift per run (mean)"], good), ""]
+            table(["Policy", f"Good day ({minus(cfg_of(results)['stress']['long']['good_day'])} L) earned", "L added by the drift per run (mean)"], good), ""]
 
 
 # --- moving in together (v0.6) ------------------------------------------------------------------------------
@@ -954,7 +975,7 @@ def section_variant(results, notes):
             "Run at the tuned config with no separate tuning, with effects and the story job declinable, the five player "
             f"policies, {results['seeds']:,} seeds. In all three variant runs, routine reliefs halve S at night instead of "
             "lowering L (a day with no paid work, the long walk, Sunday brunch the next night; the day-33 relief evening "
-            "keeps its −3 L and also halves S; at most one halving a night), and \"she notices\" is replaced by the "
+            f"keeps its {relief_l(results)} L and also halves S; at most one halving a night), and \"she notices\" is replaced by the "
             "period. **Her only:** the period needs the relationship kept up and ≥ 2 evenings with her in week 4; the "
             "creature looked after adds a day. **Both required:** the creature's condition is required too (always 4 "
             "days). **Period off:** the same variant without the period (the dependence check).", "",
@@ -991,14 +1012,16 @@ def section_recommended(results, notes):
     rec = results["recommended"]
     rows = [[f"`{c['key']}`", c["from"], c["to"], c["why"], c["expected"]] for c in rec["overlay"]["rationale"]]
     met, total = targets_met(results, rec["matrix"])
-    base_met, _ = targets_met(results, results["matrix"], extras=False)
+    has_urgent = bool(rec.get("urgent_forced"))
+    base_met, _ = targets_met(results, results["matrix"], extras=has_urgent, traps_row=False)
+    skipped = "the trap-check row is" if has_urgent else "the urgent-forced and trap-check rows are"
     a = aggs(rec["matrix"], MAIN, PLAYERS)
     lines = ["## 16. Recommended changes and re-run", "",
              "The changes live in `data/economy.recommended.yaml` as an overlay on the tuned config. They are "
              "**not** merged into `economy.yaml`, pending the owner's review.", "",
              table(["Config key", "Tuned value", "Recommended", "Why", "Expected effect"], rows), "",
-             f"**Result:** {met} of {total} comparable targets met (tuned config: {base_met} of the same {total}; the "
-             "urgent-forced and trap-check rows are not re-run).", ""]
+             f"**Result:** {met} of {total} comparable targets met (tuned config: {base_met} of the same {total}; "
+             f"{skipped} not re-run).", ""]
     lines += note(notes, "recommended_intro")
     lines += section_targets(results, {}, rec["matrix"], "### Acceptance targets with the recommendations")
     lines += section_endings(results, {}, rec["matrix"], "### Endings with the recommendations")
