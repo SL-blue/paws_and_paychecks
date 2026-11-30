@@ -2,7 +2,7 @@
 §10.4, v0.6), and aggregation over many runs. v0.5 adds week 5, strain, the conversion cap, the
 longest gap without a job payment, and the failure-analysis fields (failure.py). v0.6 adds the L-arc
 checkpoints, the support events, the early warning and moving in. v0.7 adds the L floor's wasted reliefs, the
-day-21 good day, the §7.10 variant's period and S halvings, and picked vs. bought effects. A run that ends in the parents' ending is
+day-21 good day, and picked vs. bought effects. v0.8: the trend-based early warning (several per run possible). A run that ends in the parents' ending is
 measured up to that day. Stress series are the day's values before the night's sleep."""
 from collections import Counter
 
@@ -173,12 +173,12 @@ def summarize(cfg, st, policy):
         "value_series": [float(v) for v in log["value"]],
         # v0.6: L arc, support, early warning, moving in
         "long_d14": day_value(log["long"], 14), "long_d21": day_value(log["long"], 21),
-        "support": dict(log["support"]), "warning_day": log["warning_day"],
-        "warning_response": log["warning_response"], "relief_evening": log["relief_evening"],
+        "support": dict(log["support"]), "warning_days": list(log["warning_days"]),
+        "warning_responses": len(log["warning_responses"]), "relief_evening": log["relief_evening"],
         "move_open": log["move_in"]["open"], "moved_in": log["move_in"]["moved"], "cash_d40": log["move_in"]["cash"],
         # v0.7: the floor, the good day, the §7.10 variant, picked vs. bought effects
         "reliefs": {k: list(v) for k, v in st.levels.reliefs.items()}, "drifted": float(st.levels.drifted),
-        "good_day": log["good_day"], "period": log["period"], "halvings": log["halvings"],
+        "good_day": log["good_day"],
         "picked_count": sum(1 for p in picks if p["pick"]), "shop_count": len(log["shop_buys"]),
     }
 
@@ -292,16 +292,10 @@ def relief_waste(runs):
 
 
 def aggregate_v07(runs, share, mean):
-    """The floor's wasted reliefs, the good day, the §7.10 period and halvings, picked vs. bought effects."""
-    periods = [r["period"] for r in runs if r["period"]]
+    """The floor's wasted reliefs, the good day, picked vs. bought effects."""
     return {
         "relief_waste": relief_waste(runs), "drifted": mean("drifted"),
         "good_day": share(lambda r: r["good_day"]),
-        "period": share(lambda r: bool(r["period"])),
-        "period_day_p50": median_of([p["day"] for p in periods]),
-        "period_length_mean": float(np.mean([p["length"] for p in periods])) if periods else float("nan"),
-        "period_days": Counter(p["day"] for p in periods),
-        "halvings": mean("halvings"),
         "picked_count": mean("picked_count"), "shop_count": mean("shop_count"),
     }
 
@@ -323,9 +317,13 @@ def aggregate_v06(runs, share):
         "support_she": share(lambda r: "she" in r["support"]),
         "support_creature": share(lambda r: "creature" in r["support"]),
         "support_she_day_p50": median_of(fired("she")), "support_creature_day_p50": median_of(fired("creature")),
-        "warning": share(lambda r: r["warning_day"] is not None),
-        "warning_day_p50": median_of([r["warning_day"] for r in runs]),
-        "warning_response": share(lambda r: r["warning_response"]),
+        # v0.8: the trend-based warning can fire more than once
+        "warning": share(lambda r: bool(r["warning_days"])),
+        "warning_day_p50": median_of([r["warning_days"][0] if r["warning_days"] else None for r in runs]),
+        "warnings_per_run": float(np.mean([len(r["warning_days"]) for r in runs])),
+        "warning_days": Counter(d for r in runs for d in r["warning_days"]),
+        "warning_response": share(lambda r: r["warning_responses"] > 0),
+        "warning_responses_per_run": float(np.mean([r["warning_responses"] for r in runs])),
         "relief_evening": share(lambda r: r["relief_evening"]),
         "move_open": share(lambda r: r["move_open"]),
         "moved_in": share(lambda r: r["moved_in"]),
@@ -346,6 +344,7 @@ def aggregate_v05(runs, share, mean):
         "week5_events": {e: event_shares(runs, e) for e in ("urgent", "illness", "her_evening")},
         "urgent_taken": share(lambda r: r["urgent_decision"] in ("taken", "forced")),
         "s30_w5_3days": share(lambda r: r["s_week5_above_30"] >= 3),
+        "s30_w5_2days": share(lambda r: r["s_week5_above_30"] >= 2),   # v0.8 target (was 3 days)
         "tense_count": mean("tense_count"),
         "tense_per_week": [float(np.mean([r["tense_per_week"][w] for r in runs])) for w in range(6)],
         "unsettled_days": mean("unsettled_days"),

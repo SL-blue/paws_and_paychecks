@@ -1,4 +1,4 @@
-"""Effects, the roguelike layer (SIM_BASELINE.md §8, v0.6): offers, the pool, caps, synergies,
+"""Effects, the roguelike layer (SIM_BASELINE.md §8, v0.8): offers, the pool, caps, synergies,
 and what held effects do. The engine asks this module small questions ("what is the efficiency
 bonus of this work segment?"); every number comes from `effects.pool` in data/economy.yaml.
 
@@ -19,7 +19,7 @@ LINEAR = {
     "pet_interruption_reduction", "pe_bonus", "standard_efficiency_penalty", "book_penalty",
     "standard_rate_bonus", "random_offer_drop", "rush_extra_stress", "regular_rate_penalty",
     "deposit_share", "saturday_income", "living_saving", "daily_relief", "daily_long_relief", "short_relief",
-    "first_leisure_hour_long_relief",
+    "first_leisure_hour_long_relief", "leisure_day_short_relief",
     "pet_hour_relief", "book_relief_extra", "overlap_speed_penalty", "care_reduction", "book_bonus",
     "week_book_bonus", "single_project_efficiency", "rush_stress_reduction", "long_relief",
 }
@@ -275,35 +275,36 @@ def long_walk_today(held, day):
     return "long_walk" in held and cal.weekday(day) == 7
 
 
-def routine_halves(cfg):
-    """v0.7 variant (§7.10): routine reliefs halve S instead of lowering L."""
-    e = cfg.get("experiment", {})
-    return bool(e.get("enabled") and e.get("routine_halves_short"))
+def leisure_day(leisure_hours):
+    """A day with at least 1 h of leisure (the reading nook's days)."""
+    return leisure_hours >= 1 - 1e-9
 
 
-def daily_relief(cfg, held, pet_hours, day):
-    """Extra S relief today from effects (positive = less S). In the §7.10 variant the long walk halves S that
-    night instead (engine)."""
+def daily_relief(cfg, held, pet_hours, day, leisure_hours=0.0):
+    """Extra S relief today from effects (positive = less S): morning pages, boundaries, the walk routine, the
+    long walk on Sundays, and the reading nook on days with >= 1 h of leisure (v0.8)."""
     relief = 0.0
     for eid in ("morning_pages", "boundaries"):
         if eid in held:
             relief += param(cfg, eid, "daily_relief")
     if "walk_routine" in held:
         relief += param(cfg, "walk_routine", "pet_hour_relief") * pet_hours
-    if long_walk_today(held, day) and not routine_halves(cfg):
+    if long_walk_today(held, day):
         relief += param(cfg, "long_walk", "short_relief")
+    if "reading_nook" in held and leisure_day(leisure_hours):
+        relief += param(cfg, "reading_nook", "leisure_day_short_relief")
     return relief
 
 
 def daily_long_reliefs(cfg, held, day, leisure_hours):
     """[(effect id, L relief)] today (positive = less L; everyday reliefs, v0.7): morning pages ("processing"),
-    the long walk on Sundays (not in the §7.10 variant), and the reading nook on days with >= 1 h of leisure."""
+    the long walk on Sundays, and the reading nook on days with >= 1 h of leisure."""
     out = []
     if "morning_pages" in held:
         out.append(("morning_pages", param(cfg, "morning_pages", "daily_long_relief")))
-    if long_walk_today(held, day) and not routine_halves(cfg):
+    if long_walk_today(held, day):
         out.append(("long_walk", param(cfg, "long_walk", "long_relief")))
-    if "reading_nook" in held and leisure_hours >= 1 - 1e-9:
+    if "reading_nook" in held and leisure_day(leisure_hours):
         out.append(("reading_nook", param(cfg, "reading_nook", "first_leisure_hour_long_relief")))
     return out
 
@@ -322,9 +323,11 @@ def rush_extra_stress(cfg, held):
     return extra
 
 
-def brunch_long_relief(cfg, held):
-    """L relief per Sunday brunch (positive = less L; v0.5). None in the §7.10 variant (it halves S instead)."""
-    return param(cfg, "sunday_brunch", "long_relief") if "sunday_brunch" in held and not routine_halves(cfg) else 0.0
+def brunch_reliefs(cfg, held):
+    """(L relief, S relief) per Sunday brunch (positive = less stress): -3 L (v0.5) and, v0.8, -3 S that day."""
+    if "sunday_brunch" not in held:
+        return 0.0, 0.0
+    return param(cfg, "sunday_brunch", "long_relief"), param(cfg, "sunday_brunch", "short_relief")
 
 
 # --- time costs, her, pet -----------------------------------------------------------------------

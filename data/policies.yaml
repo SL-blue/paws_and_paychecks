@@ -8,8 +8,8 @@
 # safety margin `crisis_margin` ($); it replaces round 3's flat "liquidity" weight (spec §8.5).
 # v0.6: "surplus_money_share" = what a dollar is worth, as a share of the money weight, once the policy's projected
 # cash on the moving-in day is above the moving-in threshold (cost + the finance-good bar; spec §8.5). Below it,
-# money keeps its full weight. "warning_response_chance" = chance the policy answers the early warning (L first
-# above 30) with a lighter next day: no new random offers, at most `warning_max_paid_hours`, an evening with her if
+# money keeps its full weight. "warning_response_chance" = chance the policy answers the early warning (v0.8:
+# L up by >= 8 over 5 days; each warning rolled separately) with a lighter next day: no new random offers, at most `warning_max_paid_hours`, an evening with her if
 # she is free (spec §10.2). "move_in_chance" = chance it moves in when the option is open (default 1).
 # Hours are per day. "eff_margin" = share of planned hours a policy expects to turn into finished work
 # when it checks whether a new job fits (interruptions, stress).

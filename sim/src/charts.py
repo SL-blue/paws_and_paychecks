@@ -117,17 +117,16 @@ def floor_line(cfg, days, key_early, key_late):
 
 def long_arc(runs_by_policy, path, title, cfg, targets_for="imperfect_careful"):
     """Long-term stress L per day (median, 10th-90th percentile), one panel per policy, with the L floor (v0.7:
-    solid step = everyday floor, dashed step = event floor) and the early-warning level. On the `targets_for` panel,
+    solid step = everyday floor, dashed step = event floor). v0.8: the early warning follows the trend, so it has
+    no level line. On the `targets_for` panel,
     dark bars mark the §7.6 arc checkpoints (median L between low and high)."""
     cols = len(runs_by_policy)
     days = list(range(1, cfg["calendar"]["days"] + 1))
-    warn = cfg["early_warning"]["long_above"]
     fig, axes = plt.subplots(1, cols, figsize=(3.0 * cols, 3.0), sharey=True)
     for ax, (policy, runs) in zip(axes, runs_by_policy.items()):
         _band_plot(ax, runs, "long_series")
         ax.set_ylim(0, 100)
         ax.axhline(40, color=MUTED, linewidth=0.8, linestyle=":")
-        ax.axhline(warn, color=GRID, linewidth=0.8, linestyle="--")
         ax.step(days, floor_line(cfg, days, "everyday", "late_everyday"), where="post", color=MUTED, linewidth=0.9,
                 label="everyday floor" if policy == targets_for else None)
         ax.step(days, floor_line(cfg, days, "event", "late_event"), where="post", color=MUTED, linewidth=0.7,
@@ -140,7 +139,7 @@ def long_arc(runs_by_policy, path, title, cfg, targets_for="imperfect_careful"):
         ax.set_title(LABELS[policy], fontsize=9, color=TEXT, loc="left")
         ax.set_xlabel("day", fontsize=8, color=MUTED)
     axes[0].set_ylabel("long-term stress L (end of day)", fontsize=8, color=MUTED)
-    fig.suptitle(title + f"  (grey band = convergence week; dotted: L = 40; dashed: early warning, L = {warn})",
+    fig.suptitle(title + "  (grey band = convergence week; dotted: L = 40)",
                  fontsize=10, color=TEXT, x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(path, dpi=130)

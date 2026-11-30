@@ -54,7 +54,7 @@ def needed_today(cfg, st, jobs, hours_fn, eff):
 
 
 def planning_efficiency(cfg, st, margin):
-    return margin * stress.efficiency(cfg, st.level_for("efficiency"))
+    return margin * stress.efficiency(cfg, st.stress)
 
 
 # --- base policy -----------------------------------------------------------------------------
@@ -123,7 +123,8 @@ class Policy:
         chance = self.p.get("warning_response_chance", 0.0)
         if st.warning_day is None or st.day != st.warning_day + 1 or chance <= 0:
             return False
-        return chance >= 1.0 or stream(st.seed, "policy", self.name, "warning").random() < chance
+        # v0.8: the warning can fire more than once; each one gets its own response roll
+        return chance >= 1.0 or stream(st.seed, "policy", self.name, "warning", st.warning_day).random() < chance
 
     def lighten(self, cfg, st, plan):
         """The lighter day: at most `warning_max_paid_hours` paid hours, and an evening with her if she is free."""
@@ -131,7 +132,8 @@ class Policy:
         free = cal.is_weekend(st.day) or time_demands.her_available_evening(cfg, st.day, effects.crunch_evenings(cfg, st.held))
         if free:
             plan.her_hours = max(plan.her_hours, cfg["her"]["evening_hours"])
-        st.log["warning_response"] = True
+        if st.day not in st.log["warning_responses"]:
+            st.log["warning_responses"].append(st.day)
 
     # day plan
     def paid_hours_today(self, cfg, st):
@@ -153,7 +155,7 @@ class Policy:
 
     def pet_need(self, cfg, st, coworking):
         return time_demands.pet_care_need(cfg, st.day, effects.pet_need_change(cfg, st.held, st.day, coworking),
-                                          st.morning_strain)
+                                          st.morning_stress)
 
     def pet_today(self, cfg, st, coworking):
         return self.pet_need(cfg, st, coworking)

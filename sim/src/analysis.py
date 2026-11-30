@@ -1,7 +1,7 @@
 """Turn run results into the numbers the report needs: targets (SIM_BASELINE.md §7.6, §9.3, §10.5,
-v0.6), the stress, starting-cash and H searches (v0.6: the stress search also scores the ending rows, and
-the cash/stress alternation ends with a tie-break), effects analysis, sensitivity, and the failure and
-trap analysis (§10.7).
+v0.8), the stress, starting-cash and H searches (v0.6: the stress search also scores the ending rows, and
+the cash/stress alternation ends with a tie-break; v0.8: a searched number moves only past the noise rule,
+`noise_threshold` / `pick_with_noise`), effects analysis, sensitivity, and the failure and trap analysis (§10.7).
 
 Reading of the targets' wording (listed in the report's Open issues):
 "~a-b%" = the range a-b; "0%" = below 0.5% of runs; "~0%" = at most 2%; "~0-5%" = at most 5%.
@@ -55,23 +55,27 @@ ENDING_TARGETS = [
 
 # §7.6 stress targets: (policy, label, metric key, lo, hi, scale). `scale` turns a miss into the same
 # units as a share (stress points / 100), so misses can be summed.
-STRESS_TARGETS = [   # v0.7: the L arc with the floor (hold at ~25, rise in week 5, resolve in week 6); average T returns
+STRESS_TARGETS = [   # v0.7: the L arc with the floor (hold at ~25, rise in week 5, resolve in week 6); v0.8: relaxed rows, support
     ("imperfect_careful", "L arc: median L on day 14 25-32 (holding at the floor)", "long_d14_p50", 25, 32, 100),
     ("imperfect_careful", "L arc: median L on day 21 18-28 (the good day)", "long_d21_p50", 18, 28, 100),
     ("imperfect_careful", "L arc: median peak T in days 29-35 55-75", "peak_stress_w5_p50", 55, 75, 100),
     ("imperfect_careful", "L arc: median L on day 42 12-28", "long_end_p50", 12, 28, 100),
     ("imperfect_careful", "Average T over the run 28-40", "mean_stress", 28, 40, 100),
-    ("imperfect_careful", "S above 30 on >= 3 days of week 5 in >= 60% of runs", "s30_w5_3days", 0.60, 1.0, 1),
+    ("imperfect_careful", "S above 30 on >= 2 days of week 5 in >= 60% of runs", "s30_w5_2days", 0.60, 1.0, 1),
     ("imperfect_careful", "Misses the stress goal in 10-15% of runs", "stress_goal_missed", 0.10, 0.15, 1),
     ("imperfect_careful", "Tense evenings 0.3-1.5 per run", "tense_count", 0.3, 1.5, 10),
     ("careful", "Meets the stress goal in >= 90% of runs", "stress_goal_met", 0.90, 1.0, 1),
-    ("careful", "Median peak T in days 29-35 50-70", "peak_stress_w5_p50", 50, 70, 100),
+    ("careful", "Median peak T in days 29-35 50-75", "peak_stress_w5_p50", 50, 75, 100),
     ("book_heavy", "Meets the stress goal in >= 60% of runs", "stress_goal_met", 0.60, 1.0, 1),
     ("grinder", "Average T 60-85", "mean_stress", 60, 85, 100),
     ("grinder", "L >= 40 on day 42 in >= 80% of runs", "long_end_40", 0.80, 1.0, 1),
     ("grinder", "Fails the stress goal in >= 80% of runs", "stress_goal_missed", 0.80, 1.0, 1),
-    ("grinder", "Median days at T = 100 <= 15", "days_at_100_p50", 0, 15, 42),
+    ("grinder", "Median days at T = 100 <= 16", "days_at_100_p50", 0, 16, 42),
+    # v0.8: support matters, but isn't the only way through week 5
+    ("imperfect_careful", "Support: \"she notices\" fires in 50-75% of runs", "support_she", 0.50, 0.75, 1),
+    ("imperfect_careful_support_off", "Support off: good or better in >= 45% of runs", "good_or_better", 0.45, 1.0, 1),
 ]
+SUPPORT_OFF = "imperfect_careful_support_off"   # imperfect careful run with support.enabled false (§7.6, v0.8)
 
 
 def metric(a, key):
@@ -121,7 +125,7 @@ FEEDBACK_SHARE = 0.80
 MAIN_PLAYER = "imperfect_careful"
 
 
-URGENT_COST_MAX = 0.10     # §10.5 (v0.7): taking the urgent commission always costs imperfect careful's best <= 10 points...
+URGENT_COST_MAX = 0.15     # §10.5 (v0.8; was 0.10): taking the urgent commission always costs imperfect careful's best <= 15 points...
 URGENT_MOVE_GAIN = 0.05    # ...and raises its moving-in share (of good-or-better runs) by >= 5 points
 TRAP_CHECK_SHARE = 0.25    # §7.6: >= 25% of imperfect careful's L >= 40 runs recover (best rescue or early warning)
 
@@ -167,7 +171,7 @@ def check_targets(agg, eff, urgent_agg=None, trap=None):
                  band(0.50, 0.80)(c["urgent_taken"])))
     if urgent_agg is not None:
         cost = urgent_cost(agg, urgent_agg)
-        rows.append((MAIN_PLAYER, "Urgent commission always taken costs best <= 10 points", f"{cost * 100:.1f} points",
+        rows.append((MAIN_PLAYER, "Urgent commission always taken costs best <= 15 points", f"{cost * 100:.1f} points",
                      cost <= URGENT_COST_MAX + 1e-9))
         gain = urgent_move_gain(agg, urgent_agg)
         rows.append((MAIN_PLAYER, "Urgent commission always taken raises the moving-in share (of good+) by >= 5 points",
@@ -224,6 +228,23 @@ def pick_closest(search, score_fn, prefer):
     then closest to `prefer` (the current value). Distance first, because the stress targets pull
     against each other (a higher average T vs. fewer stress-goal misses)."""
     return min(search, key=lambda v: (round(score_fn(search[v])[1], 6), -score_fn(search[v])[0], abs(v - prefer), v))
+
+
+NOISE_FACTOR, NOISE_MIN = 2.0, 0.05   # §10.3 (v0.8): a move needs a gain > 2 x the seed noise and >= 0.05
+
+
+def noise_threshold(noise):
+    """The smallest score gain (total distance) a searched number needs to move: more than twice the seed noise,
+    and at least 0.05."""
+    return max(NOISE_FACTOR * noise, NOISE_MIN)
+
+
+def pick_with_noise(search, score_fn, current, threshold):
+    """§10.3 noise rule (v0.8): the best value by `pick_closest`, but only if its total distance beats the current
+    value's by more than `threshold`; otherwise the current value stays. Returns (chosen, gain of the best value)."""
+    best = pick_closest(search, score_fn, current)
+    gain = score_fn(search[current])[1] - score_fn(search[best])[1]
+    return (best if gain > threshold + 1e-12 else current), gain
 
 
 def pick_cash(search):

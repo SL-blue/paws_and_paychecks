@@ -20,15 +20,15 @@ adds a vet visit (fixed hours), extra care and a broken night; her deadline even
 Strain (§7.7): the morning's T sets the chance an evening with her is tense and the extra care need.
 
 v0.6: the day-33 relief evening (−L if her deadline evening was met); moving in together on day 40 (§3.9,
-`move_in`, in the morning after the day's payments); after step 12, the early warning (L first above 30) and the
-earned support events (§7.9, `support_check`). Support reliefs are queued and applied the next day: "she notices"
+`move_in`, in the morning after the day's payments); after step 12, the early warning and the earned support
+events (§7.9, `support_check`). Support reliefs are queued and applied the next day: "she notices"
 with the evening she spends with him, "the creature comforts him" as that day's events.
 
-v0.7: the L floor (stress.py); the day-21 good day (`good_day`); the early warning at L > 35 (config). The §7.10
-variant (`experiment.enabled`): routine reliefs halve S at night (`halve_tonight`), and the "held together" period
-replaces "she notices" (`period_check`): for its days, the efficiency penalty, the illness risk, the strain on her and
-the creature and the support triggers read L instead of T (`State.reacting`); S, conversion and the ending's record
-keep the true T.
+v0.7: the L floor (stress.py); the day-21 good day (`good_day`).
+
+v0.8: the early warning follows the trend (`early_warning`: L up by >= 8 over the last 5 days, at most once in any
+7 days); Sunday brunch also lowers S that day; the reading nook also lowers S on leisure days (effects.py). The
+§7.10 variant (S halving, the "held together" period) is retired and its code removed.
 """
 from . import book as book_mod
 from . import costs, effects, failure, lifelines, offers, payments, stress, time_demands
@@ -246,7 +246,7 @@ def fit_plan(cfg, st, plan, day):
     skipped = planned_her >= cfg["her"]["evening_hours"] - 1e-9 and plan.her_hours < cfg["her"]["evening_hours"] - 1e-9
     pet_given = max(pet_target, read + walks)
     st.log["overlap_hours"].update({"reading_aloud": read, "quiet_company": quiet, "evening_walks": walks})
-    need = time_demands.pet_care_need(cfg, day, pet_change(cfg, st, plan, day), st.morning_strain)   # fixed at planning time
+    need = time_demands.pet_care_need(cfg, day, pet_change(cfg, st, plan, day), st.morning_stress)   # fixed at planning time
     return {"leisure": max(0.0, 24 - used(read, quiet, walks)), "read": read, "quiet": quiet, "pet_need": need,
             "walks": walks, "pet_given": pet_given, "paid_like": paid_like, "her_skipped": skipped}
 
@@ -431,7 +431,7 @@ def check_deadlines(cfg, st, day):
 
 def tense_evening(cfg, st, day):
     """§7.7: at high morning stress, an evening (or weekend time) with her may be tense."""
-    chance = time_demands.strain(cfg, st.morning_strain)["tense_chance"]
+    chance = time_demands.strain(cfg, st.morning_stress)["tense_chance"]
     return chance > 0 and stream(st.seed, "tense", day).random() < chance
 
 
@@ -468,25 +468,21 @@ def close_her_week(cfg, st, day):
 
 
 def support_evening(cfg, st, plan, day, kind):
-    """The evening she steps in (v0.6; or the first evening of the "held together" period, v0.7 variant): it
-    counts as an evening with her and is never tense; "she notices" also brings its relief. Returns the day's
-    kind of time with her."""
+    """The evening she steps in (v0.6, "she notices"): it counts as an evening with her, is never tense, and
+    brings the support relief. Returns the day's kind of time with her."""
     if day != st.support_evening_day or plan.her_hours < cfg["her"]["evening_hours"] - 1e-9:
         return kind, False
-    if st.support_evening_kind == "she":
-        s = cfg["support"]["she_notices"]
-        st.add_long("support_she", -s["long_relief"])
-        st.add_short("support_she", -s["short_relief"])
+    s = cfg["support"]["she_notices"]
+    st.add_long("support_she", -s["long_relief"])
+    st.add_short("support_she", -s["short_relief"])
     return kind or "evening", True
 
 
 def relief_evening(cfg, st, day):
-    """Day 33 (v0.6): a quiet evening together after both deadlines, if her deadline evening was met. In the
-    §7.10 variant it also halves S that night."""
+    """Day 33 (v0.6): a quiet evening together after both deadlines, if her deadline evening was met."""
     if day == cfg["week5"]["relief_evening"]["day"] and st.log["week5"].get("her_evening") == "met":
         st.add_long("relief_evening", cfg["stress"]["long"]["relief_evening"])
         st.log["relief_evening"] = True
-        st.halve_tonight |= effects.routine_halves(cfg)
 
 
 def good_day(cfg, st, day):
@@ -511,10 +507,9 @@ def track_her(cfg, st, plan, fit, day):
         st.log["her_days"].append(day)
     if kind == "half_day" and "sunday_brunch" in st.held:
         pay(st, "sunday_brunch", effects.per_use_price(cfg, "sunday_brunch"))
-        if effects.routine_halves(cfg):
-            st.halve_next_night = True      # §7.10 variant: brunch halves S the next night
-        else:
-            st.add_long("brunch", -effects.brunch_long_relief(cfg, st.held))
+        long_relief, short_relief = effects.brunch_reliefs(cfg, st.held)
+        st.add_long("brunch", -long_relief)
+        st.add_short("brunch", -short_relief)      # v0.8: -3 S that day
     credit = 1.0
     if kind and not supported and tense_evening(cfg, st, day):
         credit = cfg["strain"]["tense_counts_as"]
@@ -577,9 +572,8 @@ def short_day(cfg, st, plan, fit, day, bad):
         book_hours=plan.book_hours - fit["quiet"] - session, book_relief_per_hour=book_relief,
         overlap_hours=fit["quiet"], overlap_relief=effects.param(cfg, "quiet_company", "overlap_relief"),
         session_hours=session, session_relief_per_hour=session_relief,
-        extra_relief=effects.daily_relief(cfg, st.held, fit["pet_given"], day),
+        extra_relief=effects.daily_relief(cfg, st.held, fit["pet_given"], day, fit["leisure"]),
         events=sum(delta for _, delta in st.short_events),
-        no_paid_relief=not effects.routine_halves(cfg),
     )
 
 
@@ -604,15 +598,6 @@ def long_day(cfg, st, day, deficit_weight, leisure):
     )
 
 
-def halve_tonight(cfg, st, plan, fit, day):
-    """§7.10 variant: tonight S is halved (once at most) after a day with no paid work (the same test as the S
-    driver), the long walk, the relief evening, or the night after a brunch."""
-    if not effects.routine_halves(cfg):
-        return False
-    no_paid = plan.paid_hours + fit["paid_like"] <= 0
-    return st.halve_tonight or no_paid or effects.long_walk_today(st.held, day)
-
-
 def update_stress(cfg, st, plan, fit, day, bad, deficit_weight):
     lv = st.levels
     long = long_day(cfg, st, day, deficit_weight, fit["leisure"])
@@ -624,23 +609,32 @@ def update_stress(cfg, st, plan, fit, day, bad, deficit_weight):
     st.long_events, st.short_events = [], []
     st.log["short"].append(lv.short)
     st.log["long"].append(lv.long)
-    level = lv.long if st.reacting("illness") else st.stress_today
-    st.high_stress_streak = st.high_stress_streak + 1 if level > cfg["stress"]["illness_threshold"] else 0
+    st.high_stress_streak = st.high_stress_streak + 1 if st.stress_today > cfg["stress"]["illness_threshold"] else 0
     early_warning(cfg, st, day)
     support_check(cfg, st, day)
-    period_check(cfg, st, day)
-    halve = halve_tonight(cfg, st, plan, fit, day)
-    st.log["halvings"] += halve
-    stress.sleep_recovery(cfg, lv, plan.sleep_hours, halve)
+    stress.sleep_recovery(cfg, lv, plan.sleep_hours)
 
 
 # --- v0.6: early warning and support (§7.9) -------------------------------------------------------------
 
+def long_days_ago(cfg, st, day, n):
+    """L at the end of day `day - n` (the starting L for day 0 or before)."""
+    back = day - n
+    return st.log["long"][back - 1] if back >= 1 else cfg["start"]["stress_long"]
+
+
 def early_warning(cfg, st, day):
-    """The warning sign when L first passes the warning level (end of day; policies see it)."""
+    """v0.8 (§7.9): the warning sign follows the trend. At the end of a day (after the day's L is recorded), it fires
+    when L has risen by at least `rise` over the last `over_days` days, at most once in any `min_gap_days` days.
+    Policies see it (`State.warning_day` = the latest warning)."""
     w = cfg["early_warning"]
-    if w["enabled"] and st.warning_day is None and st.levels.long > w["long_above"]:
-        st.warning_day = st.log["warning_day"] = day
+    if not w["enabled"]:
+        return
+    if st.warning_day is not None and day - st.warning_day < w["min_gap_days"]:
+        return
+    if st.levels.long - long_days_ago(cfg, st, day, w["over_days"]) >= w["rise"] - 1e-9:
+        st.warning_day = day
+        st.log["warning_days"].append(day)
 
 
 def she_earned(cfg, st, day):
@@ -657,17 +651,14 @@ def creature_earned(cfg, st):
 def support_check(cfg, st, day):
     """§7.9: at the end of a day with L or T high, each support event fires once per run if earned.
     Their reliefs are queued for tomorrow, so the day's levels stay as recorded; nothing fires on the
-    last day (no tomorrow). In the §7.10 variant "she notices" is replaced by the period, and during the
-    period the T trigger reads L."""
+    last day (no tomorrow)."""
     s, fired = cfg["support"], st.log["support"]
-    total = st.levels.long if st.reacting("support") else st.stress_today
-    high = st.levels.long >= s["trigger_long"] - 1e-9 or total >= s["trigger_total"] - 1e-9
+    high = st.levels.long >= s["trigger_long"] - 1e-9 or st.stress_today >= s["trigger_total"] - 1e-9
     if not s["enabled"] or not high or day >= cfg["calendar"]["days"]:
         return
-    replaced = cfg["experiment"]["enabled"]
-    if "she" not in fired and not replaced and she_earned(cfg, st, day):
+    if "she" not in fired and she_earned(cfg, st, day):
         fired["she"] = day
-        st.support_evening_day, st.support_evening_kind = day + 1, "she"
+        st.support_evening_day = day + 1
     if "creature" not in fired and creature_earned(cfg, st):
         fired["creature"] = day
         c = s["creature_comforts"]
@@ -675,48 +666,11 @@ def support_check(cfg, st, day):
         st.pending_short.append(("support_creature", -c["short_relief"]))
 
 
-# --- v0.7 variant: the "held together" period (§7.10) -------------------------------------------------
-
-def period_earned(cfg, st, day):
-    """(earned, length): he kept the relationship up (<= 1 missed week so far, none in the last 2 closed weeks)
-    and was there for her in her crunch week (>= 2 evenings with her in week 4, a closed week); looking after the
-    creature too (<= 2 weighted deficit days) adds a day, or is required in "both_required"."""
-    p = cfg["experiment"]["period"]
-    weeks = st.log["rel_weeks"]
-    missed = sum(1 for w in weeks if not w["met"])
-    recent = weeks[-p["no_missed_recent_weeks"]:]
-    crunch = cal.week_of(day) > p["crunch_week"] and \
-        sum(1 for d in st.log["her_days"] if cal.week_of(d) == p["crunch_week"]) >= p["crunch_evenings"]
-    her = missed <= p["max_missed_weeks"] and all(w["met"] for w in recent) and crunch
-    creature = st.pet_deficit_weighted <= p["max_deficit_days"] + 1e-9
-    if p["mode"] == "both_required":
-        return her and creature, p["days_with_creature"]
-    return her, p["days_with_creature"] if creature else p["days"]
-
-
-def period_check(cfg, st, day):
-    """§7.10: once per run, at the end of the first day with T >= 70 on which it is earned, the period starts
-    the next morning; its first evening is spent together (like "she notices", without its relief)."""
-    e = cfg["experiment"]
-    if not (e["enabled"] and e["period_enabled"]) or st.log["period"] or day >= cfg["calendar"]["days"]:
-        return
-    if st.stress_today < e["period"]["trigger_total"] - 1e-9:
-        return
-    earned, length = period_earned(cfg, st, day)
-    if earned:
-        st.log["period"] = {"day": day, "length": length}
-        st.period_days = set(range(day + 1, day + 1 + length))
-        st.period_suspends = tuple(e["period"]["suspends"])
-        st.support_evening_day, st.support_evening_kind = day + 1, "period"
-
-
 # --- the day ---------------------------------------------------------------------------------
 
 def step(cfg, st, policy, offer_stream):
     day = st.day
     st.morning_stress = st.stress
-    st.morning_strain = st.levels.long if st.reacting("strain") else st.stress   # §7.10 period: strain reads L
-    st.halve_tonight, st.halve_next_night = st.halve_next_night, False
     st.long_events, st.pending_long = st.pending_long, []
     st.short_events, st.pending_short = st.pending_short, []
     receive_payments(cfg, st, day)
@@ -734,7 +688,7 @@ def step(cfg, st, policy, offer_stream):
     fit = fit_plan(cfg, st, plan, day)
     fit["obligations"] = obligations
     st.log["obligations"].append(obligations)
-    if time_demands.strain(cfg, st.morning_strain)["pet_extra_hours"] > 0:
+    if time_demands.strain(cfg, st.morning_stress)["pet_extra_hours"] > 0:
         st.log["unsettled_days"] += 1
     plan.sleep_hours -= time_demands.broken_night(cfg, day)   # the creature's first ill night (counted as cut sleep)
     if cal.weekday(day) == 7:
@@ -754,7 +708,7 @@ def step(cfg, st, policy, offer_stream):
     bad = bad_interruption(cfg, st, day, plan.paid_hours)
     paid_eff, book_eff = plan.paid_hours * (1 - lost), plan.book_hours * (1 - lost)
 
-    base = stress.efficiency(cfg, st.level_for("efficiency")) * (1 - cfg["stress"]["sleep_cut_efficiency"] * st.last_sleep_cut)
+    base = stress.efficiency(cfg, st.stress) * (1 - cfg["stress"]["sleep_cut_efficiency"] * st.last_sleep_cut)
     projects = count_projects(cfg, st, paid_eff, base) if paid_eff > 0 else 0
     tasks = projects + (1 if book_eff > 0 and not st.book.finished else 0)
     ctx = {"paid_projects": projects, "tasks": tasks, "paid_hours": plan.paid_hours, "coworking": plan.coworking,
