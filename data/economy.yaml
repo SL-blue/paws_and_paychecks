@@ -2,6 +2,8 @@
 #
 # Single source of tunable numbers for the economy simulator (sim/) and, later, the game.
 # Values come from design/SIM_BASELINE.md (v0.8); "tuned" marks values a search moved (spec value given).
+# Round 7 (the frozen economy): "[tuned round 7]" values moved in round 7; "[tuned round 6]" values were
+# re-searched in round 7 and kept. See sim/reports/SIM_REPORT.md §18.
 # v0.8 (§10.1): round 6's tuned values are the round-7 search's start points, except the numbers v0.8 fixes or
 # resets: her crunch load 3 (searched only within 2-3), the conversion threshold 40 and the urgent commission's
 # 6,000 words (both fixed, not searched). Round 6's overlay (conversion threshold 40) is covered by v0.8 and was
@@ -155,7 +157,7 @@ costs:
   illness_cost_max: 80
 
 start:
-  cash: 1300                  # cash after day-1 rent ($) [tuned round 6; spec 1400] (round 5's value was the start of the search)
+  cash: 1400                  # cash after day-1 rent ($) [tuned round 7; spec 1400] (round 6's 1300 was the start of the search)
   stress_short: 5             # short-term stress S at the start (the move has just happened)
   stress_long: 25             # long-term stress L at the start: just moved, money tight, the creature new (v0.6; fixed, not tuned)
 
@@ -188,7 +190,7 @@ stress:                       # spec §7 (v0.7): two layers. Total T = min(max, 
     deadline_tomorrow: 5      # +S per job due tomorrow with work remaining
     deadline_tomorrow_rush: 8 # ...if it's a rush job
     rush_in_progress: 3       # +S per day while any rush job is in progress (client C's urgent commission counts)
-    busy_day_threshold: 12    # a day whose planned obligations (paid + book + pet care + her + fixed events) exceed this many hours... [tuned round 6; spec 13]
+    busy_day_threshold: 11    # a day whose planned obligations (paid + book + pet care + her + fixed events) exceed this many hours... [tuned round 7; spec 13]
     busy_day_hour: 2          # ...adds this much S per hour over it (v0.5; tune) [tuned round 6; spec 1]
     pet_ill: 6                # +S once when the creature falls ill (week 5; v0.5)
     payment_late: 3           # +S once when a payment doesn't arrive on its expected day (plus long.payment_late; v0.5)
@@ -209,7 +211,7 @@ stress:                       # spec §7 (v0.7): two layers. Total T = min(max, 
     no_paid_work_day: -6      # a day with no paid work
   long:                       # long-term stress L: the situation (Δ L). Reliefs are tagged everyday or event (v0.7, `floor`)
     runway_low_days: 14       # cash below this many days of costs...
-    runway_low: 1             # ...+L per day (v0.7: was 1; round-5 overlay) [tuned round 6; spec 2]
+    runway_low: 4             # ...+L per day (v0.7: was 1; round-5 overlay; round 6 tuned 1) [tuned round 7; spec 2]
     runway_very_low_days: 7   # cash below this many days of costs...
     runway_very_low: 2        # ...+L per day (instead of runway_low)
     rent_window_days: 5       # rent due within this many days and cash below the rent...
@@ -314,7 +316,7 @@ support:                      # v0.6 (spec §7.9): earned support, each at most 
     short_relief: 5           # and -S (tune) [tuned round 6; spec 10]
   creature_comforts:          # the creature curls up next to him; no time cost
     max_deficit_days: 2       # earned: at most this many weighted pet-care deficit days so far
-    long_relief: 16           # -L (event relief; tune) [tuned round 6; spec 8]
+    long_relief: 4            # -L (event relief; tune; round 6 tuned 16) [tuned round 7; spec 8]
     short_relief: 2.5         # -S (tune) [tuned round 6; spec 5]
 
 early_warning:                # spec §7.9 (v0.8: follows the trend): a warning sign; careful policies may plan a lighter day
