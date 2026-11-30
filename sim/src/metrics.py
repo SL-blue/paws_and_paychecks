@@ -1,7 +1,8 @@
 """Per-run summary, the five ending goals, the money tier and the ending tier (SIM_BASELINE.md §9,
 §10.4, v0.6), and aggregation over many runs. v0.5 adds week 5, strain, the conversion cap, the
 longest gap without a job payment, and the failure-analysis fields (failure.py). v0.6 adds the L-arc
-checkpoints, the support events, the early warning and moving in. A run that ends in the parents' ending is
+checkpoints, the support events, the early warning and moving in. v0.7 adds the L floor's wasted reliefs, the
+day-21 good day, the §7.10 variant's period and S halvings, and picked vs. bought effects. A run that ends in the parents' ending is
 measured up to that day. Stress series are the day's values before the night's sleep."""
 from collections import Counter
 
@@ -175,6 +176,10 @@ def summarize(cfg, st, policy):
         "support": dict(log["support"]), "warning_day": log["warning_day"],
         "warning_response": log["warning_response"], "relief_evening": log["relief_evening"],
         "move_open": log["move_in"]["open"], "moved_in": log["move_in"]["moved"], "cash_d40": log["move_in"]["cash"],
+        # v0.7: the floor, the good day, the §7.10 variant, picked vs. bought effects
+        "reliefs": {k: list(v) for k, v in st.levels.reliefs.items()}, "drifted": float(st.levels.drifted),
+        "good_day": log["good_day"], "period": log["period"], "halvings": log["halvings"],
+        "picked_count": sum(1 for p in picks if p["pick"]), "shop_count": len(log["shop_buys"]),
     }
 
 
@@ -268,7 +273,37 @@ def aggregate(runs):
     out.update(aggregate_v05(runs, share, mean))
     out["good_or_better"] = out["tiers"]["best"] + out["tiers"]["good"]
     out.update(aggregate_v06(runs, share))
+    out.update(aggregate_v07(runs, share, mean))
     return out
+
+
+def relief_waste(runs):
+    """{label: (share of uses that hit a floor, share of the offered relief wasted, mean offered per run)}."""
+    totals = {}
+    for r in runs:
+        for label, (n, wasted, offered, applied) in r["reliefs"].items():
+            t = totals.setdefault(label, [0, 0, 0.0, 0.0])
+            t[0] += n
+            t[1] += wasted
+            t[2] += offered
+            t[3] += applied
+    return {k: (w / n if n else float("nan"), 1 - a / o if o else float("nan"), o / len(runs))
+            for k, (n, w, o, a) in sorted(totals.items())}
+
+
+def aggregate_v07(runs, share, mean):
+    """The floor's wasted reliefs, the good day, the §7.10 period and halvings, picked vs. bought effects."""
+    periods = [r["period"] for r in runs if r["period"]]
+    return {
+        "relief_waste": relief_waste(runs), "drifted": mean("drifted"),
+        "good_day": share(lambda r: r["good_day"]),
+        "period": share(lambda r: bool(r["period"])),
+        "period_day_p50": median_of([p["day"] for p in periods]),
+        "period_length_mean": float(np.mean([p["length"] for p in periods])) if periods else float("nan"),
+        "period_days": Counter(p["day"] for p in periods),
+        "halvings": mean("halvings"),
+        "picked_count": mean("picked_count"), "shop_count": mean("shop_count"),
+    }
 
 
 def median_of(values):

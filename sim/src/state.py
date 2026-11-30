@@ -42,6 +42,8 @@ def new_log():
         # v0.6
         "support": {}, "warning_day": None, "warning_response": False, "relief_evening": False,
         "move_in": {"open": False, "moved": False, "cash": None},
+        # v0.7
+        "missed_deadline_days": [], "her_days": [], "good_day": False, "period": None, "halvings": 0,
     }
 
 
@@ -59,7 +61,8 @@ class State:
     short_night_streak: int = 0
     long_events: list = field(default_factory=list)   # today's L events [(label, delta)], cleared nightly
     short_events: list = field(default_factory=list)  # today's S events [(label, delta)], cleared nightly
-    morning_stress: float = 0.0       # T at the start of today (strain tiers, slips)
+    morning_stress: float = 0.0       # T at the start of today (slips)
+    morning_strain: float = 0.0       # what the strain tiers read today: T, or L during the §7.10 period (v0.7)
     late_noticed_today: int = 0       # payments noticed late today
     deferred_paid_today: bool = False # today's flags for crisis causes (failure.py); reset nightly
     ill_today: bool = False
@@ -67,7 +70,13 @@ class State:
     weekly_states: dict = field(default_factory=dict)   # weekly trap states, set at each week's end
     # v0.6: support, early warning, moving in
     warning_day: int = None           # day L first passed the early-warning level (visible: the warning sign)
-    support_evening_day: int = None   # the evening she steps in (the day after "she notices")
+    support_evening_day: int = None   # the evening she steps in (the day after "she notices", or the period's first)
+    support_evening_kind: str = None  # "she" (she notices) / "period" (the §7.10 period's first evening)
+    # v0.7 (§7.10 variant)
+    halve_tonight: bool = False       # S is halved tonight (a routine relief)
+    halve_next_night: bool = False    # ...tomorrow night (brunch)
+    period_days: set = field(default_factory=set)   # the "held together" period's days
+    period_suspends: tuple = ()       # what reads L instead of T during it
     pending_long: list = field(default_factory=list)    # L events queued for tomorrow (support reliefs)
     pending_short: list = field(default_factory=list)   # S events queued for tomorrow
     moved_in: bool = False
@@ -111,6 +120,14 @@ class State:
     def stress(self):
         """Total stress T right now (the morning value during the day). What efficiency uses."""
         return self.levels.total
+
+    def reacting(self, kind):
+        """True if today is a "held together" day and `kind` (efficiency / illness / strain / support) reads L."""
+        return self.day in self.period_days and kind in self.period_suspends
+
+    def level_for(self, kind):
+        """The stress level `kind` reacts to right now: L during the period, else T."""
+        return self.levels.long if self.reacting(kind) else self.levels.total
 
     def add_long(self, label, delta):
         self.long_events.append((label, delta))
