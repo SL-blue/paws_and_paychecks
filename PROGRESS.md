@@ -10,24 +10,24 @@ Format:
 
 ## Now
 
-- (nothing yet; round 6 is in review)
+- (nothing yet; round 7 is in review)
 
 ## Waiting on Nancy
 
 - Open decisions from before the pause are on the board: M0 #13–#21, M1 #30–#34, M2 #43, M3 #45.
-- **Open the PR for `feat/econ-sim-round6`** (round 6, spec v0.7) and review it.
-- **Round 6 decisions** (`sim/reports/SIM_REPORT.md` §17):
-  - support carries week 5: 95% of imperfect careful's runs reach L ≥ 40 and get "she notices"; with support off
-    only 11% recover. Accept it, cut the week-4 crunch load, or make the trigger stricter?
-  - the search moved the conversion threshold back to 60 (spec 40), where careful players never convert: fix it at
-    40 and leave it out of the search? (the overlay does this)
-  - the urgent commission's cost (≤ 10 points) and move-in gain (≥ 5 points) conflict inside the guardrails:
-    which gives way, or should it pay more than +25%?
-  - the reading nook (0% bought) and Sunday brunch (dead) are worth little against the floor: S relief too, a lower
-    price, or accept?
-  - the early warning (L > 35) fires in every run: raise it, or tie it to the trend?
-  - the §7.10 period fires in 69% of careful runs (target 20–40%); needs a stricter trigger before it can be judged;
-  - apply the recommended overlay (conversion threshold 40)?
+- **Open the PR for `feat/econ-sim-round7`** (round 7, spec v0.8, the last economy tuning round) and review it.
+- **Round 7 decisions** (`sim/reports/SIM_REPORT.md` §17; the frozen economy is §18):
+  - adopt the overlay? Stricter *earned* support conditions (3 weeks / 5 days / ≤ 1 deficit day instead of
+    2 / 3 / ≤ 2; a §7.9 design value): 49 of 50 comparable targets instead of 46. Or freeze economy.yaml as is;
+  - the urgent commission's move-in gain is +4.6 (target ≥ 5; round 6 +5.0): accept as within noise, or let the
+    commission pay more?
+  - the creature's comfort went to its lower edge (−4 L, a third of "she notices"): fine, or keep a floor (−8)?
+  - the early warning now separates players but its lighter-day response changes no ending: a sign, not a lever?
+  - the reading nook at $100 is a sure buy (100% of value-based runs): fine, or back toward $150?
+  - support can fire in week 1 (the grinder, day 4) because "no missed week in the last 2 closed weeks" holds before
+    any week closes: require at least one closed week?
+- **Freeze the economy:** after these decisions, only approved changes are applied (§10.8); no new tuning round
+  unless asked.
 
 ## To-dos
 
@@ -40,7 +40,24 @@ Format:
 
 ## Log
 
-### Economy simulation round 6 (spec v0.7) · issue none · In review
+### Economy simulation round 7 (spec v0.8) · issue none · In review
+- **2026-11-29:** Built the v0.8 rules:
+  - her crunch +3 L (searched within 2–3); the conversion threshold (40) and the commission (6,000 words) fixed;
+  - the noise rule (a move needs a gain > max(2 × noise, 0.05)); the trend-based early warning;
+  - brunch −3 S, the nook $100 with −2 S on leisure days; the support targets and a support-off run;
+  - the relaxed targets; the §7.10 variant retired and round 6's overlay deleted.
+
+  Archived round 6 as `SIM_REPORT_round6.md` (with `round6_headline.yaml`).
+- **2026-11-30:** Full run at 2,000 seeds (~140 min). **47/51 targets met** (round 6: 43/49):
+  - cash back to $1,400; H 57.5, moving-in $1,000 and CAT $50 kept;
+  - three stress moves: busy-day 11, runway-low +4, creature comfort −4 L. Noise was 0.005, so the 0.05 floor applied;
+  - support-off good or better 60% (target ≥ 45%): support no longer carries week 5;
+  - misses: stress goal 9.7% and tense evenings 0.2975 (both within noise), "she notices" 77% (≤ 75%), move-in
+    gain +4.6 (≥ 5).
+
+  Wrote the freeze summary (§18). Overlay (stricter earned support conditions): 49/50 comparable.
+
+### Economy simulation round 6 (spec v0.7) · issue none · Done
 - **2026-11-29:** Built the v0.7 rules:
   - the L floor (everyday 25 / event 15 until day 35, drift back to 25; 10 from day 36), with labelled reliefs;
   - the day-21 good day, payment relief −1, conversion 40 / 0.35 / cap 3, the early warning at L > 35;
