@@ -1,8 +1,24 @@
-# Paws & Paychecks — Economy baseline & simulation spec (v0.7)
+# Paws & Paychecks — Economy baseline & simulation spec (v0.8)
 
 > Purpose: the starting numbers for the v2 financial system (money, time, stress, effects), the ending rules the economy is balanced toward, and the spec for the simulation that tests them. Written so a coding agent can build and run the simulation and write a report without further input. Companion to `STORY_CONCEPT_V2.md` and `DECISIONS.md`.
 >
 > All numbers are **placeholders anchored in real-world data** (US dollars, US national averages, since the city is unspecified). They are meant to be tuned by the simulation, not treated as final. Anything marked **(tune)** is expected to move.
+>
+> **v0.8 is the final economy tuning round.** After round 7, the economy numbers are frozen. The report ends with a freeze summary (§10.8), and work moves on to the remaining systems questions.
+>
+> **Changes in v0.8** (after round 6, `sim/reports/SIM_REPORT.md`; see `DECISIONS.md`, 2026-11-29):
+> - **Support shouldn't carry week 5:**
+>   - her crunch load is **+3 L/day**, tuned only within 2–3 (round 6 pushed it to +4);
+>   - new targets: "she notices" fires in **50–75%** of imperfect careful's runs, and with support switched off it still reaches good or better in **≥ 45%** (§7.6).
+> - **Conversion threshold fixed at 40** and left out of the search. **Noise rule:** a searched number moves only if the score gain is clearly larger than seed noise (§7.4, §10.3).
+> - **Urgent commission:** fixed at 6,000 words. Its forced cost to the best ending may be **up to 15 points** (was 10); the moving-in gain stays ≥ 5 (§3.8, §10.5).
+> - **Small comforts work at the floor:** Sunday brunch also gives **−3 S**; the reading nook costs **$100** and also gives **−2 S** on leisure days (§8.4).
+> - **The early warning follows the trend:** it fires when L has **risen by ≥ 8 over 5 days** (at most once a week), not at a fixed level (§7.9).
+> - **Targets relaxed:**
+>   - S above 30 on **≥ 2** days of week 5 (was 3);
+>   - ideal careful's week-5 peak **50–75**;
+>   - the grinder's plateau **≤ 16** days (§7.6).
+> - **The §7.10 experiment is retired.** Halving S and the "held together" period were tested in round 6 and not adopted.
 >
 > **Changes in v0.7** (after round 5, `sim/reports/SIM_REPORT.md`; see `DECISIONS.md`, 2026-11-29):
 > - **The L floor (owner decision):** everyday reliefs never take long-term stress below its day-1 value (25) before the end of week 5 (day 35). **Real events** (a book milestone, the day-21 good day, support, …) can dip it to **15**; then it drifts back toward 25. From day 36, everyday reliefs stop at 10, and event reliefs can go to 0 (§7.3).
@@ -143,7 +159,7 @@ Week 5 (days 29–35) should be stressful **even for a balanced player**. Beside
 
 | Event | Day(s) | Demand | Stress | If refused / missed |
 |---|---|---|---|---|
-| **Client C's urgent commission** | Offered day 29; deadline end of day 32 | 4,000 words (~13 h; round 4 searched it to 6,000; keep within guardrails); rate +25% over C's; **pays within 5 days of delivery** (an urgent favor gets paid fast; was 10 days, which landed after the day-40 move-in decision) | Counts as a rush job (§7.2) | Declinable: C's offers stop for the rest of the run, and **+4 L** (a regular client lost) |
+| **Client C's urgent commission** | Offered day 29; deadline end of day 32 | **6,000 words (~19 h; fixed in v0.8, not searched)**; rate +25% over C's; **pays within 5 days of delivery** (an urgent favor gets paid fast; was 10 days, which landed after the day-40 move-in decision) | Counts as a rush job (§7.2) | Declinable: C's offers stop for the rest of the run, and **+4 L** (a regular client lost) |
 | **The creature's illness** (the week-5 transformation/illness) | Starts day 30 | Vet visit **3 h on day 30**; extra care **+2 h/day on days 30–33** (round-4 overlay; was searched up to 3); the night of day 30 is broken (**−2 h sleep**, counted as cut sleep; tune within guardrails) | **+6 S** worry when it starts (plus +8 L as before) | Missing the extra care counts as deficit days (weighted ×2 while ill) |
 | **Her deadline evening** | **Day 32** (Thursday), the same day the urgent commission is due | She asks him to be there that evening (**≥ 2 h**) | Time with her that evening relieves S normally | Missing it counts as **a missed week** for the relationship goal, plus **+4 L** |
 
@@ -247,7 +263,7 @@ Week 5 (days 29–35) should be stressful **even for a balanced player**. Beside
 - rent due +2/day;
 - loan open +2/day;
 - missed week +6;
-- her crunch **+2**/day (was +1; round-5 overlay);
+- her crunch **+3**/day (v0.8; tuned only within **2–3**; round 6 searched it to +4, which made support necessary for nearly every careful run);
 - pet deficit +1/day;
 - the illness +8 at the start;
 - the PE switch +5;
@@ -274,7 +290,7 @@ Week 5 (days 29–35) should be stressful **even for a balanced player**. Beside
 - Report how often each relief is "wasted" against a floor, per policy. A relief at the floor does nothing, so effects that only lower L are worth less while L sits at 25 (see §7.10 and §8.5).
 ### 7.4 Conversion: S becomes L
 
-- **Too much:** at the end of a day, if S > **40** (was 60), **35%** (was 25%) of the excess moves from S to L.
+- **Too much:** at the end of a day, if S > **40**, **35%** of the excess moves from S to L. **The threshold of 40 is fixed (v0.8) and not searched:** round 6's search moved it to 60, where careful players never convert, for a score gain within noise.
 - **For too long:** if S > **45** for **3+ days in a row**, L gains **+2/day** from the third day.
 - **Daily cap:** L gained from conversion (both rules together) is at most **+3 per day** (spec; round 5 tuned 2).
 - **Why:** round 5's tuned threshold of 70 was above anything a careful player's S reaches (median 36–39, p90 57 in week 5), so week 5 left no lasting mark on them. At 40, the convergence week converts a few points per hard day. The cap keeps the grinder, which is far above any threshold, from being hit harder.
@@ -290,16 +306,17 @@ With the floor, L can't ease below 25 in weeks 1–5. The arc is now: **hold at 
 
 | Policy | Target |
 |---|---|
-| Imperfect careful | **L arc:** median L on day 14 between 25 and 32; on day 21 between **18 and 28** (the good day can dip below the floor); median peak T in days 29–35 between **55 and 75**; median L on day 42 between 12 and 28 (resolution). **Average T over the run 28–40.** S above 30 on at least 3 days of week 5 in ≥ 60% of runs. Misses the stress goal in **10–15%** of runs. **Tense evenings: 0.3–1.5 per run** (stress should start to strain her and the creature in week 5) |
-| Ideal careful (reference) | Meets the stress goal in ≥ 90% of runs; median peak T in days 29–35 between 50 and 70; average T: report |
+| Imperfect careful | **L arc:** median L on day 14 between 25 and 32; on day 21 between **18 and 28** (the good day can dip below the floor); median peak T in days 29–35 between **55 and 75**; median L on day 42 between 12 and 28 (resolution). **Average T over the run 28–40.** S above 30 on at least **2** days of week 5 in ≥ 60% of runs (was 3; the peak and tense evenings already show week 5 is felt). Misses the stress goal in **10–15%** of runs. **Tense evenings: 0.3–1.5 per run** (stress should start to strain her and the creature in week 5) |
+| Ideal careful (reference) | Meets the stress goal in ≥ 90% of runs; median peak T in days 29–35 between 50 and **75**; average T: report |
 | Book-heavy | Meets the stress goal in ≥ 60% of runs |
-| Grinder | Average T 60–85; L ≥ 40 on day 42 in ≥ 80% of runs; fails the stress goal in ≥ 80% of runs; median days at T = 100 **≤ 15** (relaxed from 5: the grinder is meant to end badly, and the two grinder rows pulled against each other) |
+| Grinder | Average T 60–85; L ≥ 40 on day 42 in ≥ 80% of runs; fails the stress goal in ≥ 80% of runs; median days at T = 100 **≤ 16** (about 15; the grinder is meant to end badly) |
+| **Support** (new) | "She notices" fires in **50–75%** of imperfect careful's runs. With the support events switched off, imperfect careful still reaches good or better in **≥ 45%** of runs. Support matters a lot, but it isn't the only way through week 5. Report the creature's comfort rate too |
 | Trap check | L ≥ 40 entered before day 36: with the best rescue **or** the early-warning response, ≥ 25% of imperfect careful's runs recover within 7 days (§10.7). With the floor at 25, "recover" means L back below 40 |
 
 **Tunable stress parameters**, all within guardrails (§10.3), in suggested order:
-1. the week-5 event sizes (lower them first if the peak runs too high: L now adds about 25 to every T);
+1. her crunch load (2–3) and the week-5 event sizes (illness care, broken night; the commission is fixed). Lower them first if support fires too often or the peak runs too high: L adds about 25 to every T;
 2. the busy-day threshold;
-3. the conversion threshold, rate and daily cap;
+3. the conversion rate and daily cap (the threshold is fixed at 40);
 4. the sleep recovery shares and the exhausted-sleep bonus;
 5. the L load and relief sizes;
 6. the support-event sizes;
@@ -341,71 +358,15 @@ When the character is stressed, relationships get harder to maintain:
 - Both can happen in the same run, but each only once. In the game, these are scenes: she brings dinner and makes him stop; the creature curls up next to him while he works.
 - Report how often each fires, per policy, and its effect on recovery from L ≥ 40.
 
-**Early warning.** When L first passes **35** (was 30; with the floor at 25, 30 would fire for almost everyone), the game shows a warning sign: his body language, a line from her, a diary note. The visibility depends on difficulty; in the simulation it's just the event. Careful policies can respond by planning ahead (§10.2).
+**Early warning (v0.8: follows the trend).** When L has **risen by 8 or more over the last 5 days** (at the end of a day; at most once in any 7 days), the game shows a warning sign. It fires when things are getting worse fast, which is when planning ahead can still help. Round 6's fixed level (L > 35) fired for every player in week 4 and told no one anything. The sign is his body language, a line from her, a diary note. The visibility depends on difficulty; in the simulation it's just the event. Careful policies can respond by planning ahead (§10.2).
 
-### 7.10 Experiment: short-term reliefs and the "held together" period (owner ideas; not the default)
+### 7.10 Retired experiment (round 6)
 
-**Idea:** some reliefs are short-term by nature. A day off or a walk clears his head; it doesn't fix his situation. Strong effects that make stress stop mattering should be **rare, earned, and come once, when they're almost necessary**. They shouldn't be something a player can buy every week.
+Round 6 tested two owner ideas as a variant: routine reliefs halving S instead of lowering L, and a "held together" period replacing "she notices". **Neither is adopted** (see `DECISIONS.md` and `SIM_REPORT_round6.md` §7):
+- Halving S left careful players with more L in week 6 (27 vs. 18), and stress-goal misses rose to 22%.
+- The period fired in 69% of careful runs, almost all on day 30. Careful players all met its conditions, so it duplicated the existing support.
 
-Run this variant alongside the default; don't adopt it without the owner.
-
-**1. Routine reliefs act on S instead of L**
-
-| Relief | Default (v0.7) | In the variant |
-|---|---|---|
-| A day with no paid work | −6 S | **S halved** that night |
-| Long walk alone (effect) | −3 L, −2 S | **S halved** that night (no L) |
-| Sunday brunch (effect) | −3 L | **S halved** the next night (no L) |
-| The day-33 relief evening | −3 L | −3 L (kept) **and S halved** that night |
-| Her good week, the creature's comfort, book milestones | as default | **unchanged** (they stay long-term: they're part of his situation) |
-
-**2. The "held together" period (replaces "she notices" in the variant)**
-
-When the pressure peaks, she helps him hold together, because he was there for her.
-- **Triggers once per run,** at the end of the first day with **T ≥ 70**, if both conditions hold:
-  1. **He's kept the relationship up:** at most 1 missed relationship week so far, and none in the last 2 closed weeks.
-  2. **He was there for her during her crunch:** at least **2 evenings with her in week 4** (days 22–28). This makes it reciprocal: he showed up when she was under pressure. A trigger before day 29 can't meet it, so in practice it's a week-5 event.
-- **Length:** **3 days** from the next morning. **4 days** if he has also looked after the creature (≤ 2 weighted pet deficit days so far). Doing well by both is a bonus, not a requirement.
-- **The first evening** is spent together: ≥ 2 h, never tense, counts as an evening with her (like "she notices").
-- **What it suspends:** for the period's days, everything that *reacts* to stress during the run uses **L instead of T**:
-  - the efficiency penalty (§7.5);
-  - the illness risk (§7.5);
-  - tense evenings and the unsettled creature (§7.7);
-  - the support triggers.
-- **What keeps running:**
-  - **S is computed as normal** (he still feels it);
-  - **conversion from S to L continues** (the crunch still leaves a mark);
-  - **the ending's record uses the true T:** days above 70 and the average in days 36–42 count as usual.
-- **"The creature comforts him"** stays as in the default (§7.9): comfort, not a fix. A good bond with the creature alone never earns the period.
-- **Sub-variant "both required":** the same, but the period needs **both** conditions above **and** ≤ 2 weighted pet deficit days (always 4 days). Compare it with "her only".
-
-**Targets for the period** (variant, "her only"):
-
-| Policy | Period fires |
-|---|---|
-| Ideal careful | ≤ 50% of runs |
-| Imperfect careful | 20–40% of runs |
-| Grinder, careless | ≤ 3% (they don't earn it) |
-
-**Dependence check:** with the period switched off (variant otherwise unchanged), imperfect careful's best and good-or-better stay within 5 points of their §9.3 targets. The period should rescue hard runs, not hold the balance up.
-
-**Tuning levers, if needed:**
-- too strong: length 2 days, or suspend fewer penalties (drop the illness risk first, then the support triggers);
-- too rare: loosen the week-4 condition to 1 evening.
-
-Report the lever settings you tested.
-
-**Report for the variant vs. the default:**
-- the §7.6 stress table;
-- the ending tiers per policy;
-- how often the period fires, on which day, and its length;
-- "her only" vs. "both required";
-- the dependence check;
-- the pick rates of the changed effects;
-- the stress-relief cap hits;
-- recovery from L ≥ 40.
-
-Say whether the variant makes any policy's stress trivially manageable (e.g. halving S every Sunday).
+Remove the variant's code paths, or leave them switched off. Don't run them in round 7.
 
 ## 8. Effects (roguelike layer)
 
@@ -441,6 +402,13 @@ Synergies (may exceed caps), unchanged: **The quiet house** (deep focus + headph
 ### 8.4 The pool (36 effects = 30 offered + 6 shop)
 
 As in v0.4 (`data/economy.yaml`), with the round-3 overlay applied (two effects) and three effects reworked.
+
+**v0.8 changes**
+
+| Id | Change | Why (round 6) |
+|---|---|---|
+| sunday_brunch | Also **−3 S** that day (keeps −3 L, 10 per brunch) | Picked 9%: its L relief was wasted at the floor |
+| reading_nook (shop) | Price $150 → **$100**; also **−2 S** on days with ≥ 1 h of leisure (keeps −0.5 L) | Bought in 0–1% of value-based runs |
 
 **v0.7 changes**
 
@@ -566,20 +534,18 @@ Planned difficulty spread (not simulated yet): imperfect careful's best rate ~50
 
 ### 10.1 Build
 - Extend the existing simulator. Keep it seeded and deterministic; all numbers stay in `data/economy.yaml` and `data/policies.yaml`.
-- **New or changed in v0.7:**
-  - the L floor (until day 35: 25 for everyday reliefs, 15 for event reliefs, with a +1/day drift back to 25; after day 35: 10 for everyday reliefs), with everyday and event reliefs tagged (§7.3);
-  - the day-21 good day (§3.10);
-  - payment relief −1;
-  - conversion threshold 40, share 0.35, cap 3;
-  - the early warning at L > 35;
-  - the §7.10 experiment as a variant (routine reliefs halve S; the "held together" period, "her only" and "both required"; the period-off dependence run);
-  - client C paying the urgent commission within 5 days;
-  - the moving-in cost tuned in $650–1,000;
-  - the reading nook at $150 and the long walk at 1 h;
-  - L-relief valuation against the floor;
-  - the new targets.
-- **From round 5's `data/economy.recommended.yaml`, apply only the stress part:** her good week −1.5, runway +2, crunch +2. The payment relief is −1 by this spec, not the overlay's −1.5. **Don't apply** the moving-in cost of $650 (tuned instead). Then delete the overlay file.
-- **Reset the stress numbers** to the spec values in §7 before tuning.
+- **New or changed in v0.8:**
+  - her crunch L load +3 (searched only within 2–3);
+  - the conversion threshold fixed at 40 (out of the search);
+  - the urgent commission fixed at 6,000 words;
+  - the noise rule for the search (§10.3);
+  - brunch and reading-nook changes;
+  - the trend-based early warning;
+  - the support targets (and a support-off run for imperfect careful in the main runs);
+  - the relaxed targets;
+  - the §7.10 variant retired.
+- **Round 6's `data/economy.recommended.yaml`** (the conversion threshold back to 40) is covered by this spec. Delete the overlay.
+- Keep the other round-6 tuned values as the search's start points (they're inside the guardrails), except for the numbers this spec fixes or resets.
 
 ### 10.2 Player strategies (policies)
 
@@ -589,7 +555,7 @@ Planned difficulty spread (not simulated yet): imperfect careful's best rate ~50
   - it accepts one job that doesn't fit, with 15% chance per week.
 - **Keep** imperfect careful's busy-day slip trigger fixed at **13 h** (`slip_busy_hours: 13`), separate from the tunable S busy-day threshold (owner-confirmed).
 - **No slips on the creature's illness care** (days 30–33): imperfect careful always gives it. A real player puts a sick creature first. Other slips still apply.
-- **Early-warning response** (new): when L first passes 30, ideal careful always plans a lighter next day. That means declining new offers that day, at most 6 paid hours, and an evening with her if one is possible. Imperfect careful does the same with a **50%** chance. Book-heavy, grinder and careless ignore it.
+- **Early-warning response:** when the (trend-based, §7.9) warning fires, ideal careful always plans a lighter next day. That means declining new offers that day, at most 6 paid hours, and an evening with her if one is possible. Imperfect careful does the same with a **50%** chance. Book-heavy, grinder and careless ignore it.
 - Policies must handle the week-5 events with their normal rules (accept or refuse the urgent commission, give the creature's extra care, plan her deadline evening), and the **moving-in decision** (§3.9).
 - All other policies as in v0.4.
 - Don't change policies' book hours to hit book targets; tune H.
@@ -602,6 +568,13 @@ Planned difficulty spread (not simulated yet): imperfect careful's best rate ~50
 - The starting L (25) and the drivers' structure are fixed.
 - **The stress search also scores the ending targets** (§9.3 rows for imperfect careful, ideal careful and book-heavy), alongside §7.6, so it can't buy stress targets with endings.
 
+**Noise rule (new in v0.8):**
+- Before searching, estimate seed noise: the score difference between two independent 1,000-seed sets at the starting config.
+- A searched number moves away from its current value only if the score gain is **more than twice that noise, and at least 0.05**. Otherwise it stays.
+- Report the noise estimate and every move that passed it.
+
+**Fixed, not searched:** the conversion threshold (40), the commission's words (6,000), the starting L (25), the floors.
+
 **Tie-break for the cash ↔ stress alternation:** if a cycle repeats a previous cash value, or 3 cycles pass, stop. Among the values seen, choose the one that meets more §9.3 ending targets. If tied, choose the lower cash.
 
 **Tuning, in this order:**
@@ -611,7 +584,7 @@ Planned difficulty spread (not simulated yet): imperfect careful's best rate ~50
 4. Re-check starting cash once.
 5. CAT price re-check (imperfect careful picks it 40–60% when offered).
 
-**Main runs:** 2,000 seeds × policies × {effects, no effects}, story job declinable. Also run the story job **always taken** and **client C's urgent commission always taken**, for the main policy table only. **Run the §7.10 variant** ("her only", "both required", and "her only" with the period off) at the tuned config, with no separate tuning beyond the period's levers, for the comparison in §7.10.
+**Main runs:** 2,000 seeds × policies × {effects, no effects}, story job declinable. Also run the story job **always taken** and **client C's urgent commission always taken**, for the main policy table only, and **imperfect careful with the support events off** (for the §7.6 support target).
 
 **Sensitivity sweep** (±25% unless noted):
 - **New in v0.7:** the floor values (25 → 20 / 30; event floor 15 → 10 / 20; 10 → 5 / 15); the drift rate; the day-21 relief; the conversion threshold and share (now around 40 / 0.35).
@@ -643,19 +616,20 @@ Everything from round 3, plus:
 | Effect boost | Imperfect careful: average +5–12%, last 5 workdays **+7–15%** |
 | **Feedback** (new measure) | Imperfect careful: the longest gap without a job payment is **≤ 10 days** in ≥ 80% of runs. Report the same for the others (no target) |
 | Story job | Accepted by imperfect careful in ≥ 70% of runs |
-| Week 5 | Imperfect careful accepts client C's urgent commission in 50–80% of runs (a real choice, not automatic either way). Taking it always (the forced variant) is a **trade-off**: it costs imperfect careful's best ending **no more than 10 points**, and **raises its moving-in share** (of good-or-better runs) by **at least 5 points** |
+| Week 5 | Imperfect careful accepts client C's urgent commission in 50–80% of runs (a real choice, not automatic either way). Taking it always (the forced variant) is a **trade-off**: it costs imperfect careful's best ending **no more than 15 points** (was 10), and **raises its moving-in share** (of good-or-better runs) by **at least 5 points** |
 | Moving in | Imperfect careful moves in together in 40–60% of its good-or-better runs |
 
 ### 10.6 Report
 
-- Rename the round-5 report to `sim/reports/SIM_REPORT_round5.md` (with its charts and headline data) before writing the new `SIM_REPORT.md`.
+- Rename the round-6 report to `sim/reports/SIM_REPORT_round6.md` (with its charts and headline data) before writing the new `SIM_REPORT.md`.
 - Same structure as round 3. Add:
   - a **week-5 section** (the fixed events, S by day, strain);
   - an **L-arc section** (the arc chart with the floor, reliefs wasted against the floor, support events, early warning);
-  - the **§7.10 variant comparison**;
+  - a **support section**: how often each support event fires, and imperfect careful with support off;
   - a **moving-in section**;
   - the **failure and trap analysis** (§10.7);
-  - a **comparison with round 5**.
+  - a **comparison with round 6**;
+  - the **freeze summary** (§10.8).
 - End with recommended config changes (an overlay, not merged), a re-run with them, and open issues needing owner decisions.
 
 ### 10.7 Failure and trap analysis (new)
@@ -685,6 +659,17 @@ Find others from the data. For each state:
 - a **rescue test:** from the moment of entry, switch the policy to a simple recovery action for a few days and measure the recovery rate again. Candidate actions: take a day off; decline new jobs; ask a client to pay early; spend an evening with her; skip the book. Name the action that helps most. **Also test the early-warning response and the support events:** recovery with them on and off.
 
 A state is a **trap** if, entered before **day 36** (was 35, so weekly states ending on day 35 are tested), fewer than 20% of runs recover **even with the best rescue action**. List every trap with its entry conditions, frequency, recovery rates, and a suggested design lever (e.g. a relief event, a softer rule, an earlier warning). Traps are **design findings for the owner**: don't remove them by tuning without reporting them first.
+
+### 10.8 Freeze summary (new; round 7 is the last economy tuning round)
+
+End the report with a section the owner can use as the frozen economy:
+1. **The final config:** every tuned number with its spec value and guardrail, in one table.
+2. **Targets:** which are met and which are missed, with one line each on why a miss is acceptable or what it would take to fix.
+3. **Known limitations of the simulation:** what the policies can't represent about real players, and the interpretation choices that matter most.
+4. **What the game must make visible** for the balance to hold. For example: the bill calendar, the money-owed list, the warning sign, her crunch. List the places where the numbers only work if the player can see something coming.
+5. **Risks to watch in playtesting:** the parameters the sensitivity sweep shows are most fragile.
+
+After round 7, apply only the changes the owner approves. Don't start another tuning round unless asked.
 
 ## 11. Open items this spec does not settle
 
