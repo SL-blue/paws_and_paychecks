@@ -10,21 +10,24 @@ Format:
 
 ## Now
 
-- (nothing yet; round 5 is in review)
+- (nothing yet; round 6 is in review)
 
 ## Waiting on Nancy
 
 - Open decisions from before the pause are on the board: M0 #13–#21, M1 #30–#34, M2 #43, M3 #45.
-- **Open the PR for `feat/econ-sim-round5`** (round 5, spec v0.6) and review it.
-- **Round 5 decisions** (`sim/reports/SIM_REPORT.md` §16):
-  - the L arc can't be reached inside the guardrails (careful players' L is ~0 from day 14): floor or slower L decay,
-    an L source in weeks 3 and 6, lower checkpoints, or wider guardrails?
-  - moving in: lower the $1,000 cost (overlay: $650) or the $750 margin?
-  - the grinder's L ≥ 40 and plateau rows conflict: which gives way?
-  - the urgent commission's acceptance (50–80%) and cost (≤ 5 points) targets conflict: which gives way?
-  - should shop items count toward the 7–9 effects held? The reading nook is bought in every careful run;
-  - the long walk (unused by careful players), deposit terms in careless's top decile, the late-game boost target;
-  - apply the recommended overlay (moving-in cost $650, joint L move)?
+- **Open the PR for `feat/econ-sim-round6`** (round 6, spec v0.7) and review it.
+- **Round 6 decisions** (`sim/reports/SIM_REPORT.md` §17):
+  - support carries week 5: 95% of imperfect careful's runs reach L ≥ 40 and get "she notices"; with support off
+    only 11% recover. Accept it, cut the week-4 crunch load, or make the trigger stricter?
+  - the search moved the conversion threshold back to 60 (spec 40), where careful players never convert: fix it at
+    40 and leave it out of the search? (the overlay does this)
+  - the urgent commission's cost (≤ 10 points) and move-in gain (≥ 5 points) conflict inside the guardrails:
+    which gives way, or should it pay more than +25%?
+  - the reading nook (0% bought) and Sunday brunch (dead) are worth little against the floor: S relief too, a lower
+    price, or accept?
+  - the early warning (L > 35) fires in every run: raise it, or tie it to the trend?
+  - the §7.10 period fires in 69% of careful runs (target 20–40%); needs a stricter trigger before it can be judged;
+  - apply the recommended overlay (conversion threshold 40)?
 
 ## To-dos
 
@@ -37,7 +40,24 @@ Format:
 
 ## Log
 
-### Economy simulation round 5 (spec v0.6) · issue none · In review
+### Economy simulation round 6 (spec v0.7) · issue none · In review
+- **2026-11-29:** Built the v0.7 rules:
+  - the L floor (everyday 25 / event 15 until day 35, drift back to 25; 10 from day 36), with labelled reliefs;
+  - the day-21 good day, payment relief −1, conversion 40 / 0.35 / cap 3, the early warning at L > 35;
+  - client C paying the urgent commission within 5 days; the moving-in cost search ($650–1,000);
+  - the reading nook at $150, the long walk at 1 h, L reliefs valued against the floor, the new targets;
+  - the §7.10 variant (`experiment` in economy.yaml, off by default): her only, both required, period off, levers.
+
+  Applied only the stress part of the round-5 overlay, deleted it, reset stress to the v0.7 spec values, and archived
+  round 5 as `SIM_REPORT_round5.md` (with `round5_headline.yaml`).
+
+  Result at 2,000 seeds: **43/49 targets** (round 5: 31/46). Cash $1,300, H 57.5, moving-in $1,000, CAT $50. All
+  four L-arc checkpoints met; endings in band. Main findings: the week-5 resolution depends on the support events,
+  the search undid the v0.7 conversion threshold, and the §7.10 variant is worse than the default (period fires too
+  often; dependence check failed). With the overlay (threshold 40): 42 of 48 comparable, same as tuned. The full run
+  took ~126 min (three cycles).
+
+### Economy simulation round 5 (spec v0.6) · issue none · Done
 - **2026-11-29:** Built the v0.6 rules:
   - starting L 25 and the target L arc;
   - exhausted sleep and the day-33 relief evening;

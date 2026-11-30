@@ -20,8 +20,12 @@ less-late payments, side income, savings), times the policy's `crisis` weight ($
 Savings for moving in (v0.6): before the moving-in day, money is worth its full weight up to the moving-in
 threshold (the moving-in cost plus the finance-good bar, $1,750) and `surplus_money_share` of it beyond, judged
 against the policy's projected cash on the moving-in day (`money_value`).
+
+L reliefs against the floor (v0.7, §8.5): an L relief is worth only the part that takes L down toward the floor that
+applies on the day it lands (everyday or event floor, §7.3), judged on the policy's current L (`floored`). In the
+§7.10 variant, a routine relief that halves S is worth half the current S per use (`halving_value`).
 """
-from . import costs, effects
+from . import costs, effects, stress
 from . import game_calendar as cal
 from . import time_demands
 
@@ -68,6 +72,7 @@ def context(cfg, st, p):
         "deficit_share": 1 - p.get("pet_meet_chance", 1.0) if p.get("pet_care") != "meet" else 0.0,
         "rush_days": 0.1 * len(days) + (3 if st.day < cfg["week5"]["urgent_commission"]["offer_day"] else 0),
         "leisure_share": leisure_share(cfg, st, p),
+        "days": list(days), "sunday_days": [d for d in days if cal.weekday(d) == 7],
     }
 
 
@@ -80,6 +85,18 @@ def leisure_share(cfg, st, p):
             + p.get("weekday_paid_hours", 0) + p.get("book_weekday_hours", 0) * p.get("book_chance", 1.0)
             + time_demands.base_pet_need(cfg, st.day) + her)
     return min(1.0, max(0.0, 24 - used))
+
+
+def floored(cfg, st, amount, days, kind="everyday"):
+    """Expected L relief not wasted against the floor: on each day, the part of `amount` above that day's floor,
+    judged on the current L (the player sees L; future L is unknown)."""
+    idx = 0 if kind == "everyday" else 1
+    return sum(min(amount, max(0.0, st.levels.long - stress.floors(cfg, d)[idx])) for d in days)
+
+
+def halving_value(cfg, st):
+    """§7.10 variant: what halving S once is worth, in stress points (judged on the current S)."""
+    return (1 - cfg["experiment"]["halve_share"]) * st.levels.short
 
 
 def marginal_throughput(cfg, st, bonus, kind_share):
@@ -144,10 +161,13 @@ def estimate(cfg, st, eid, p, c):
         v["hours"] -= par("time_daily") * D
     elif eid == "morning_pages":
         relief = effects.book_relief_per_hour(cfg, [eid])[0] + cfg["stress"]["short"]["book_hour"]
-        v["stress"] += (par("daily_relief") + par("daily_long_relief")) * D + relief * B
+        v["stress"] += par("daily_relief") * D + floored(cfg, st, par("daily_long_relief"), c["days"]) + relief * B
         v["hours"] -= par("time_daily") * D
-    elif eid == "long_walk":   # v0.6: a 2 h walk alone each Sunday, -L and -S
-        v["stress"] += (par("long_relief") + par("short_relief")) * c["sundays"]
+    elif eid == "long_walk":   # a walk alone each Sunday: -L (floored) and -S; the §7.10 variant halves S instead
+        if effects.routine_halves(cfg):
+            v["stress"] += halving_value(cfg, st) * c["sundays"]
+        else:
+            v["stress"] += par("short_relief") * c["sundays"] + floored(cfg, st, par("long_relief"), c["sunday_days"])
         v["hours"] -= par("time_sunday") * c["sundays"]
     elif eid == "boundaries":
         v["stress"] += par("daily_relief") * D + (par("leisure_relief_multiplier") - 1) * 2 * 3 * D
@@ -158,7 +178,10 @@ def estimate(cfg, st, eid, p, c):
         uses = c["crunch_weeks_left"] if p.get("her") == "meet" else 0.5 * W
         v["hours"] += (cfg["her"]["half_day_hours"] - par("half_day_hours")) * uses
         v["money"] -= effects.per_use_price(cfg, eid) * uses
-        v["stress"] += par("long_relief") * uses   # v0.5: -2 L per brunch
+        if effects.routine_halves(cfg):     # §7.10 variant: halves S the next night
+            v["stress"] += halving_value(cfg, st) * uses
+        elif c["sunday_days"]:              # -L per brunch, floored like a weekend relief
+            v["stress"] += floored(cfg, st, par("long_relief"), c["sunday_days"]) / len(c["sunday_days"]) * uses
     elif eid == "quiet_company":
         evenings = c["her_evenings_left"] if B > 0 else 0
         v["hours"] += par("overlap_hours") * evenings
@@ -195,7 +218,7 @@ def estimate(cfg, st, eid, p, c):
     elif eid == "second_monitor":
         v["money"] += marginal_throughput(cfg, st, par("bonus"), 1 - c["pe"]) * P * H
     elif eid == "reading_nook":   # v0.6: -0.5 L on days with at least 1 h of leisure
-        v["stress"] += par("first_leisure_hour_long_relief") * c["leisure_share"] * D
+        v["stress"] += floored(cfg, st, par("first_leisure_hour_long_relief"), c["days"]) * c["leisure_share"]
     elif eid == "puppy_class":
         classes = sum(1 for wk in par("saturday_weeks") if wk * 7 - 1 > st.day)
         v["hours"] += par("care_reduction") * c["days_from_14"] - par("time_saturday") * classes
@@ -339,9 +362,13 @@ def crisis_value(cfg, st, eid, p, c):
     return max(0.0, min(lift, gap)) / margin
 
 
-def skip_value(cfg, p):
-    """What skipping an offer is worth to the policy: the L relief, in its stress weight."""
-    return cfg["effects"]["skip_long_relief"] * p["value_weights"]["stress_per_point"]
+def skip_value(cfg, p, st=None):
+    """What skipping an offer is worth to the policy: the L relief (an event relief, floored today, v0.7), in its
+    stress weight. Without a state: the full relief."""
+    relief = cfg["effects"]["skip_long_relief"]
+    if st is not None:
+        relief = floored(cfg, st, relief, [st.day], "event")
+    return relief * p["value_weights"]["stress_per_point"]
 
 
 def price_now(cfg, st, eid):

@@ -1,11 +1,11 @@
-"""Run the economy simulation (SIM_BASELINE.md §10, v0.6) and write the report.
+"""Run the economy simulation (SIM_BASELINE.md §10, v0.7) and write the report.
 
     python -m sim.run --all          # everything: searches, matrix, sensitivity, trap rescues, recommended overlay, report
     python -m sim.run --report       # rebuild the report from saved results only
     python -m sim.run --recommended  # re-run only the recommended overlay on saved results, then report
     python -m sim.run --all --seeds 200   # quicker, smaller run (not the committed report)
 
-Tuning order (§10.3, v0.6):
+Tuning order (§10.3, v0.7):
  1. alternate the stress search and the starting-cash search, at most 3 cycles: one coordinate pass over
     STRESS_SEARCH (§7.6's order, every value inside the guardrails) at the current cash, scored on the §7.6
     targets plus the §9.3 ending rows of imperfect careful, ideal careful and book-heavy; then the cash
@@ -14,8 +14,11 @@ Tuning order (§10.3, v0.6):
     the last two cases the tie-break picks, among the cash values seen, the one meeting more §9.3 ending
     targets in the last cash search (tied: the lower);
  2. H for imperfect careful's book target;
- 3. re-check starting cash once;
- 4. CAT price (imperfect careful picks it 40-60% of the time when offered).
+ 3. the moving-in cost ($650-1,000, step $50) for imperfect careful's 40-60% moving-in target;
+ 4. re-check starting cash once;
+ 5. CAT price (imperfect careful picks it 40-60% of the time when offered).
+After the main matrix: the §7.10 variant ("her only", "both required", "her only" with the period off, plus the
+period's levers) at the tuned config, player policies only.
 The searches, the CAT check and the sensitivity sweep run the five player policies only;
 greedy-optimal (a 12-plan search per seed, ~12x the cost) runs in the main matrix and the
 recommended re-run. The failure analysis (§10.7) re-runs, for each player policy and trap state,
@@ -42,27 +45,29 @@ RESCUE_SEEDS = 1000          # at most this many entering seeds per (policy, tra
 # load and relief sizes; the support-event sizes; the strain on her and the creature. The search starts from the
 # spec values (§7.1). Guardrails (§10.3): every value within 1/2x-2x its spec value, or inside the listed range for
 # the week-5 event sizes (GUARDRAIL_RANGES); reliefs never 0 (checked by `guardrail_violations`, tested).
-STRESS_SEARCH = [
+STRESS_SEARCH = [   # v0.7 spec values (§7, §3.8-3.10, §7.9)
     ("week5.urgent_commission.words", 4000, [3000, 4000, 5000, 6000]),
     ("week5.illness.extra_care_hours", 2, [1.0, 1.5, 2.0, 2.5, 3.0]),
     ("week5.illness.broken_night_hours", 2, [1, 2, 3, 4]),
     ("stress.short.busy_day_threshold", 13, [11, 12, 13, 14, 15]),
     ("stress.short.busy_day_hour", 1, [0.5, 1, 1.5, 2]),
-    ("stress.conversion.threshold", 60, [45, 50, 55, 60, 70]),
-    ("stress.conversion.share", 0.25, [0.15, 0.25, 0.35, 0.5]),
-    ("stress.conversion.daily_cap", 4, [2, 3, 4, 6, 8]),
+    ("stress.conversion.threshold", 40, [30, 35, 40, 45, 50, 60]),
+    ("stress.conversion.share", 0.35, [0.2, 0.25, 0.35, 0.5, 0.7]),
+    ("stress.conversion.daily_cap", 3, [1.5, 2, 3, 4, 6]),
     ("stress.short.sleep_recovery_full", 0.30, [0.15, 0.2, 0.3, 0.4, 0.5]),
     ("stress.short.sleep_recovery_short", 0.15, [0.1, 0.15, 0.2, 0.25, 0.3]),
     ("stress.short.exhausted_sleep_extra", 0.15, [0.075, 0.1, 0.15, 0.2, 0.3]),
-    ("stress.long.runway_low", 1, [0.5, 1, 1.5, 2]),
+    ("stress.long.runway_low", 2, [1, 1.5, 2, 3, 4]),
     ("stress.long.runway_very_low", 2, [1, 2, 3, 4]),
     ("stress.long.rent_due", 2, [1, 2, 3, 4]),
-    ("stress.long.her_crunch_day", 1, [0.5, 1, 1.5, 2]),
-    ("stress.long.payment_arrives", -2, [-1, -1.5, -2, -3, -4]),
+    ("stress.long.her_crunch_day", 2, [1, 1.5, 2, 3, 4]),
+    ("stress.long.payment_arrives", -1, [-0.5, -0.75, -1, -1.5, -2]),
     ("stress.long.book_milestone", -8, [-4, -6, -8, -12, -16]),
-    ("stress.long.her_good_week", -3, [-1.5, -2, -3, -4.5, -6]),
+    ("stress.long.good_day", -6, [-3, -4.5, -6, -9, -12]),
+    ("stress.long.her_good_week", -1.5, [-0.75, -1, -1.5, -2, -3]),
     ("stress.long.calm_day", -1, [-0.5, -1, -1.5, -2]),
     ("stress.long.relief_evening", -3, [-1.5, -3, -4.5, -6]),
+    ("stress.floor.drift_per_day", 1, [0.5, 1, 1.5, 2]),
     ("support.she_notices.long_relief", 12, [6, 9, 12, 18, 24]),
     ("support.she_notices.short_relief", 10, [5, 10, 15, 20]),
     ("support.creature_comforts.long_relief", 8, [4, 6, 8, 12, 16]),
@@ -73,8 +78,8 @@ STRESS_SEARCH = [
     ("strain.tiers.1.pet_extra_hours", 0.5, [0.25, 0.5, 0.75, 1.0]),
 ]
 GUARDRAIL_RANGES = {"week5.urgent_commission.words": (3000, 6000), "week5.illness.extra_care_hours": (1, 3),
-                    "week5.illness.broken_night_hours": (1, 4)}
-RELIEF_PATHS = {"stress.long.payment_arrives", "stress.long.book_milestone", "stress.long.her_good_week",
+                    "week5.illness.broken_night_hours": (1, 4), "stress.floor.drift_per_day": (0.5, 2)}
+RELIEF_PATHS = {"stress.long.payment_arrives", "stress.long.book_milestone", "stress.long.her_good_week", "stress.long.good_day",
                 "stress.long.calm_day", "stress.long.relief_evening", "support.she_notices.long_relief",
                 "support.she_notices.short_relief", "support.creature_comforts.long_relief",
                 "support.creature_comforts.short_relief", "stress.short.exhausted_sleep_extra"}
@@ -93,13 +98,36 @@ CASH_VALUES = list(range(800, 2401, 100))
 H_VALUES = [50 + 2.5 * i for i in range(13)]          # 50 ... 80 hours
 CAT_PRICES = list(range(30, 101, 5))
 CAT_TARGET = (0.40, 0.60)
+MOVING_COSTS = list(range(650, 1001, 50))   # §10.3 step 3 (v0.7)
+MOVING_TARGET = (0.40, 0.60)
+
+# §7.10 variant (v0.7): (label, overrides on the tuned config). The first three are the spec's comparison runs; the
+# rest are the period's levers (§7.10 "Tuning levers"), each on top of "her only".
+VARIANT_BASE = {"experiment.enabled": True}
+VARIANTS_7_10 = {
+    "her_only": {},
+    "both_required": {"experiment.period.mode": "both_required"},
+    "period_off": {"experiment.period_enabled": False},
+    "lever: length 2 days": {"experiment.period.days": 2, "experiment.period.days_with_creature": 2},
+    "lever: no illness suspension": {"experiment.period.suspends": ["efficiency", "strain", "support"]},
+    "lever: no illness or support suspension": {"experiment.period.suspends": ["efficiency", "strain"]},
+    "lever: week 4 needs 1 evening": {"experiment.period.crunch_evenings": 1},
+}
+KEEP_VARIANTS = ("her_only", "both_required", "period_off")   # full runs kept (tables); levers: aggregates only
 
 PLUS_MINUS = (("-25%", 0.75), ("+25%", 1.25))
 SUSTAINED = (("2 days", 2 / 3), ("4 days", 4 / 3))
 SUPPORT_SIZES = ["support.she_notices.long_relief", "support.she_notices.short_relief",
                  "support.creature_comforts.long_relief", "support.creature_comforts.short_relief"]
 SENSITIVITY = {   # label: (dotted config paths scaled together, sides); a side's value may be {path: value} instead of a factor
-    # new in v0.6
+    # new in v0.7: the floor values, the drift, the day-21 relief (the conversion rows are below, around 40 / 0.35)
+    "L floor: everyday (25)": ([], (("20", {"stress.floor.everyday": 20}), ("30", {"stress.floor.everyday": 30}))),
+    "L floor: event (15)": ([], (("10", {"stress.floor.event": 10}), ("20", {"stress.floor.event": 20}))),
+    "L floor: everyday from day 36 (10)": ([], (("5", {"stress.floor.late_everyday": 5}),
+                                                ("15", {"stress.floor.late_everyday": 15}))),
+    "L floor: drift rate": (["stress.floor.drift_per_day"], PLUS_MINUS),
+    "day-21 good-day relief": (["stress.long.good_day"], PLUS_MINUS),
+    # from v0.6
     "support: relief sizes": (SUPPORT_SIZES, PLUS_MINUS),
     "support: triggers (L 40, T 70)": (["support.trigger_long", "support.trigger_total"], PLUS_MINUS),
     "support: earned conditions": ([], (("stricter (3 weeks, 5 days, <= 1 deficit)",
@@ -108,7 +136,7 @@ SENSITIVITY = {   # label: (dotted config paths scaled together, sides); a side'
                                         ("looser (1 week, 1 day, <= 4 deficits)",
                                          {"support.she_notices.no_missed_weeks": 1, "support.she_notices.no_tense_days": 1,
                                           "support.creature_comforts.max_deficit_days": 4}))),
-    "early warning": ([], (("off", {"early_warning.enabled": False}), ("at L > 35", {"early_warning.long_above": 35}))),
+    "early warning": ([], (("off", {"early_warning.enabled": False}), ("at L > 30", {"early_warning.long_above": 30}))),
     "exhausted-sleep bonus": (["stress.short.exhausted_sleep_extra"], PLUS_MINUS),
     "moving-in cost": (["moving_in.cost"], PLUS_MINUS),
     "relief-evening size": (["stress.long.relief_evening"], PLUS_MINUS),
@@ -218,6 +246,35 @@ def cat_search(cfg, pcfg, seeds, t0):
     return rates, chosen
 
 
+def moving_search(cfg, pcfg, seeds, t0):
+    """§10.3 step 3 (v0.7): imperfect careful's moving-in share of its good-or-better runs at each cost. Keeps the
+    current cost if it meets the 40-60% target, else the cost closest to 50% (ties: the higher cost). Returns
+    ({cost: agg_by_policy}, chosen cost)."""
+    search = {c: agg_at(cfg, pcfg, seeds, {"moving_in.cost": c}) for c in MOVING_COSTS}
+    share = {c: a[analysis.MAIN_PLAYER]["moved_in_of_good"] for c, a in search.items()}
+    current = get_path(cfg, "moving_in.cost")
+    lo, hi = MOVING_TARGET
+    if current in share and lo - 1e-9 <= share[current] <= hi + 1e-9:
+        chosen = current
+    else:
+        chosen = min(share, key=lambda c: (abs(share[c] - (lo + hi) / 2), -c))
+    log("moving-in cost search", t0)
+    return search, chosen
+
+
+def run_variants_7_10(cfg, pcfg, seeds, t0):
+    """§7.10: the variant at the tuned config, main variant (effects, story declinable), the five player policies.
+    {label: {"runs": {policy: runs} (KEEP_VARIANTS only), "agg": {policy: agg}}}."""
+    out = {}
+    for label, overrides in VARIANTS_7_10.items():
+        vcfg = main_variant(with_overrides(cfg, dict(VARIANT_BASE, **overrides)))
+        keep = label in KEEP_VARIANTS
+        runs = {p: experiments.run_batch(vcfg, pcfg, p, seeds, keep=keep) for p in experiments.PLAYER_POLICIES}
+        out[label] = {"runs": runs if keep else None, "agg": analysis.agg_policies(runs), "overrides": overrides}
+        log(f"§7.10 variant: {label}", t0)
+    return out
+
+
 def scaled(cfg, paths, factor):
     """paths scaled by `factor`, or (factor a dict) those {path: value} overrides."""
     if isinstance(factor, dict):
@@ -265,19 +322,23 @@ def alternate(cfg, pcfg, seeds, t0):
 
 
 def tune(base_cfg, pcfg, seeds, t0):
-    """§10.3 tuning order: stress <-> starting cash until stable -> H -> starting cash again -> CAT price."""
+    """§10.3 tuning order: stress <-> starting cash until stable -> H -> moving-in cost -> starting cash again ->
+    CAT price."""
     cfg, cycles, alt = alternate(base_cfg, pcfg, seeds, t0)
     cash1 = get_path(cfg, "start.cash")
     hsearch = h_search(cfg, pcfg, seeds, t0)
     h = analysis.pick_h(hsearch)
     cfg = with_overrides(cfg, {"book.remaining_hours": h})
+    msearch, mcost = moving_search(cfg, pcfg, seeds, t0)
+    cfg = with_overrides(cfg, {"moving_in.cost": mcost})
     search2 = cash_search(cfg, pcfg, seeds, t0, "re-check")
     cash2 = analysis.pick_cash(search2)
     cfg = with_overrides(cfg, {"start.cash": cash2})
     cat_rates, cat_price = cat_search(cfg, pcfg, seeds, t0)
     cfg = with_overrides(cfg, {"effects.pool.cat_tool.price_per_week": cat_price})
     return cfg, {"cycles": cycles, "stable": alt["stable"], "alternation": alt, "cash_1": cash1, "h_search": hsearch,
-                 "h": h, "cash_search_2": search2, "cash_2": cash2, "cat_rates": cat_rates, "cat_price": cat_price}
+                 "h": h, "moving_search": msearch, "moving_cost": mcost, "cash_search_2": search2, "cash_2": cash2,
+                 "cat_rates": cat_rates, "cat_price": cat_price}
 
 
 def simulate(n_seeds):
@@ -288,11 +349,13 @@ def simulate(n_seeds):
     matrix = experiments.run_matrix(cfg, pcfg, seeds)
     urgent = experiments.run_urgent_forced(cfg, pcfg, seeds)
     log("main matrix", t0)
+    variants = run_variants_7_10(cfg, pcfg, seeds, t0)
     traps = trap_analysis(cfg, pcfg, matrix, t0)
     sens = sensitivity(cfg, pcfg, seeds, t0, SENSITIVITY)
     ref = sensitivity(cfg, pcfg, seeds, t0, REFERENCE_ROWS)
-    results = {"seeds": n_seeds, "config": cfg, "config_file": base_cfg, "tuning": tuning,
-               "matrix": matrix, "urgent_forced": urgent, "traps": traps, "sensitivity": sens, "reference_rows": ref}
+    results = {"seeds": n_seeds, "config": cfg, "config_file": base_cfg, "tuning": tuning, "matrix": matrix,
+               "urgent_forced": urgent, "variants_7_10": variants, "traps": traps, "sensitivity": sens,
+               "reference_rows": ref}
     add_recommended(results, pcfg, t0)
     save(results)
     return results
@@ -334,8 +397,11 @@ def add_recommended(results, pcfg, t0):
         return
     rec = load_yaml(RECOMMENDED_PATH)
     rec_cfg = deep_merge(results["config"], rec.get("changes", {}))
+    seeds = range(results["seeds"])
     results["recommended"] = {"overlay": rec, "config": rec_cfg,
-                              "matrix": experiments.run_matrix(rec_cfg, pcfg, range(results["seeds"]))}
+                              "matrix": experiments.run_matrix(rec_cfg, pcfg, seeds),
+                              # the §10.5 urgent trade-off rows read imperfect careful only
+                              "urgent_forced": experiments.run_urgent_forced(rec_cfg, pcfg, seeds, ["imperfect_careful"])}
     log("recommended matrix", t0)
 
 

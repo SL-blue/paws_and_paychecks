@@ -54,6 +54,9 @@ def make_invoice(cfg, seed, job, day, gross, terms, already_paid=0.0, extra_days
     elif offer.fixed == "day1":
         expected = day + cfg["day1_job"]["pay_days"]
         late_roll = 1.0  # the tutorial job pays on time
+    elif offer.fixed == "urgent":   # v0.7: client C pays the urgent favor within 5 days, on time
+        expected = day + min(delay, cfg["week5"]["urgent_commission"]["pay_days"]) + extra_days
+        late_roll = 1.0
     late = math.ceil(late_extra * terms["late_factor"]) if late_roll < clients["late_share"] else 0
     return Invoice(id=job.id, amount=net, delivered_day=day, expected_day=expected, arrival_day=expected + late)
 

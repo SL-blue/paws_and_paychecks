@@ -275,28 +275,42 @@ def long_walk_today(held, day):
     return "long_walk" in held and cal.weekday(day) == 7
 
 
+def routine_halves(cfg):
+    """v0.7 variant (§7.10): routine reliefs halve S instead of lowering L."""
+    e = cfg.get("experiment", {})
+    return bool(e.get("enabled") and e.get("routine_halves_short"))
+
+
 def daily_relief(cfg, held, pet_hours, day):
-    """Extra S relief today from effects (positive = less S)."""
+    """Extra S relief today from effects (positive = less S). In the §7.10 variant the long walk halves S that
+    night instead (engine)."""
     relief = 0.0
     for eid in ("morning_pages", "boundaries"):
         if eid in held:
             relief += param(cfg, eid, "daily_relief")
     if "walk_routine" in held:
         relief += param(cfg, "walk_routine", "pet_hour_relief") * pet_hours
-    if long_walk_today(held, day):
+    if long_walk_today(held, day) and not routine_halves(cfg):
         relief += param(cfg, "long_walk", "short_relief")
     return relief
 
 
-def daily_long_relief(cfg, held, day, leisure_hours):
-    """L relief today from effects (positive = less L): morning pages ("processing"), the long walk on
-    Sundays, and the reading nook on days with at least 1 h of leisure (v0.6)."""
-    relief = param(cfg, "morning_pages", "daily_long_relief") if "morning_pages" in held else 0.0
-    if long_walk_today(held, day):
-        relief += param(cfg, "long_walk", "long_relief")
+def daily_long_reliefs(cfg, held, day, leisure_hours):
+    """[(effect id, L relief)] today (positive = less L; everyday reliefs, v0.7): morning pages ("processing"),
+    the long walk on Sundays (not in the §7.10 variant), and the reading nook on days with >= 1 h of leisure."""
+    out = []
+    if "morning_pages" in held:
+        out.append(("morning_pages", param(cfg, "morning_pages", "daily_long_relief")))
+    if long_walk_today(held, day) and not routine_halves(cfg):
+        out.append(("long_walk", param(cfg, "long_walk", "long_relief")))
     if "reading_nook" in held and leisure_hours >= 1 - 1e-9:
-        relief += param(cfg, "reading_nook", "first_leisure_hour_long_relief")
-    return relief
+        out.append(("reading_nook", param(cfg, "reading_nook", "first_leisure_hour_long_relief")))
+    return out
+
+
+def daily_long_relief(cfg, held, day, leisure_hours):
+    """Total L relief today from effects (positive = less L)."""
+    return sum(v for _, v in daily_long_reliefs(cfg, held, day, leisure_hours))
 
 
 def rush_extra_stress(cfg, held):
@@ -309,8 +323,8 @@ def rush_extra_stress(cfg, held):
 
 
 def brunch_long_relief(cfg, held):
-    """L relief per Sunday brunch (positive = less L; v0.5)."""
-    return param(cfg, "sunday_brunch", "long_relief") if "sunday_brunch" in held else 0.0
+    """L relief per Sunday brunch (positive = less L; v0.5). None in the §7.10 variant (it halves S instead)."""
+    return param(cfg, "sunday_brunch", "long_relief") if "sunday_brunch" in held and not routine_halves(cfg) else 0.0
 
 
 # --- time costs, her, pet -----------------------------------------------------------------------

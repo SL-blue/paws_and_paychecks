@@ -54,7 +54,7 @@ def needed_today(cfg, st, jobs, hours_fn, eff):
 
 
 def planning_efficiency(cfg, st, margin):
-    return margin * stress.efficiency(cfg, st.stress)
+    return margin * stress.efficiency(cfg, st.level_for("efficiency"))
 
 
 # --- base policy -----------------------------------------------------------------------------
@@ -153,7 +153,7 @@ class Policy:
 
     def pet_need(self, cfg, st, coworking):
         return time_demands.pet_care_need(cfg, st.day, effects.pet_need_change(cfg, st.held, st.day, coworking),
-                                          st.morning_stress)
+                                          st.morning_strain)
 
     def pet_today(self, cfg, st, coworking):
         return self.pet_need(cfg, st, coworking)
@@ -201,7 +201,7 @@ class Policy:
     def pick_effect(self, cfg, st, choices, source):
         """The highest-valued effect, or None (skip) if none beats the skip reward."""
         best = max(choices, key=lambda eid: (effect_value.value(cfg, st, eid, self.p), eid))
-        return best if effect_value.value(cfg, st, best, self.p) > effect_value.skip_value(cfg, self.p) else None
+        return best if effect_value.value(cfg, st, best, self.p) > effect_value.skip_value(cfg, self.p, st) else None
 
     def shop(self, cfg, st):
         """Buy a shop item when its value exceeds its price (§8.5), if cash stays above a reserve."""
