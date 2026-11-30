@@ -1,0 +1,18 @@
+# Recommended tuning changes, round 6 (overlay on the tuned config), from sim/reports/SIM_REPORT.md §16.
+# NOT applied to economy.yaml: pending owner review. `python -m sim.run --all` (or --recommended) re-runs the
+# whole matrix with `changes` merged on top of the tuned config. Every value is inside the §10.3 guardrails.
+# Deliberately NOT here: the urgent commission's cost to the best ending (5,500 words meets it but loses the
+# moving-in gain; an owner choice, see Open issues), "S above 30 on >= 3 days of week 5", ideal careful's
+# week-5 peak, the dead Sunday brunch and the unbought reading nook.
+
+changes:
+  stress:
+    conversion:
+      threshold: 40               # tuned 60 (spec 40; guardrail 20-80)
+
+rationale:
+  - key: stress.conversion.threshold
+    from: 60
+    to: 40
+    why: "v0.7 lowered the threshold to 40 so that S turns into L at a level balanced players actually reach in week 5 (DECISIONS, after round 5). The search moved it back to 60 for a 0.010 gain in total distance (cycle 1), where careful players never convert (0.0 conversion days per run): the search undid the design intent for a score difference within noise."
+    expected: "Imperfect careful converts on ~0.9 days per run; stress goal missed ~14% (target 10-15%), good+ ~78%, best ~42%, median L on day 42 ~18, average T ~32 (all in band). The urgent commission's moving-in gain rises from +5.0 (just under) to ~+5.3 points (met); its cost to the best ending stays ~13 points (missed). Ideal careful's stress goal ~96%."
