@@ -1,6 +1,6 @@
 # Round-5 headline numbers (spec v0.6; tuned config, with effects, story job declinable, 2,000 seeds),
 # extracted once from the round-5 raw results so the round-6 report can compare against them.
-# Source: SIM_REPORT_round5.md. `tuned_stress` = round 5's tuned stress numbers (v0.7 restarts from the spec values).
+# Source: SIM_REPORT_round5.md. `l_effects` = pick/buy rates of the L-relieving effects (for §8.4's before/after). `tuned_stress` = round 5's tuned stress numbers (v0.7 restarts from the spec values).
 chosen_cash: 1400
 h: 57.5
 cat_price: 50
@@ -299,3 +299,44 @@ tuned_stress:
   strain.tiers.1.tense_chance: 0.4
   strain.tiers.0.pet_extra_hours: 0.25
   strain.tiers.1.pet_extra_hours: 0.5
+l_effects:
+  imperfect_careful:
+    pick_rate:
+      morning_pages: 0.4547604967474867
+      long_walk: 0.0
+      sunday_brunch: 0.14880332986472425
+    buy_rate:
+      reading_nook: 1.0
+    skip_rate: 0.16197889026475618
+  careful:
+    pick_rate:
+      morning_pages: 0.459552495697074
+      long_walk: 0.0
+      sunday_brunch: 0.1526448362720403
+    buy_rate:
+      reading_nook: 1.0
+    skip_rate: 0.16292940299363423
+  book_heavy:
+    pick_rate:
+      morning_pages: 0.826936026936027
+      long_walk: 0.1853904282115869
+      sunday_brunch: 0.17687074829931973
+    buy_rate:
+      reading_nook: 1.0
+    skip_rate: 0.17832246458286485
+  grinder:
+    pick_rate:
+      morning_pages: 0.0
+      long_walk: 0.0
+      sunday_brunch: 0.0
+    buy_rate:
+      reading_nook: 0.0
+    skip_rate: 0.4931581402581247
+  careless:
+    pick_rate:
+      morning_pages: 0.33220910623946037
+      long_walk: 0.32986389111289033
+      sunday_brunch: 0.34357316087308004
+    buy_rate:
+      reading_nook: 0.323
+    skip_rate: 0.0
