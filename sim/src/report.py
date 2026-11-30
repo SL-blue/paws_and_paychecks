@@ -872,7 +872,8 @@ def section_freeze(results, notes, out_dir):
     met = [r for r in rows if r[3] == "yes"]
     missed = [r for r in rows if r[3] != "yes"]
     why = notes.get("freeze_misses", {}) or {}
-    miss_rows = [[r[0], r[1], r[2], why.get(r[1], "(see §17)").strip()] for r in missed]
+    # table cells must be one line: collapse the commentary's line breaks
+    miss_rows = [[r[0], r[1], r[2], " ".join(why.get(r[1], "(see §17)").split())] for r in missed]
     base = aggs(results["matrix"], MAIN, PLAYERS)
     ranked = analysis.sensitivity_rank(base, results["sensitivity"])[:8]
     risk_rows = [[param, f"{sw * 100:.0f} pp"] for param, sw in ranked]
