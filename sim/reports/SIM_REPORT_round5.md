@@ -355,7 +355,7 @@ Money tiers (with effects, story job always taken): good = no debt and end value
 
 S = short-term, L = long-term, T = min(100, S + L), all at the end of the day before the night's sleep. "Peak T d29-35" = each run's highest T in the convergence week; the table shows the median over runs. "Conversion days" = days on which S above the threshold moved into L.
 
-![Stress over time](charts/stress_over_time.png)
+![Stress over time](charts/stress_over_time_round5.png)
 
 ### Per policy (with effects, story job declinable)
 
@@ -438,7 +438,7 @@ Borrowing's +10 S is applied directly and not listed.
 
 v0.6 starts L at 25 (just moved, money tight, the creature new). The design arc (§7.6): L eases through weeks 1–3, peaks with T in week 5 and resolves in week 6. The chart shows L at the end of each day (median, 10th–90th percentile); dark bars on the imperfect-careful panel are the §7.6 checkpoints.
 
-![L over time](charts/long_arc.png)
+![L over time](charts/long_arc_round5.png)
 
 ### L at the end of selected days: median (10th–90th percentile)
 
@@ -761,9 +761,9 @@ The trap check is met, but on 4 imperfect careful runs that entered L ≥ 40 bef
 
 ## 9. Cash charts
 
-![Cash over time](charts/cash_over_time.png)
+![Cash over time](charts/cash_over_time_round5.png)
 
-![Day of lowest cash](charts/lowest_cash_day.png)
+![Day of lowest cash](charts/lowest_cash_day_round5.png)
 
 ## 10. Effects
 
@@ -1328,9 +1328,9 @@ Money tiers (with effects, story job always taken): good = no debt and end value
 | Grinder | 77.2 | 100 | 92 | 98% | 25.8 | 15 | 97 | 4.4 | 4.1 | 6.7 | 2.66 | 1% |
 | Careless | 48.4 | 100 | 100 | 100% | 10.4 | 4 | 93 | 0.0 | 0.0 | 0.0 | 0.89 | 0% |
 
-![Stress over time, recommended](charts/stress_over_time_recommended.png)
+![Stress over time, recommended](charts/stress_over_time_recommended_round5.png)
 
-![Cash over time, recommended](charts/cash_over_time_recommended.png)
+![Cash over time, recommended](charts/cash_over_time_recommended_round5.png)
 
 - **Moving-in cost $650** meets the moving-in target (25% → 46% of imperfect careful's good-or-better runs). No other
   row changes.
