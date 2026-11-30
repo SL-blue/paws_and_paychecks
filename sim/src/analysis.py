@@ -55,20 +55,22 @@ ENDING_TARGETS = [
 
 # §7.6 stress targets: (policy, label, metric key, lo, hi, scale). `scale` turns a miss into the same
 # units as a share (stress points / 100), so misses can be summed.
-STRESS_TARGETS = [   # v0.6: the L arc replaces the average-T rows of the careful players and book-heavy
-    ("imperfect_careful", "L arc: median L on day 14 12-20 (settling in)", "long_d14_p50", 12, 20, 100),
-    ("imperfect_careful", "L arc: median L on day 21 8-16 (the good day)", "long_d21_p50", 8, 16, 100),
+STRESS_TARGETS = [   # v0.7: the L arc with the floor (hold at ~25, rise in week 5, resolve in week 6); average T returns
+    ("imperfect_careful", "L arc: median L on day 14 25-32 (holding at the floor)", "long_d14_p50", 25, 32, 100),
+    ("imperfect_careful", "L arc: median L on day 21 18-28 (the good day)", "long_d21_p50", 18, 28, 100),
     ("imperfect_careful", "L arc: median peak T in days 29-35 55-75", "peak_stress_w5_p50", 55, 75, 100),
     ("imperfect_careful", "L arc: median L on day 42 12-28", "long_end_p50", 12, 28, 100),
+    ("imperfect_careful", "Average T over the run 28-40", "mean_stress", 28, 40, 100),
     ("imperfect_careful", "S above 30 on >= 3 days of week 5 in >= 60% of runs", "s30_w5_3days", 0.60, 1.0, 1),
     ("imperfect_careful", "Misses the stress goal in 10-15% of runs", "stress_goal_missed", 0.10, 0.15, 1),
+    ("imperfect_careful", "Tense evenings 0.3-1.5 per run", "tense_count", 0.3, 1.5, 10),
     ("careful", "Meets the stress goal in >= 90% of runs", "stress_goal_met", 0.90, 1.0, 1),
     ("careful", "Median peak T in days 29-35 50-70", "peak_stress_w5_p50", 50, 70, 100),
     ("book_heavy", "Meets the stress goal in >= 60% of runs", "stress_goal_met", 0.60, 1.0, 1),
     ("grinder", "Average T 60-85", "mean_stress", 60, 85, 100),
     ("grinder", "L >= 40 on day 42 in >= 80% of runs", "long_end_40", 0.80, 1.0, 1),
     ("grinder", "Fails the stress goal in >= 80% of runs", "stress_goal_missed", 0.80, 1.0, 1),
-    ("grinder", "Median days at T = 100 <= 5 (no plateau)", "days_at_100_p50", 0, 5, 42),
+    ("grinder", "Median days at T = 100 <= 15", "days_at_100_p50", 0, 15, 42),
 ]
 
 
@@ -90,6 +92,8 @@ LEVEL_KEYS = ("mean_stress", "peak_stress_w5_p50", "long_d14_p50", "long_d21_p50
 def fmt(key, v):
     if key == "days_at_100_p50":
         return f"{v:.0f} days"
+    if key == "tense_count":
+        return f"{v:.2f}"
     return f"{v:.1f}" if key in LEVEL_KEYS else f"{v:.1%}"
 
 
@@ -117,13 +121,19 @@ FEEDBACK_SHARE = 0.80
 MAIN_PLAYER = "imperfect_careful"
 
 
-URGENT_COST_MAX = 0.05     # §10.5: taking the urgent commission always costs imperfect careful's best <= 5 points
+URGENT_COST_MAX = 0.10     # §10.5 (v0.7): taking the urgent commission always costs imperfect careful's best <= 10 points...
+URGENT_MOVE_GAIN = 0.05    # ...and raises its moving-in share (of good-or-better runs) by >= 5 points
 TRAP_CHECK_SHARE = 0.25    # §7.6: >= 25% of imperfect careful's L >= 40 runs recover (best rescue or early warning)
 
 
 def urgent_cost(agg, urgent_agg):
     """Imperfect careful's best-ending share, declinable minus always taken."""
     return agg[MAIN_PLAYER]["tiers"]["best"] - urgent_agg[MAIN_PLAYER]["tiers"]["best"]
+
+
+def urgent_move_gain(agg, urgent_agg):
+    """Imperfect careful's moving-in share of good-or-better runs, always taken minus declinable."""
+    return urgent_agg[MAIN_PLAYER]["moved_in_of_good"] - agg[MAIN_PLAYER]["moved_in_of_good"]
 
 
 def check_targets(agg, eff, urgent_agg=None, trap=None):
@@ -135,10 +145,11 @@ def check_targets(agg, eff, urgent_agg=None, trap=None):
                      "(best rescue or the early-warning response)", trap["text"], trap["met"]))
     c = agg[MAIN_PLAYER]
     rows.append((MAIN_PLAYER, "Lowest cash in days 28-35 in >= 60% of runs", f"{c['low_day_28_35']:.1%}", c["low_day_28_35"] >= 0.60))
-    held = eff["held_mean"]
-    rows.append((MAIN_PLAYER, "Holds 7-9 effects at the end", f"{held[MAIN_PLAYER]:.1f}", band(7, 9)(held[MAIN_PLAYER])))
+    picked, bought = c["picked_count"], c["shop_count"]
+    rows.append((MAIN_PLAYER, "Holds 7-9 picked effects at the end (shop items separate)",
+                 f"{picked:.1f} picked (+ {bought:.1f} bought)", band(7, 9)(picked)))
     worst = eff["worst_top_share"]
-    rows.append(("effects", "No single offered effect in > 70% of top-decile runs (any policy)",
+    rows.append(("effects", "No single offered effect in > 70% of top-decile runs (value-based policies)",
                  f"highest: {worst[0]} for {worst[1]}, {worst[2]:.0%}", worst[2] <= 0.70))
     cat = eff["cat_pick"]
     rows.append((MAIN_PLAYER, "CAT tool picked 40-60% of the time when offered", f"{cat:.0%}", band(0.40, 0.60)(cat)))
@@ -148,7 +159,7 @@ def check_targets(agg, eff, urgent_agg=None, trap=None):
     rows.append(("effects", "Every shop item bought by a value-based policy in >= 10% of runs",
                  ", ".join(unsold) + " below 10%" if unsold else "all", not unsold))
     rows.append((MAIN_PLAYER, "Effect boost: average +5-12%", f"{c['avg_effect_boost']:+.1%}", band(0.05, 0.12)(c["avg_effect_boost"])))
-    rows.append((MAIN_PLAYER, "Effect boost: last 5 workdays +10-20%", f"{c['end_effect_boost']:+.1%}", band(0.10, 0.20)(c["end_effect_boost"])))
+    rows.append((MAIN_PLAYER, "Effect boost: last 5 workdays +7-15%", f"{c['end_effect_boost']:+.1%}", band(0.07, 0.15)(c["end_effect_boost"])))
     rows.append((MAIN_PLAYER, "Feedback: longest gap without a job payment <= 10 days in >= 80% of runs",
                  f"{c['pay_gap_le_10']:.0%}", c["pay_gap_le_10"] >= FEEDBACK_SHARE))
     rows.append((MAIN_PLAYER, "Story job accepted in >= 70% of runs (declinable)", f"{c['story_job_taken']:.0%}", c["story_job_taken"] >= 0.70))
@@ -156,8 +167,11 @@ def check_targets(agg, eff, urgent_agg=None, trap=None):
                  band(0.50, 0.80)(c["urgent_taken"])))
     if urgent_agg is not None:
         cost = urgent_cost(agg, urgent_agg)
-        rows.append((MAIN_PLAYER, "Urgent commission always taken costs best <= 5 points", f"{cost * 100:.1f} points",
+        rows.append((MAIN_PLAYER, "Urgent commission always taken costs best <= 10 points", f"{cost * 100:.1f} points",
                      cost <= URGENT_COST_MAX + 1e-9))
+        gain = urgent_move_gain(agg, urgent_agg)
+        rows.append((MAIN_PLAYER, "Urgent commission always taken raises the moving-in share (of good+) by >= 5 points",
+                     f"{gain * 100:+.1f} points", gain >= URGENT_MOVE_GAIN - 1e-9))
     return rows
 
 
@@ -298,7 +312,7 @@ def effects_summary(matrix_slice, cfg):
     """matrix_slice: {policy: runs}. Cross-policy effect checks for the targets."""
     reports = {p: effects_report(runs, cfg) for p, runs in matrix_slice.items()}
     worst = ("-", "-", 0.0)
-    for pol in sorted(reports):
+    for pol in sorted(p for p in reports if p in VALUE_PICKERS):   # v0.7: value-based policies only
         for e, s in reports[pol]["top_share"].items():
             if s > worst[2]:
                 worst = (e, pol, s)
