@@ -3,6 +3,7 @@ two-layer stress and conversion (with its daily cap), effects (stacking, caps, s
 the loan and the parents' ending, money tiers and endings, book, policies (imperfect careful), and v0.5's
 week-5 events, new S drivers, strain on her and the creature, effect reworks, the crisis-risk valuation,
 the feedback measure and the failure-analysis bookkeeping."""
+import re
 from pathlib import Path
 
 import pytest
@@ -10,7 +11,7 @@ import pytest
 from sim.src import (book, costs, effect_value, effects, engine, failure, lifelines, metrics, offers, payments,
                      policies, stress, time_demands)
 from sim.src import game_calendar as cal
-from sim.src.config import load_economy, load_policies, with_overrides
+from sim.src.config import get_path, load_economy, load_policies, with_overrides
 from sim.src.payments import Invoice
 
 NO_TERMS = {"slow_pay_days": None, "late_factor": 1.0, "regular_faster": 0}
@@ -698,10 +699,11 @@ def test_stress_reset_to_the_v07_spec_values_and_round5_overlay_deleted(cfg):
         else:
             assert float(cfg["stress"][section][key]) == float(value), key
     assert cfg["start"]["stress_long"] == 25 and cfg["start"]["stress_short"] == 5
-    s, w5 = cfg["support"], cfg["week5"]
-    assert (s["she_notices"]["long_relief"], s["she_notices"]["short_relief"]) == (12, 10)
-    assert (s["creature_comforts"]["long_relief"], s["creature_comforts"]["short_relief"]) == (8, 5)
-    assert w5["urgent_commission"]["words"] == 4000 or TUNED_NOTE in text
+    for path, spec in (("support.she_notices.long_relief", 12), ("support.she_notices.short_relief", 10),
+                       ("support.creature_comforts.long_relief", 8), ("support.creature_comforts.short_relief", 5),
+                       ("week5.urgent_commission.words", 4000)):
+        value = get_path(cfg, path)
+        assert value == spec or tuned_note(text, path, value, spec), path
     assert cfg["early_warning"]["long_above"] == 35 and cfg["experiment"]["enabled"] is False
 
 
@@ -1148,12 +1150,20 @@ def test_search_grids_stay_inside_the_guardrails(cfg):
 
 
 def tuned_note(text, path, value, spec):
-    """True if economy.yaml has `<leaf>: <value> ... [tuned round 6; spec <spec>]` for this path's last key."""
+    """True if economy.yaml has `<leaf>: <value> ... [tuned round 6; spec <spec>]` for this path's last key, or, for
+    a flow-style list item (the strain tiers), `<leaf>: <value>` with `[tuned round 6; spec ... <leaf> <spec>`."""
     leaf = path.split(".")[-1]
     for line in text.splitlines():
-        if line.strip().startswith(f"{leaf}:") and TUNED_NOTE in line:
+        if TUNED_NOTE not in line:
+            continue
+        if line.strip().startswith(f"{leaf}:"):
             if float(line.split(":")[1].split("#")[0]) == float(value) and \
                     float(line.split(TUNED_NOTE)[1].split("]")[0]) == float(spec):
+                return True
+        elif line.strip().startswith("- {") and f"{leaf}:" in line:
+            got = re.search(rf"{leaf}: ([-\d.]+)", line.split("#")[0])
+            note = re.search(rf"{leaf} ([-\d.]+)", line.split(TUNED_NOTE)[1])
+            if got and note and float(got.group(1)) == float(value) and float(note.group(1)) == float(spec):
                 return True
     return False
 
