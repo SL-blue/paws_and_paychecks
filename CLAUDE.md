@@ -69,7 +69,7 @@ Note: `STORY_CONCEPT_V2.md` mentions `GAME_DESIGN.md`, `TECH_SPEC.md` and a `CLA
 (Fill in once scaffolded.)
 - Install: `pip install -r sim/requirements.txt`
 - Tests: `pytest sim/tests`
-- Full run + report: `python -m sim.run --all` (~125 min on 10 cores with three stress/cash cycles; incl. the §7.10 variant runs, trap rescues and the recommended overlay; raw results go to `sim/reports/raw/`, gitignored)
+- Full run + report: `python -m sim.run --all` (~140 min on 10 cores with three stress/cash cycles at 1,000 seeds per stress point; incl. the noise estimate, the support-off runs, trap rescues and the recommended overlay; raw results go to `sim/reports/raw/`, gitignored). The process pool doesn't start inside Claude Code's sandbox; run it outside
 - Rebuild the report from saved results: `python -m sim.run --report`
 - Re-run only the recommended overlay (`data/economy.recommended.yaml`) on saved results: `python -m sim.run --recommended` (~3 min)
 

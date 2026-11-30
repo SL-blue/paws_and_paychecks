@@ -1,10 +1,13 @@
-# Paws & Paychecks — economy config (spec v0.7)
+# Paws & Paychecks — economy config (spec v0.8, the final economy tuning round)
 #
 # Single source of tunable numbers for the economy simulator (sim/) and, later, the game.
-# Values come from design/SIM_BASELINE.md (v0.7); "tuned" marks values a search moved (spec value given).
-# Stress numbers were reset to the v0.7 spec values before the round-6 search (spec §7.1, §10.1); round 5's tuned
-# values are listed in sim/reports/SIM_REPORT.md §1 for comparison. Only the stress part of round 5's recommended
-# overlay was applied (it is now the v0.7 spec: her good week -1.5, runway +2, crunch +2); the overlay was deleted.
+# Values come from design/SIM_BASELINE.md (v0.8); "tuned" marks values a search moved (spec value given).
+# Round 7 (the frozen economy): "[tuned round 7]" values moved in round 7; "[tuned round 6]" values were
+# re-searched in round 7 and kept. See sim/reports/SIM_REPORT.md §18.
+# v0.8 (§10.1): round 6's tuned values are the round-7 search's start points, except the numbers v0.8 fixes or
+# resets: her crunch load 3 (searched only within 2-3), the conversion threshold 40 and the urgent commission's
+# 6,000 words (both fixed, not searched). Round 6's overlay (conversion threshold 40) is covered by v0.8 and was
+# deleted. The §7.10 experiment is retired (its block and code removed).
 # Values marked "(sim choice)" are numbers the spec left open; the simulator picked a simple value. Those choices
 # are listed under "Open issues" in sim/reports/SIM_REPORT.md.
 # Money is US dollars. Time is hours or days (day 1 = Monday).
@@ -154,7 +157,7 @@ costs:
   illness_cost_max: 80
 
 start:
-  cash: 1300                  # cash after day-1 rent ($) [tuned round 6; spec 1400] (round 5's value was the start of the search)
+  cash: 1400                  # cash after day-1 rent ($) [tuned round 7; spec 1400] (round 6's 1300 was the start of the search)
   stress_short: 5             # short-term stress S at the start (the move has just happened)
   stress_long: 25             # long-term stress L at the start: just moved, money tight, the creature new (v0.6; fixed, not tuned)
 
@@ -187,7 +190,7 @@ stress:                       # spec §7 (v0.7): two layers. Total T = min(max, 
     deadline_tomorrow: 5      # +S per job due tomorrow with work remaining
     deadline_tomorrow_rush: 8 # ...if it's a rush job
     rush_in_progress: 3       # +S per day while any rush job is in progress (client C's urgent commission counts)
-    busy_day_threshold: 12    # a day whose planned obligations (paid + book + pet care + her + fixed events) exceed this many hours... [tuned round 6; spec 13]
+    busy_day_threshold: 11    # a day whose planned obligations (paid + book + pet care + her + fixed events) exceed this many hours... [tuned round 7; spec 13]
     busy_day_hour: 2          # ...adds this much S per hour over it (v0.5; tune) [tuned round 6; spec 1]
     pet_ill: 6                # +S once when the creature falls ill (week 5; v0.5)
     payment_late: 3           # +S once when a payment doesn't arrive on its expected day (plus long.payment_late; v0.5)
@@ -208,14 +211,14 @@ stress:                       # spec §7 (v0.7): two layers. Total T = min(max, 
     no_paid_work_day: -6      # a day with no paid work
   long:                       # long-term stress L: the situation (Δ L). Reliefs are tagged everyday or event (v0.7, `floor`)
     runway_low_days: 14       # cash below this many days of costs...
-    runway_low: 1             # ...+L per day (v0.7: was 1; round-5 overlay) [tuned round 6; spec 2]
+    runway_low: 4             # ...+L per day (v0.7: was 1; round-5 overlay; round 6 tuned 1) [tuned round 7; spec 2]
     runway_very_low_days: 7   # cash below this many days of costs...
     runway_very_low: 2        # ...+L per day (instead of runway_low)
     rent_window_days: 5       # rent due within this many days and cash below the rent...
     rent_due: 4               # ...+L per day [tuned round 6; spec 2]
     loan_open: 2              # +L per day while her loan is open
     her_week_missed: 6        # +L once for a week with her needs not met
-    her_crunch_day: 4         # +L per day in her crunch weeks (v0.7: was 1; round-5 overlay) [tuned round 6; spec 2]
+    her_crunch_day: 3         # +L per day in her crunch weeks (v0.8: 3, searched only within 2-3; round 6 tuned 4)
     pet_deficit_day: 1        # +L per pet-care deficit day
     pet_event_start: 8        # +L when the week-5 illness/transformation starts...
     pet_bill_paid: -4         # ...and this when its bill is paid (event relief)
@@ -243,7 +246,7 @@ stress:                       # spec §7 (v0.7): two layers. Total T = min(max, 
     late_everyday: 10         # from the day after until_day: everyday reliefs stop at this (not tuned)
     late_event: 0             # ...and event reliefs at this (no drift)
   conversion:                 # spec §7.4: S turning into L (tune)
-    threshold: 60             # at the end of a day, if S > this... (v0.7: was 60) [tuned round 6; spec 40]
+    threshold: 40             # at the end of a day, if S > this... (v0.8: fixed at 40, not searched; round 6 tuned 60)
     share: 0.35               # ...this share of the excess moves from S to L (v0.7: was 0.25)
     sustained_level: 45       # if S > this...
     sustained_days: 3         # ...for this many days in a row, from the last of them...
@@ -276,7 +279,7 @@ week5:                        # spec §3.8 (v0.5): fixed week-5 pressure (the co
     client: C
     offer_day: 29
     deadline_day: 32          # end of day 32
-    words: 6000               # ~19 h of work (search range 3,000-6,000) [tuned round 6; spec 4000]
+    words: 6000               # ~19 h of work (v0.8: fixed at 6,000, not searched)
     rate_bonus: 0.25          # rate +25% over C's normal rate
     pay_days: 5               # v0.7: C pays this urgent favor this many days after delivery (C's usual terms: 10), before the move-in decision
     always_taken: false       # variant switch: true = forced accept; false = the policy decides
@@ -313,31 +316,14 @@ support:                      # v0.6 (spec §7.9): earned support, each at most 
     short_relief: 5           # and -S (tune) [tuned round 6; spec 10]
   creature_comforts:          # the creature curls up next to him; no time cost
     max_deficit_days: 2       # earned: at most this many weighted pet-care deficit days so far
-    long_relief: 16           # -L (event relief; tune) [tuned round 6; spec 8]
+    long_relief: 4            # -L (event relief; tune; round 6 tuned 16) [tuned round 7; spec 8]
     short_relief: 2.5         # -S (tune) [tuned round 6; spec 5]
 
-experiment:                   # v0.7 (spec §7.10): the owner's test variant. NOT the default: off in the game config
-  enabled: false              # true = run the variant: "she notices" is replaced, and the two switches below apply
-  routine_halves_short: true  # routine reliefs halve S instead of lowering L: a day with no paid work (instead of its -S), the
-                              # long walk (that night; no L), Sunday brunch (the next night; no L), the day-33 relief evening
-                              # (keeps its -L, and halves S that night). At most one halving per night (sim choice)
-  halve_share: 0.5            # "halved": S is multiplied by this at bedtime, before the night's sleep share
-  period_enabled: true        # the "held together" period (false = the dependence run: the variant without it)
-  period:                     # once per run, earned through her: penalties during the run use L instead of T
-    mode: her_only            # her_only: she earns it (the creature adds a day); both_required: also <= max_deficit_days
-    trigger_total: 70         # checked at the end of a day with T >= this (before sleep), the first such day it is earned
-    max_missed_weeks: 1       # earned: at most this many missed relationship weeks so far...
-    no_missed_recent_weeks: 2 # ...and none in the last this many closed weeks...
-    crunch_week: 4            # ...and at least crunch_evenings evenings with her in this week (days 22-28; she was under pressure)
-    crunch_evenings: 2
-    days: 3                   # length, from the next morning
-    days_with_creature: 4     # length if the creature was looked after too (always this in both_required)
-    max_deficit_days: 2       # "looked after the creature": at most this many weighted pet-care deficit days so far
-    suspends: [efficiency, illness, strain, support]   # what uses L instead of T during the period (levers: drop illness, then support)
-
-early_warning:                # v0.6 (spec §7.9): a warning sign when L first passes this; careful policies may plan a lighter day
+early_warning:                # spec §7.9 (v0.8: follows the trend): a warning sign; careful policies may plan a lighter day
   enabled: true
-  long_above: 35              # v0.7: was 30 (with the floor at 25, 30 would fire for almost everyone)
+  rise: 8                     # fires at the end of a day when L has risen by at least this...
+  over_days: 5                # ...over the last this many days (vs. L at the end of day - 5; the starting L before day 1)
+  min_gap_days: 7             # at most once in any this many days (round 6: once, when L first passed 35)
 
 pet:
   care_hours:                 # daily care need by stage: from day -> hours/day
@@ -408,10 +394,10 @@ effects:
     morning_pages:    {category: stress, daily_relief: 1, daily_long_relief: 0.5, book_hour_relief: 3, time_daily: 0.5}
     long_walk:        {category: stress, time_sunday: 1, long_relief: 3, short_relief: 2}   # v0.6: replaces the nap habit; v0.7: a 1 h walk alone each Sunday (was 2 h)
     boundaries:       {category: stress, leisure_relief_multiplier: 1.2, daily_relief: 1, max_paid_hours: 8}
-    reading_nook:     {category: stress, shop: true, first_leisure_hour_long_relief: 0.5, price: 150}   # v0.6: replaces the standing desk; -0.5 L on days with >= 1 h of leisure; v0.7: $150 (was 80)
+    reading_nook:     {category: stress, shop: true, first_leisure_hour_long_relief: 0.5, leisure_day_short_relief: 2, price: 100}   # v0.6: replaces the standing desk; on days with >= 1 h of leisure -0.5 L and (v0.8) -2 S; v0.8: $100 (was 150)
     # her
     shared_calendar:  {category: her, crunch_evenings: [2, 4, 5]}   # (sim choice) adds Friday
-    sunday_brunch:    {category: her, half_day_hours: 2, price_per_use: 10, long_relief: 3}   # 2 h counts as a half-day; -3 L per brunch (round-4 overlay; was 25 / 2)
+    sunday_brunch:    {category: her, half_day_hours: 2, price_per_use: 10, long_relief: 3, short_relief: 3}   # 2 h counts as a half-day; per brunch -3 L (round-4 overlay) and (v0.8) -3 S that day
     quiet_company:    {category: her, book_speed: true, overlap_hours: 1, overlap_relief: 1}
     evening_walks:    {category: her, overlap_hours: 1, extra_pet_care_hours: 0.25}
     # the creature

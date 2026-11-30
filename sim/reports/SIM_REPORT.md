@@ -1,281 +1,281 @@
-# Paws & Paychecks: economy simulation report — round 6 (spec v0.7)
+# Paws & Paychecks: economy simulation report — round 7 (spec v0.8, final economy tuning round)
 
-This report covers round 6 of the economy simulation, specified in `design/SIM_BASELINE.md` §10 (v0.7).
-- **What ran:** six policies × {with effects, no effects} × {story job declinable, always taken}, plus client C's
-  urgent commission always taken. Also:
-  - stress ↔ starting-cash cycles from the v0.7 spec stress values (round 5's tuning is not the start point), then
-    the H, moving-in cost, cash re-check and CAT-price searches;
-  - the §7.10 variant: "her only", "both required" and "period off", plus four levers of the period;
-  - the failure and trap analysis with five rescue actions, plus re-runs with the support events and the early
-    warning switched off;
-  - a 49-row sensitivity sweep (plus the fixed NET reference row), with new rows for the floor and the good day;
+This report covers round 7 of the economy simulation, the last tuning round, specified in
+`design/SIM_BASELINE.md` §10 (v0.8).
+- **What ran:**
+  - six policies × {with effects, no effects} × {story job declinable, always taken}, plus client C's urgent
+    commission always taken, plus imperfect careful with the support events off (all 2,000 seeds);
+  - a seed-noise estimate, then stress ↔ starting-cash cycles from round 6's tuned values, then the H, moving-in
+    cost, cash re-check and CAT-price searches;
+  - the failure and trap analysis with five rescue actions, plus re-runs with support and the warning off;
+  - a 49-row sensitivity sweep (plus the fixed NET reference row);
   - a re-run with the recommended overlay.
-- **What's new in v0.7:**
-  - the L floor: until day 35, everyday reliefs stop at 25 and event reliefs at 15, with a drift back to 25; from
-    day 36, everyday reliefs stop at 10;
-  - the day-21 good day; payment relief −1; conversion at 40 / 0.35 / cap 3; the early warning at L > 35;
-  - client C pays the urgent commission within 5 days; moving-in cost searched in $650–1,000;
-  - the reading nook at $150 and the long walk at 1 h; L reliefs valued against the floor; the new targets.
-- **Where things live:** economy numbers in `data/economy.yaml` (tuned values carry "[tuned round 6; spec X]"),
-  the variant under `experiment` (off by default), the recommended overlay in `data/economy.recommended.yaml`.
-  Owner questions and interpretation choices are in §17.
+- **What's new in v0.8:**
+  - her crunch +3 L a day (searched within 2–3 only);
+  - the conversion threshold fixed at 40, the urgent commission fixed at 6,000 words;
+  - the noise rule: a number moves only for a gain > max(2 × noise, 0.05);
+  - Sunday brunch also −3 S; the reading nook $100 and −2 S on leisure days;
+  - the early warning follows the trend (L up ≥ 8 over 5 days, at most once a week);
+  - two support targets; a few relaxed targets.
+  - The §7.10 variant and round 6's overlay are gone.
+- **Where things live:**
+  - economy numbers: `data/economy.yaml` (round-7 moves carry "[tuned round 7; spec X]");
+  - the recommended overlay: `data/economy.recommended.yaml`;
+  - owner questions and interpretation choices: §17;
+  - the frozen economy: §18.
 
 **Headlines**
-- **The L arc is reached.** Imperfect careful holds at the floor (median L 25 on day 14), dips to 22 on day 21,
-  peaks at T 74 in week 5 and ends at L 18 (all four checkpoints met; round 5 met none). Average T is 32 (round 5:
-  12). The floor does the work: it wastes 34% of the payment relief and 38% of the calm-day relief.
-- **Endings are in their bands:** imperfect careful best 42%, good or better 79%, book 45%, parents 0%; it misses
-  the stress goal in 13% of runs (target 10–15%). The main variant meets **43 of 49** targets (round 5: 31 of 46).
-- **The week-5 resolution depends on the support events.** 95% of imperfect careful's runs reach L ≥ 40 before
-  day 36 (median day 29); 97% recover, but only 11% with the support events off (good or better 78% → 22%).
-  "She notices" fires in 95% of its runs. Support is meant to be earned and rare (DECISIONS); here it is the norm.
-- **Tuning:** starting cash **$1,300** (round 5: $1,400), **H = 57.5 h**, moving-in cost **$1,000** (in band at 43%),
-  CAT **$50**. 23 of 30 stress numbers moved, 17 of them to a guardrail edge. The search moved the conversion
-  threshold back from 40 to 60, where careful players never convert (§17 issue 2; the overlay restores 40).
-- **Misses:** S above 30 on ≥ 3 days of week 5 (48%, target ≥ 60%), ideal careful's peak (72, target 50–70), the
-  urgent commission's cost (13.1 points, target ≤ 10) and move-in gain (+5.0, just under 5), Sunday brunch (dead)
-  and the reading nook (bought in 0–1% of value-based runs).
-- **The §7.10 variant is worse than the default** at this config, and the period fires too often (69% of imperfect
-  careful's runs, target 20–40%). With the period off, good or better falls to 63% (dependence check failed).
-  Not adopted, as the spec says.
+- **47 of 51 targets met** (round 6: 43 of 49). Two of the four misses are within seed noise: the stress goal
+  missed in 9.7% of runs (band 10–15%) and 0.2975 tense evenings per run (band 0.3–1.5). The urgent commission's
+  moving-in gain is +4.6 points (≥ 5). "She notices" fires in 77% of runs (50–75%).
+- **Support no longer carries week 5.** With both support events off, imperfect careful still reaches good or better
+  in 60% of runs (target ≥ 45%; round 6's comparable test gave 22%). "She notices" fires in 77% of its runs (round 6:
+  95%).
+- **The search barely moved:** three stress numbers in three cycles, each with a clear gain (busy-day threshold
+  12 → 11, the runway-low load +1 → +4, the creature's comfort −16 → −4 L). Starting cash went back to **$1,400**.
+  H = 57.5 h, moving-in $1,000 and CAT $50 are unchanged. The noise rule kept 28 candidate moves that would have been
+  noise.
+- **The L arc holds** (all four checkpoints): L 25 on day 14, 22 on day 21, peak T 74 in week 5, L 14 on day 42.
+- **The early warning now separates players** (careful ~1.6 warnings per run, first on day 26; the grinder ~4, first
+  on day 4), but responding to it changes no ending (≤ 1 point).
+- **The brunch and the nook are back:** the nook is bought in 100% of value-based runs (round 6: 0%), and brunch is
+  picked 20% (9%). No dead effects.
+- **Recommended overlay (owner decision):** stricter *earned* conditions for the support events (a §7.9 design value).
+  It meets 49 of the 50 comparable targets (tuned config: 46). Only the moving-in gain stays missed.
 
-Reproduce with `python -m sim.run --all` (2,000 seeds per policy and variant; deterministic per (config, policy, seed)). Earlier rounds: `SIM_REPORT_round1.md`, `SIM_REPORT_round2.md`, `SIM_REPORT_round3.md`, `SIM_REPORT_round4.md`, `SIM_REPORT_round5.md`.
+Reproduce with `python -m sim.run --all` (2,000 seeds per policy and variant; deterministic per (config, policy, seed)). Earlier rounds: `SIM_REPORT_round1.md`, `SIM_REPORT_round2.md`, `SIM_REPORT_round3.md`, `SIM_REPORT_round4.md`, `SIM_REPORT_round5.md`, `SIM_REPORT_round6.md`.
 
-Sections: 1 Tuning · 2 Endings and money tiers · 3 Stress · 4 The L arc with the floor · 5 Week 5 · 6 Moving in ·
-7 The §7.10 variant · 8 Money, stress, time · 9 Acceptance targets · 10 Cash charts · 11 Effects · 12 Clients,
-story job, slips · 13 Failure and traps · 14 Sensitivity · 15 Comparison with round 5 · 16 Recommended changes
-and re-run · 17 Open issues
+Sections: 1 Tuning · 2 Endings and money tiers · 3 Stress · 4 The L arc and the early warning · 5 Support ·
+6 Week 5 · 7 Moving in · 8 Money, stress, time · 9 Acceptance targets · 10 Cash charts · 11 Effects · 12 Clients,
+story job, slips · 13 Failure and traps · 14 Sensitivity · 15 Comparison with round 6 · 16 Recommended changes
+and re-run · 17 Open issues · 18 Freeze summary
 
 ## 1. Tuning: stress and cash (alternating), H, moving-in cost, cash re-check, CAT price
 
-- **Starting cash (after day-1 rent): $1,300** (after the cycles and the tie-break: $1,300).
+- **Starting cash (after day-1 rent): $1,400** (after the cycles and the tie-break: $1,400).
 - **Book: H = 57.5 hours** of hard chapters left (±5% per run: 54.6–60.4 h). With a whole book of 215 h (sim choice), the implied starting progress is **73%**.
 - **Moving-in cost: $1,000** (searched $650–1,000, step $50).
 - **CAT tool: $50/week.**
-- **Stress/cash cycles: 3**; stopped because a cycle repeated a cash value seen before (tie-break applied); the stress numbers are the last cycle's. Cash values seen: $1,400, $1,300, $1,300, $1,300. **Tie-break** (§10.3: more §9.3 ending targets met in the last cash search; tied, the lower cash): **$1,300**.
+- **Stress/cash cycles: 3**; stopped because the cash choice and every stress number repeated (stable; no tie-break needed). Cash values seen: $1,300, $1,400, $1,400, $1,400. **Tie-break** (§10.3: more §9.3 ending targets met in the last cash search; tied, the lower cash): **$1,400**.
 
-Order (§10.3): stress search ↔ starting-cash search (at most 3 cycles, tie-break) → H → moving-in cost → starting cash again → CAT price. Stress numbers start from the v0.7 spec values (§7.1), not round 5's.
+Order (§10.3): noise estimate → stress search ↔ starting-cash search (at most 3 cycles, tie-break) → H → moving-in cost → starting cash again → CAT price. v0.8: the stress numbers start from round 6's tuned values (all inside the guardrails), except the ones v0.8 fixes or resets: her crunch load starts at 3 and is searched only within 2–3; the conversion threshold (40) and the urgent commission (6,000 words) are fixed and not searched.
 
-**Stress search.** One coordinate pass per cycle: each parameter in turn, in §7.6's suggested order, over the values listed, with the others fixed, at the cycle's current starting cash. **Guardrails:** every value tried is within ½×–2× its spec value (the week-5 event sizes within their listed ranges), and no relief is 0 (checked by a unit test). Each point runs imperfect careful, ideal careful, book-heavy and grinder, with effects and the story job declinable, 600 seeds. A value is chosen by the smallest total distance to the §7.6 targets **plus the §9.3 ending rows of imperfect careful, ideal careful and book-heavy** (shares in points of 100%, stress levels in points of 100, days at T = 100 in points of 42), then by targets met, then by closeness to the current value. The trap check (§7.6, last row) needs the rescue runs and is checked only in §8.
+**Noise rule (§10.3, v0.8).** At the starting config, the stress-search score (total distance) on seeds 0–999 is **0.267** and on seeds 1,000–1,999 **0.272**: seed noise **0.005**. A searched number moves only if its best value lowers the distance by more than max(2 × noise, 0.05) = **0.050**; otherwise it keeps its current value. Every search point is run on the first set's seeds, so the comparison between points uses common random numbers (their differences are less noisy than the independent-set estimate, so the rule is conservative).
+
+**Stress search.** One coordinate pass per cycle: each parameter in turn, in §7.6's suggested order, over the values listed, with the others fixed, at the cycle's current starting cash. **Guardrails:** every value tried is within ½×–2× its spec value (the week-5 event sizes within their listed ranges), and no relief is 0 (checked by a unit test). Each point runs imperfect careful, ideal careful, book-heavy, grinder and (v0.8, for the support target) imperfect careful with support off, with effects and the story job declinable, 1,000 seeds. A value is chosen by the smallest total distance to the §7.6 targets **plus the §9.3 ending rows of imperfect careful, ideal careful and book-heavy** (shares in points of 100%, stress levels in points of 100, days at T = 100 in points of 42), then by targets met, then by closeness to the current value, and then the noise rule decides whether it moves. The trap check (§7.6) needs the rescue runs and is checked only in §9.
 
 **Cash search.** 800–2,400 in steps of 100; each point runs the five player policies, 2,000 seeds. Scored on the §9.3 rows except book-finish (H sets those), plus imperfect careful's low-point target: most met, then smallest distance, then lower cash.
 
-### Cycle 1: stress pass at $1,400, then cash → $1,300
+### Cycle 1: stress pass at $1,300, then cash → $1,400
 
-Stress parameters moved in this pass: `words`, `extra_care_hours`, `broken_night_hours`, `busy_day_threshold`, `busy_day_hour`, `threshold`, `daily_cap`, `sleep_recovery_short`, `exhausted_sleep_extra`, `runway_low`, `runway_very_low`, `rent_due`, `her_crunch_day`, `payment_arrives`, `book_milestone`, `good_day`, `relief_evening`, `short_relief`, `short_relief`, `tense_chance`, `pet_extra_hours`.
+Stress parameters moved in this pass: `busy_day_threshold`, `runway_low`.
 
-| Parameter | Before | Chosen | Values tried | §7.6 met | §7.6 + endings met | Distance |
-|---|---|---|---|---|---|---|
-| `week5.urgent_commission.words` | 4000 | **6000** (moved) | 3000, 4000, 5000, 6000 | 7/15 | 12/25 | 1.183 |
-| `week5.illness.extra_care_hours` | 2 | **3** (moved) | 1, 1.5, 2, 2.5, 3 | 7/15 | 13/25 | 0.995 |
-| `week5.illness.broken_night_hours` | 2 | **4** (moved) | 1, 2, 3, 4 | 8/15 | 15/25 | 0.812 |
-| `stress.short.busy_day_threshold` | 13 | **11** (moved) | 11, 12, 13, 14, 15 | 8/15 | 15/25 | 0.792 |
-| `stress.short.busy_day_hour` | 1 | **2** (moved) | 0.5, 1, 1.5, 2 | 8/15 | 15/25 | 0.658 |
-| `stress.conversion.threshold` | 40 | **60** (moved) | 30, 35, 40, 45, 50, 60 | 8/15 | 15/25 | 0.648 |
-| `stress.conversion.share` | 0.35 | **0.35** | 0.2, 0.25, 0.35, 0.5, 0.7 | 8/15 | 15/25 | 0.648 |
-| `stress.conversion.daily_cap` | 3 | **1.5** (moved) | 1.5, 2, 3, 4, 6 | 8/15 | 15/25 | 0.604 |
-| `stress.short.sleep_recovery_full` | 0.3 | **0.3** | 0.15, 0.2, 0.3, 0.4, 0.5 | 8/15 | 15/25 | 0.604 |
-| `stress.short.sleep_recovery_short` | 0.15 | **0.25** (moved) | 0.1, 0.15, 0.2, 0.25, 0.3 | 8/15 | 15/25 | 0.445 |
-| `stress.short.exhausted_sleep_extra` | 0.15 | **0.3** (moved) | 0.075, 0.1, 0.15, 0.2, 0.3 | 8/15 | 15/25 | 0.421 |
-| `stress.long.runway_low` | 2 | **1** (moved) | 1, 1.5, 2, 3, 4 | 9/15 | 16/25 | 0.406 |
-| `stress.long.runway_very_low` | 2 | **4** (moved) | 1, 2, 3, 4 | 9/15 | 16/25 | 0.397 |
-| `stress.long.rent_due` | 2 | **4** (moved) | 1, 2, 3, 4 | 9/15 | 16/25 | 0.374 |
-| `stress.long.her_crunch_day` | 2 | **4** (moved) | 1, 1.5, 2, 3, 4 | 8/15 | 17/25 | 0.343 |
-| `stress.long.payment_arrives` | -1 | **-1.5** (moved) | -2, -1.5, -1, -0.75, -0.5 | 9/15 | 17/25 | 0.331 |
-| `stress.long.book_milestone` | -8 | **-6** (moved) | -16, -12, -8, -6, -4 | 10/15 | 19/25 | 0.292 |
-| `stress.long.good_day` | -6 | **-3** (moved) | -12, -9, -6, -4.5, -3 | 9/15 | 18/25 | 0.279 |
-| `stress.long.her_good_week` | -1.5 | **-1.5** | -3, -2, -1.5, -1, -0.75 | 9/15 | 18/25 | 0.279 |
-| `stress.long.calm_day` | -1 | **-1** | -2, -1.5, -1, -0.5 | 9/15 | 18/25 | 0.279 |
-| `stress.long.relief_evening` | -3 | **-6** (moved) | -6, -4.5, -3, -1.5 | 10/15 | 19/25 | 0.268 |
-| `stress.floor.drift_per_day` | 1 | **1** | 0.5, 1, 1.5, 2 | 10/15 | 19/25 | 0.268 |
-| `support.she_notices.long_relief` | 12 | **12** | 6, 9, 12, 18, 24 | 10/15 | 19/25 | 0.268 |
-| `support.she_notices.short_relief` | 10 | **5** (moved) | 5, 10, 15, 20 | 10/15 | 19/25 | 0.225 |
-| `support.creature_comforts.long_relief` | 8 | **8** | 4, 6, 8, 12, 16 | 10/15 | 19/25 | 0.225 |
-| `support.creature_comforts.short_relief` | 5 | **2.5** (moved) | 2.5, 5, 7.5, 10 | 10/15 | 19/25 | 0.198 |
-| `strain.tiers.0.tense_chance` | 0.25 | **0.35** (moved) | 0.15, 0.25, 0.35, 0.5 | 10/15 | 19/25 | 0.197 |
-| `strain.tiers.1.tense_chance` | 0.4 | **0.4** | 0.25, 0.4, 0.55, 0.7 | 10/15 | 19/25 | 0.197 |
-| `strain.tiers.0.pet_extra_hours` | 0.25 | **0.25** | 0.125, 0.25, 0.5 | 10/15 | 19/25 | 0.197 |
-| `strain.tiers.1.pet_extra_hours` | 0.5 | **0.25** (moved) | 0.25, 0.5, 0.75, 1 | 11/15 | 20/25 | 0.197 |
+| Parameter | Before | Chosen | Values tried | Best value (gain needed > 0.050) | Gain of best | §7.6 met | §7.6 + endings met | Distance |
+|---|---|---|---|---|---|---|---|---|
+| `stress.long.her_crunch_day` | 3 | **3** | 2, 2.5, 3 | - | 0.000 | 13/17 | 21/27 | 0.267 |
+| `week5.illness.extra_care_hours` | 3 | **3** | 1, 1.5, 2, 2.5, 3 | - | 0.000 | 13/17 | 21/27 | 0.267 |
+| `week5.illness.broken_night_hours` | 4 | **4** | 1, 2, 3, 4 | - | 0.000 | 13/17 | 21/27 | 0.267 |
+| `stress.short.busy_day_threshold` | 12 | **11** (moved) | 11, 12, 13, 14, 15 | 11: moved | 0.089 | 14/17 | 22/27 | 0.178 |
+| `stress.short.busy_day_hour` | 2 | **2** | 0.5, 1, 1.5, 2 | - | 0.000 | 14/17 | 22/27 | 0.178 |
+| `stress.conversion.share` | 0.35 | **0.35** | 0.2, 0.25, 0.35, 0.5, 0.7 | 0.5: kept (within noise) | 0.001 | 14/17 | 22/27 | 0.178 |
+| `stress.conversion.daily_cap` | 1.5 | **1.5** | 1.5, 2, 3, 4, 6 | 6: kept (within noise) | 0.011 | 14/17 | 22/27 | 0.178 |
+| `stress.short.sleep_recovery_full` | 0.3 | **0.3** | 0.15, 0.2, 0.3, 0.4, 0.5 | 0.15: kept (within noise) | 0.000 | 14/17 | 22/27 | 0.178 |
+| `stress.short.sleep_recovery_short` | 0.25 | **0.25** | 0.1, 0.15, 0.2, 0.25, 0.3 | - | 0.000 | 14/17 | 22/27 | 0.178 |
+| `stress.short.exhausted_sleep_extra` | 0.3 | **0.3** | 0.075, 0.1, 0.15, 0.2, 0.3 | - | 0.000 | 14/17 | 22/27 | 0.178 |
+| `stress.long.runway_low` | 1 | **4** (moved) | 1, 1.5, 2, 3, 4 | 4: moved | 0.085 | 14/17 | 22/27 | 0.093 |
+| `stress.long.runway_very_low` | 2 | **2** | 1, 2, 3, 4 | 1: kept (within noise) | 0.010 | 14/17 | 22/27 | 0.093 |
+| `stress.long.rent_due` | 4 | **4** | 1, 2, 3, 4 | - | 0.000 | 14/17 | 22/27 | 0.093 |
+| `stress.long.payment_arrives` | -1.5 | **-1.5** | -2, -1.5, -1, -0.75, -0.5 | - | 0.000 | 14/17 | 22/27 | 0.093 |
+| `stress.long.book_milestone` | -4 | **-4** | -16, -12, -8, -6, -4 | - | 0.000 | 14/17 | 22/27 | 0.093 |
+| `stress.long.good_day` | -3 | **-3** | -12, -9, -6, -4.5, -3 | -6: kept (within noise) | 0.002 | 14/17 | 22/27 | 0.093 |
+| `stress.long.her_good_week` | -0.75 | **-0.75** | -3, -2, -1.5, -1, -0.75 | -1.5: kept (within noise) | 0.000 | 14/17 | 22/27 | 0.093 |
+| `stress.long.calm_day` | -1 | **-1** | -2, -1.5, -1, -0.5 | - | 0.000 | 14/17 | 22/27 | 0.093 |
+| `stress.long.relief_evening` | -4.5 | **-4.5** | -6, -4.5, -3, -1.5 | - | 0.000 | 14/17 | 22/27 | 0.093 |
+| `stress.floor.drift_per_day` | 1 | **1** | 0.5, 1, 1.5, 2 | - | 0.000 | 14/17 | 22/27 | 0.093 |
+| `support.she_notices.long_relief` | 12 | **12** | 6, 9, 12, 18, 24 | - | 0.000 | 14/17 | 22/27 | 0.093 |
+| `support.she_notices.short_relief` | 5 | **5** | 5, 10, 15, 20 | - | 0.000 | 14/17 | 22/27 | 0.093 |
+| `support.creature_comforts.long_relief` | 16 | **16** | 4, 6, 8, 12, 16 | 12: kept (within noise) | 0.005 | 14/17 | 22/27 | 0.093 |
+| `support.creature_comforts.short_relief` | 2.5 | **2.5** | 2.5, 5, 7.5, 10 | 5: kept (within noise) | 0.001 | 14/17 | 22/27 | 0.093 |
+| `strain.tiers.0.tense_chance` | 0.5 | **0.5** | 0.15, 0.25, 0.35, 0.5 | - | 0.000 | 14/17 | 22/27 | 0.093 |
+| `strain.tiers.1.tense_chance` | 0.7 | **0.7** | 0.25, 0.4, 0.55, 0.7 | - | 0.000 | 14/17 | 22/27 | 0.093 |
+| `strain.tiers.0.pet_extra_hours` | 0.25 | **0.25** | 0.125, 0.25, 0.5 | - | 0.000 | 14/17 | 22/27 | 0.093 |
+| `strain.tiers.1.pet_extra_hours` | 0.25 | **0.25** | 0.25, 0.5, 0.75, 1 | - | 0.000 | 14/17 | 22/27 | 0.093 |
 
 <details><summary>Cash search, cycle 1</summary>
 
 | Start cash | Imp. careful parents (<=8%) | Imp. careful best (35-45%) | Imp. careful good+ (70-80%) | Imp. careful low d28-35 (>=60%) | Ideal careful parents (<=2%) | Book-heavy best (45-55%) | Book-heavy good (<=2%) | Book-heavy parents/poor (15-30%) | Grinder parents (<=5%) | Careless parents/poor (>=60%) | Met | Distance |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 800 | 2% | 26% | 50% | 70% | 1% | 8% | 0% | 60% | 48% | 96% | 9/15 | 1.634 |
-| 900 | 1% | 29% | 57% | 63% | 1% | 14% | 0% | 49% | 28% | 95% | 9/15 | 1.091 |
-| 1,000 | 0% | 34% | 64% | 64% | 0% | 19% | 0% | 38% | 16% | 93% | 9/15 | 0.658 |
-| 1,100 | 0% | 35% | 68% | 65% | 0% | 27% | 0% | 30% | 7% | 92% | 10/15 | 0.297 |
-| 1,200 | 0% | 37% | 71% | 65% | 0% | 37% | 0% | 24% | 3% | 89% | 13/15 | 0.110 |
-| 1,300 **(chosen)** | 0% | 38% | 73% | 63% | 0% | 46% | 0% | 18% | 1% | 87% | 15/15 | 0.000 |
-| 1,400 | 0% | 40% | 76% | 63% | 0% | 55% | 0% | 12% | 0% | 84% | 13/15 | 0.028 |
-| 1,500 | 0% | 41% | 78% | 63% | 0% | 64% | 0% | 9% | 0% | 80% | 13/15 | 0.150 |
-| 1,600 | 0% | 42% | 80% | 63% | 0% | 72% | 0% | 6% | 0% | 75% | 13/15 | 0.253 |
-| 1,700 | 0% | 43% | 81% | 62% | 0% | 77% | 0% | 4% | 0% | 68% | 11/15 | 0.389 |
-| 1,800 | 0% | 44% | 82% | 61% | 0% | 84% | 0% | 2% | 0% | 62% | 11/15 | 0.527 |
-| 1,900 | 0% | 44% | 82% | 61% | 0% | 89% | 0% | 1% | 0% | 56% | 10/15 | 0.680 |
-| 2,000 | 0% | 45% | 83% | 60% | 0% | 92% | 0% | 1% | 0% | 48% | 8/15 | 0.839 |
-| 2,100 | 0% | 46% | 83% | 58% | 0% | 94% | 0% | 1% | 0% | 41% | 8/15 | 0.977 |
-| 2,200 | 0% | 46% | 83% | 57% | 0% | 95% | 0% | 1% | 0% | 35% | 8/15 | 1.100 |
-| 2,300 | 0% | 46% | 84% | 56% | 0% | 97% | 0% | 0% | 0% | 29% | 8/15 | 1.237 |
-| 2,400 | 0% | 46% | 84% | 54% | 0% | 97% | 0% | 0% | 0% | 23% | 8/15 | 1.330 |
+| 800 | 4% | 21% | 44% | 70% | 3% | 5% | 0% | 70% | 42% | 96% | 8/15 | 1.853 |
+| 900 | 2% | 24% | 49% | 68% | 1% | 8% | 0% | 59% | 34% | 94% | 9/15 | 1.463 |
+| 1,000 | 1% | 31% | 62% | 63% | 1% | 17% | 0% | 47% | 20% | 92% | 9/15 | 0.902 |
+| 1,100 | 0% | 36% | 69% | 64% | 0% | 23% | 0% | 38% | 11% | 91% | 10/15 | 0.504 |
+| 1,200 | 0% | 39% | 73% | 66% | 0% | 31% | 0% | 29% | 6% | 88% | 12/15 | 0.244 |
+| 1,300 | 0% | 41% | 79% | 65% | 0% | 41% | 0% | 23% | 3% | 85% | 13/15 | 0.070 |
+| 1,400 **(chosen)** | 0% | 43% | 81% | 63% | 0% | 51% | 0% | 17% | 2% | 81% | 14/15 | 0.012 |
+| 1,500 | 0% | 43% | 83% | 64% | 0% | 59% | 0% | 12% | 1% | 77% | 12/15 | 0.095 |
+| 1,600 | 0% | 45% | 84% | 64% | 0% | 67% | 0% | 8% | 0% | 72% | 12/15 | 0.224 |
+| 1,700 | 0% | 45% | 84% | 63% | 0% | 74% | 0% | 6% | 0% | 64% | 11/15 | 0.324 |
+| 1,800 | 0% | 46% | 85% | 63% | 0% | 80% | 0% | 4% | 0% | 58% | 9/15 | 0.475 |
+| 1,900 | 0% | 46% | 85% | 62% | 0% | 85% | 0% | 2% | 0% | 51% | 9/15 | 0.658 |
+| 2,000 | 0% | 45% | 84% | 61% | 0% | 90% | 0% | 1% | 0% | 43% | 9/15 | 0.837 |
+| 2,100 | 0% | 46% | 84% | 60% | 0% | 92% | 0% | 1% | 0% | 36% | 8/15 | 0.971 |
+| 2,200 | 0% | 46% | 84% | 59% | 0% | 95% | 0% | 1% | 0% | 31% | 8/15 | 1.096 |
+| 2,300 | 0% | 47% | 84% | 58% | 0% | 96% | 0% | 0% | 0% | 25% | 8/15 | 1.218 |
+| 2,400 | 0% | 47% | 84% | 56% | 0% | 97% | 0% | 0% | 0% | 20% | 8/15 | 1.340 |
 
 </details>
 
-### Cycle 2: stress pass at $1,300, then cash → $1,300
+### Cycle 2: stress pass at $1,400, then cash → $1,400
 
-Stress parameters moved in this pass: `words`, `busy_day_threshold`, `sleep_recovery_full`, `book_milestone`, `good_day`, `long_relief`, `tense_chance`.
+Stress parameters moved in this pass: `long_relief`.
 
-| Parameter | Before | Chosen | Values tried | §7.6 met | §7.6 + endings met | Distance |
-|---|---|---|---|---|---|---|
-| `week5.urgent_commission.words` | 6000 | **5000** (moved) | 3000, 4000, 5000, 6000 | 10/15 | 19/25 | 0.238 |
-| `week5.illness.extra_care_hours` | 3 | **3** | 1, 1.5, 2, 2.5, 3 | 10/15 | 19/25 | 0.238 |
-| `week5.illness.broken_night_hours` | 4 | **4** | 1, 2, 3, 4 | 10/15 | 19/25 | 0.238 |
-| `stress.short.busy_day_threshold` | 11 | **12** (moved) | 11, 12, 13, 14, 15 | 11/15 | 20/25 | 0.216 |
-| `stress.short.busy_day_hour` | 2 | **2** | 0.5, 1, 1.5, 2 | 11/15 | 20/25 | 0.216 |
-| `stress.conversion.threshold` | 60 | **60** | 30, 35, 40, 45, 50, 60 | 11/15 | 20/25 | 0.216 |
-| `stress.conversion.share` | 0.35 | **0.35** | 0.2, 0.25, 0.35, 0.5, 0.7 | 11/15 | 20/25 | 0.216 |
-| `stress.conversion.daily_cap` | 1.5 | **1.5** | 1.5, 2, 3, 4, 6 | 11/15 | 20/25 | 0.216 |
-| `stress.short.sleep_recovery_full` | 0.3 | **0.15** (moved) | 0.15, 0.2, 0.3, 0.4, 0.5 | 11/15 | 20/25 | 0.211 |
-| `stress.short.sleep_recovery_short` | 0.25 | **0.25** | 0.1, 0.15, 0.2, 0.25, 0.3 | 11/15 | 20/25 | 0.211 |
-| `stress.short.exhausted_sleep_extra` | 0.3 | **0.3** | 0.075, 0.1, 0.15, 0.2, 0.3 | 11/15 | 20/25 | 0.211 |
-| `stress.long.runway_low` | 1 | **1** | 1, 1.5, 2, 3, 4 | 11/15 | 20/25 | 0.211 |
-| `stress.long.runway_very_low` | 4 | **4** | 1, 2, 3, 4 | 11/15 | 20/25 | 0.211 |
-| `stress.long.rent_due` | 4 | **4** | 1, 2, 3, 4 | 11/15 | 20/25 | 0.211 |
-| `stress.long.her_crunch_day` | 4 | **4** | 1, 1.5, 2, 3, 4 | 11/15 | 20/25 | 0.211 |
-| `stress.long.payment_arrives` | -1.5 | **-1.5** | -2, -1.5, -1, -0.75, -0.5 | 11/15 | 20/25 | 0.211 |
-| `stress.long.book_milestone` | -6 | **-4** (moved) | -16, -12, -8, -6, -4 | 10/15 | 19/25 | 0.203 |
-| `stress.long.good_day` | -3 | **-4.5** (moved) | -12, -9, -6, -4.5, -3 | 11/15 | 20/25 | 0.203 |
-| `stress.long.her_good_week` | -1.5 | **-1.5** | -3, -2, -1.5, -1, -0.75 | 11/15 | 20/25 | 0.203 |
-| `stress.long.calm_day` | -1 | **-1** | -2, -1.5, -1, -0.5 | 11/15 | 20/25 | 0.203 |
-| `stress.long.relief_evening` | -6 | **-6** | -6, -4.5, -3, -1.5 | 11/15 | 20/25 | 0.203 |
-| `stress.floor.drift_per_day` | 1 | **1** | 0.5, 1, 1.5, 2 | 11/15 | 20/25 | 0.203 |
-| `support.she_notices.long_relief` | 12 | **12** | 6, 9, 12, 18, 24 | 11/15 | 20/25 | 0.203 |
-| `support.she_notices.short_relief` | 5 | **5** | 5, 10, 15, 20 | 11/15 | 20/25 | 0.203 |
-| `support.creature_comforts.long_relief` | 8 | **12** (moved) | 4, 6, 8, 12, 16 | 11/15 | 20/25 | 0.202 |
-| `support.creature_comforts.short_relief` | 2.5 | **2.5** | 2.5, 5, 7.5, 10 | 11/15 | 20/25 | 0.202 |
-| `strain.tiers.0.tense_chance` | 0.35 | **0.35** | 0.15, 0.25, 0.35, 0.5 | 11/15 | 20/25 | 0.202 |
-| `strain.tiers.1.tense_chance` | 0.4 | **0.55** (moved) | 0.25, 0.4, 0.55, 0.7 | 11/15 | 20/25 | 0.198 |
-| `strain.tiers.0.pet_extra_hours` | 0.25 | **0.25** | 0.125, 0.25, 0.5 | 11/15 | 20/25 | 0.198 |
-| `strain.tiers.1.pet_extra_hours` | 0.25 | **0.25** | 0.25, 0.5, 0.75, 1 | 11/15 | 20/25 | 0.198 |
+| Parameter | Before | Chosen | Values tried | Best value (gain needed > 0.050) | Gain of best | §7.6 met | §7.6 + endings met | Distance |
+|---|---|---|---|---|---|---|---|---|
+| `stress.long.her_crunch_day` | 3 | **3** | 2, 2.5, 3 | - | 0.000 | 13/17 | 22/27 | 0.088 |
+| `week5.illness.extra_care_hours` | 3 | **3** | 1, 1.5, 2, 2.5, 3 | - | 0.000 | 13/17 | 22/27 | 0.088 |
+| `week5.illness.broken_night_hours` | 4 | **4** | 1, 2, 3, 4 | - | 0.000 | 13/17 | 22/27 | 0.088 |
+| `stress.short.busy_day_threshold` | 11 | **11** | 11, 12, 13, 14, 15 | - | 0.000 | 13/17 | 22/27 | 0.088 |
+| `stress.short.busy_day_hour` | 2 | **2** | 0.5, 1, 1.5, 2 | - | 0.000 | 13/17 | 22/27 | 0.088 |
+| `stress.conversion.share` | 0.35 | **0.35** | 0.2, 0.25, 0.35, 0.5, 0.7 | 0.7: kept (within noise) | 0.001 | 13/17 | 22/27 | 0.088 |
+| `stress.conversion.daily_cap` | 1.5 | **1.5** | 1.5, 2, 3, 4, 6 | 3: kept (within noise) | 0.008 | 13/17 | 22/27 | 0.088 |
+| `stress.short.sleep_recovery_full` | 0.3 | **0.3** | 0.15, 0.2, 0.3, 0.4, 0.5 | 0.15: kept (within noise) | 0.002 | 13/17 | 22/27 | 0.088 |
+| `stress.short.sleep_recovery_short` | 0.25 | **0.25** | 0.1, 0.15, 0.2, 0.25, 0.3 | - | 0.000 | 13/17 | 22/27 | 0.088 |
+| `stress.short.exhausted_sleep_extra` | 0.3 | **0.3** | 0.075, 0.1, 0.15, 0.2, 0.3 | - | 0.000 | 13/17 | 22/27 | 0.088 |
+| `stress.long.runway_low` | 4 | **4** | 1, 1.5, 2, 3, 4 | - | 0.000 | 13/17 | 22/27 | 0.088 |
+| `stress.long.runway_very_low` | 2 | **2** | 1, 2, 3, 4 | 4: kept (within noise) | 0.024 | 13/17 | 22/27 | 0.088 |
+| `stress.long.rent_due` | 4 | **4** | 1, 2, 3, 4 | - | 0.000 | 13/17 | 22/27 | 0.088 |
+| `stress.long.payment_arrives` | -1.5 | **-1.5** | -2, -1.5, -1, -0.75, -0.5 | -1: kept (within noise) | 0.008 | 13/17 | 22/27 | 0.088 |
+| `stress.long.book_milestone` | -4 | **-4** | -16, -12, -8, -6, -4 | - | 0.000 | 13/17 | 22/27 | 0.088 |
+| `stress.long.good_day` | -3 | **-3** | -12, -9, -6, -4.5, -3 | -4.5: kept (within noise) | 0.003 | 13/17 | 22/27 | 0.088 |
+| `stress.long.her_good_week` | -0.75 | **-0.75** | -3, -2, -1.5, -1, -0.75 | - | 0.000 | 13/17 | 22/27 | 0.088 |
+| `stress.long.calm_day` | -1 | **-1** | -2, -1.5, -1, -0.5 | - | 0.000 | 13/17 | 22/27 | 0.088 |
+| `stress.long.relief_evening` | -4.5 | **-4.5** | -6, -4.5, -3, -1.5 | -1.5: kept (within noise) | 0.016 | 13/17 | 22/27 | 0.088 |
+| `stress.floor.drift_per_day` | 1 | **1** | 0.5, 1, 1.5, 2 | 1.5: kept (within noise) | 0.006 | 13/17 | 22/27 | 0.088 |
+| `support.she_notices.long_relief` | 12 | **12** | 6, 9, 12, 18, 24 | 6: kept (within noise) | 0.044 | 13/17 | 22/27 | 0.088 |
+| `support.she_notices.short_relief` | 5 | **5** | 5, 10, 15, 20 | - | 0.000 | 13/17 | 22/27 | 0.088 |
+| `support.creature_comforts.long_relief` | 16 | **4** (moved) | 4, 6, 8, 12, 16 | 4: moved | 0.071 | 15/17 | 25/27 | 0.017 |
+| `support.creature_comforts.short_relief` | 2.5 | **2.5** | 2.5, 5, 7.5, 10 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `strain.tiers.0.tense_chance` | 0.5 | **0.5** | 0.15, 0.25, 0.35, 0.5 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `strain.tiers.1.tense_chance` | 0.7 | **0.7** | 0.25, 0.4, 0.55, 0.7 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `strain.tiers.0.pet_extra_hours` | 0.25 | **0.25** | 0.125, 0.25, 0.5 | 0.5: kept (within noise) | 0.005 | 15/17 | 25/27 | 0.017 |
+| `strain.tiers.1.pet_extra_hours` | 0.25 | **0.25** | 0.25, 0.5, 0.75, 1 | 0.75: kept (within noise) | 0.005 | 15/17 | 25/27 | 0.017 |
 
 <details><summary>Cash search, cycle 2</summary>
 
 | Start cash | Imp. careful parents (<=8%) | Imp. careful best (35-45%) | Imp. careful good+ (70-80%) | Imp. careful low d28-35 (>=60%) | Ideal careful parents (<=2%) | Book-heavy best (45-55%) | Book-heavy good (<=2%) | Book-heavy parents/poor (15-30%) | Grinder parents (<=5%) | Careless parents/poor (>=60%) | Met | Distance |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 800 | 1% | 29% | 57% | 70% | 1% | 9% | 0% | 55% | 36% | 96% | 9/15 | 1.336 |
-| 900 | 1% | 33% | 63% | 63% | 0% | 17% | 0% | 44% | 20% | 95% | 9/15 | 0.844 |
-| 1,000 | 0% | 37% | 70% | 64% | 0% | 23% | 0% | 33% | 9% | 93% | 10/15 | 0.427 |
-| 1,100 | 0% | 39% | 74% | 65% | 0% | 32% | 0% | 26% | 4% | 92% | 13/15 | 0.204 |
-| 1,200 | 0% | 41% | 77% | 64% | 0% | 41% | 0% | 19% | 2% | 90% | 13/15 | 0.064 |
-| 1,300 **(chosen)** | 0% | 41% | 78% | 64% | 0% | 51% | 0% | 14% | 1% | 88% | 14/15 | 0.009 |
-| 1,400 | 0% | 42% | 80% | 63% | 0% | 60% | 0% | 10% | 0% | 84% | 12/15 | 0.109 |
-| 1,500 | 0% | 44% | 81% | 64% | 0% | 69% | 0% | 6% | 0% | 80% | 12/15 | 0.232 |
-| 1,600 | 0% | 44% | 82% | 63% | 0% | 77% | 0% | 4% | 0% | 76% | 12/15 | 0.346 |
-| 1,700 | 0% | 44% | 84% | 62% | 0% | 82% | 0% | 3% | 0% | 69% | 11/15 | 0.479 |
-| 1,800 | 0% | 45% | 85% | 62% | 0% | 87% | 0% | 2% | 0% | 62% | 11/15 | 0.592 |
-| 1,900 | 0% | 45% | 85% | 61% | 0% | 91% | 0% | 2% | 0% | 56% | 10/15 | 0.722 |
-| 2,000 | 0% | 45% | 85% | 59% | 0% | 94% | 0% | 1% | 0% | 48% | 9/15 | 0.876 |
-| 2,100 | 0% | 45% | 85% | 58% | 0% | 95% | 0% | 1% | 0% | 41% | 9/15 | 1.021 |
-| 2,200 | 0% | 45% | 85% | 56% | 0% | 97% | 0% | 0% | 0% | 36% | 8/15 | 1.149 |
-| 2,300 | 0% | 46% | 86% | 55% | 0% | 98% | 0% | 0% | 0% | 30% | 8/15 | 1.277 |
-| 2,400 | 0% | 45% | 86% | 53% | 0% | 98% | 0% | 0% | 0% | 24% | 8/15 | 1.368 |
+| 800 | 4% | 20% | 39% | 70% | 3% | 4% | 0% | 72% | 46% | 96% | 8/15 | 1.960 |
+| 900 | 2% | 23% | 47% | 68% | 1% | 7% | 0% | 60% | 35% | 94% | 9/15 | 1.517 |
+| 1,000 | 1% | 29% | 59% | 63% | 1% | 14% | 0% | 49% | 21% | 93% | 9/15 | 0.997 |
+| 1,100 | 0% | 33% | 65% | 64% | 0% | 20% | 0% | 39% | 12% | 91% | 9/15 | 0.608 |
+| 1,200 | 0% | 37% | 71% | 66% | 0% | 29% | 0% | 31% | 6% | 88% | 11/15 | 0.278 |
+| 1,300 | 0% | 39% | 75% | 65% | 0% | 38% | 0% | 24% | 3% | 85% | 13/15 | 0.092 |
+| 1,400 **(chosen)** | 0% | 41% | 79% | 63% | 0% | 48% | 0% | 17% | 2% | 81% | 15/15 | 0.000 |
+| 1,500 | 0% | 41% | 80% | 64% | 0% | 58% | 0% | 12% | 1% | 77% | 12/15 | 0.051 |
+| 1,600 | 0% | 43% | 81% | 64% | 0% | 66% | 0% | 8% | 0% | 72% | 12/15 | 0.191 |
+| 1,700 | 0% | 44% | 83% | 63% | 0% | 73% | 0% | 6% | 0% | 64% | 12/15 | 0.299 |
+| 1,800 | 0% | 45% | 84% | 63% | 0% | 79% | 0% | 4% | 0% | 58% | 10/15 | 0.449 |
+| 1,900 | 0% | 45% | 84% | 62% | 0% | 84% | 0% | 2% | 0% | 51% | 9/15 | 0.633 |
+| 2,000 | 0% | 45% | 84% | 61% | 0% | 90% | 0% | 1% | 0% | 43% | 10/15 | 0.822 |
+| 2,100 | 0% | 46% | 84% | 60% | 0% | 92% | 0% | 1% | 0% | 36% | 8/15 | 0.952 |
+| 2,200 | 0% | 46% | 84% | 59% | 0% | 94% | 0% | 1% | 0% | 31% | 8/15 | 1.084 |
+| 2,300 | 0% | 46% | 84% | 58% | 0% | 96% | 0% | 0% | 0% | 25% | 8/15 | 1.208 |
+| 2,400 | 0% | 46% | 84% | 56% | 0% | 97% | 0% | 0% | 0% | 20% | 8/15 | 1.331 |
 
 </details>
 
-### Cycle 3: stress pass at $1,300, then cash → $1,300
+### Cycle 3: stress pass at $1,400, then cash → $1,400
 
-Stress parameters moved in this pass: `words`, `sleep_recovery_full`, `runway_very_low`, `good_day`, `her_good_week`, `relief_evening`, `long_relief`, `tense_chance`, `tense_chance`.
+Stress parameters moved in this pass: none.
 
-| Parameter | Before | Chosen | Values tried | §7.6 met | §7.6 + endings met | Distance |
-|---|---|---|---|---|---|---|
-| `week5.urgent_commission.words` | 5000 | **6000** (moved) | 3000, 4000, 5000, 6000 | 11/15 | 21/25 | 0.159 |
-| `week5.illness.extra_care_hours` | 3 | **3** | 1, 1.5, 2, 2.5, 3 | 11/15 | 21/25 | 0.159 |
-| `week5.illness.broken_night_hours` | 4 | **4** | 1, 2, 3, 4 | 11/15 | 21/25 | 0.159 |
-| `stress.short.busy_day_threshold` | 12 | **12** | 11, 12, 13, 14, 15 | 11/15 | 21/25 | 0.159 |
-| `stress.short.busy_day_hour` | 2 | **2** | 0.5, 1, 1.5, 2 | 11/15 | 21/25 | 0.159 |
-| `stress.conversion.threshold` | 60 | **60** | 30, 35, 40, 45, 50, 60 | 11/15 | 21/25 | 0.159 |
-| `stress.conversion.share` | 0.35 | **0.35** | 0.2, 0.25, 0.35, 0.5, 0.7 | 11/15 | 21/25 | 0.159 |
-| `stress.conversion.daily_cap` | 1.5 | **1.5** | 1.5, 2, 3, 4, 6 | 11/15 | 21/25 | 0.159 |
-| `stress.short.sleep_recovery_full` | 0.15 | **0.3** (moved) | 0.15, 0.2, 0.3, 0.4, 0.5 | 11/15 | 21/25 | 0.159 |
-| `stress.short.sleep_recovery_short` | 0.25 | **0.25** | 0.1, 0.15, 0.2, 0.25, 0.3 | 11/15 | 21/25 | 0.159 |
-| `stress.short.exhausted_sleep_extra` | 0.3 | **0.3** | 0.075, 0.1, 0.15, 0.2, 0.3 | 11/15 | 21/25 | 0.159 |
-| `stress.long.runway_low` | 1 | **1** | 1, 1.5, 2, 3, 4 | 11/15 | 21/25 | 0.159 |
-| `stress.long.runway_very_low` | 4 | **2** (moved) | 1, 2, 3, 4 | 11/15 | 21/25 | 0.157 |
-| `stress.long.rent_due` | 4 | **4** | 1, 2, 3, 4 | 11/15 | 21/25 | 0.157 |
-| `stress.long.her_crunch_day` | 4 | **4** | 1, 1.5, 2, 3, 4 | 11/15 | 21/25 | 0.157 |
-| `stress.long.payment_arrives` | -1.5 | **-1.5** | -2, -1.5, -1, -0.75, -0.5 | 11/15 | 21/25 | 0.157 |
-| `stress.long.book_milestone` | -4 | **-4** | -16, -12, -8, -6, -4 | 11/15 | 21/25 | 0.157 |
-| `stress.long.good_day` | -4.5 | **-3** (moved) | -12, -9, -6, -4.5, -3 | 12/15 | 22/25 | 0.140 |
-| `stress.long.her_good_week` | -1.5 | **-0.75** (moved) | -3, -2, -1.5, -1, -0.75 | 12/15 | 22/25 | 0.132 |
-| `stress.long.calm_day` | -1 | **-1** | -2, -1.5, -1, -0.5 | 12/15 | 22/25 | 0.132 |
-| `stress.long.relief_evening` | -6 | **-4.5** (moved) | -6, -4.5, -3, -1.5 | 12/15 | 22/25 | 0.130 |
-| `stress.floor.drift_per_day` | 1 | **1** | 0.5, 1, 1.5, 2 | 12/15 | 22/25 | 0.130 |
-| `support.she_notices.long_relief` | 12 | **12** | 6, 9, 12, 18, 24 | 12/15 | 22/25 | 0.130 |
-| `support.she_notices.short_relief` | 5 | **5** | 5, 10, 15, 20 | 12/15 | 22/25 | 0.130 |
-| `support.creature_comforts.long_relief` | 12 | **16** (moved) | 4, 6, 8, 12, 16 | 12/15 | 22/25 | 0.129 |
-| `support.creature_comforts.short_relief` | 2.5 | **2.5** | 2.5, 5, 7.5, 10 | 12/15 | 22/25 | 0.129 |
-| `strain.tiers.0.tense_chance` | 0.35 | **0.5** (moved) | 0.15, 0.25, 0.35, 0.5 | 12/15 | 22/25 | 0.123 |
-| `strain.tiers.1.tense_chance` | 0.55 | **0.7** (moved) | 0.25, 0.4, 0.55, 0.7 | 13/15 | 23/25 | 0.122 |
-| `strain.tiers.0.pet_extra_hours` | 0.25 | **0.25** | 0.125, 0.25, 0.5 | 13/15 | 23/25 | 0.122 |
-| `strain.tiers.1.pet_extra_hours` | 0.25 | **0.25** | 0.25, 0.5, 0.75, 1 | 13/15 | 23/25 | 0.122 |
+| Parameter | Before | Chosen | Values tried | Best value (gain needed > 0.050) | Gain of best | §7.6 met | §7.6 + endings met | Distance |
+|---|---|---|---|---|---|---|---|---|
+| `stress.long.her_crunch_day` | 3 | **3** | 2, 2.5, 3 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `week5.illness.extra_care_hours` | 3 | **3** | 1, 1.5, 2, 2.5, 3 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `week5.illness.broken_night_hours` | 4 | **4** | 1, 2, 3, 4 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `stress.short.busy_day_threshold` | 11 | **11** | 11, 12, 13, 14, 15 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `stress.short.busy_day_hour` | 2 | **2** | 0.5, 1, 1.5, 2 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `stress.conversion.share` | 0.35 | **0.35** | 0.2, 0.25, 0.35, 0.5, 0.7 | 0.7: kept (within noise) | 0.002 | 15/17 | 25/27 | 0.017 |
+| `stress.conversion.daily_cap` | 1.5 | **1.5** | 1.5, 2, 3, 4, 6 | 2: kept (within noise) | 0.004 | 15/17 | 25/27 | 0.017 |
+| `stress.short.sleep_recovery_full` | 0.3 | **0.3** | 0.15, 0.2, 0.3, 0.4, 0.5 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `stress.short.sleep_recovery_short` | 0.25 | **0.25** | 0.1, 0.15, 0.2, 0.25, 0.3 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `stress.short.exhausted_sleep_extra` | 0.3 | **0.3** | 0.075, 0.1, 0.15, 0.2, 0.3 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `stress.long.runway_low` | 4 | **4** | 1, 1.5, 2, 3, 4 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `stress.long.runway_very_low` | 2 | **2** | 1, 2, 3, 4 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `stress.long.rent_due` | 4 | **4** | 1, 2, 3, 4 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `stress.long.payment_arrives` | -1.5 | **-1.5** | -2, -1.5, -1, -0.75, -0.5 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `stress.long.book_milestone` | -4 | **-4** | -16, -12, -8, -6, -4 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `stress.long.good_day` | -3 | **-3** | -12, -9, -6, -4.5, -3 | -4.5: kept (within noise) | 0.004 | 15/17 | 25/27 | 0.017 |
+| `stress.long.her_good_week` | -0.75 | **-0.75** | -3, -2, -1.5, -1, -0.75 | -1: kept (within noise) | 0.002 | 15/17 | 25/27 | 0.017 |
+| `stress.long.calm_day` | -1 | **-1** | -2, -1.5, -1, -0.5 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `stress.long.relief_evening` | -4.5 | **-4.5** | -6, -4.5, -3, -1.5 | -3: kept (within noise) | 0.003 | 15/17 | 25/27 | 0.017 |
+| `stress.floor.drift_per_day` | 1 | **1** | 0.5, 1, 1.5, 2 | 0.5: kept (within noise) | 0.001 | 15/17 | 25/27 | 0.017 |
+| `support.she_notices.long_relief` | 12 | **12** | 6, 9, 12, 18, 24 | 9: kept (within noise) | 0.006 | 15/17 | 25/27 | 0.017 |
+| `support.she_notices.short_relief` | 5 | **5** | 5, 10, 15, 20 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `support.creature_comforts.long_relief` | 4 | **4** | 4, 6, 8, 12, 16 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `support.creature_comforts.short_relief` | 2.5 | **2.5** | 2.5, 5, 7.5, 10 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `strain.tiers.0.tense_chance` | 0.5 | **0.5** | 0.15, 0.25, 0.35, 0.5 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `strain.tiers.1.tense_chance` | 0.7 | **0.7** | 0.25, 0.4, 0.55, 0.7 | - | 0.000 | 15/17 | 25/27 | 0.017 |
+| `strain.tiers.0.pet_extra_hours` | 0.25 | **0.25** | 0.125, 0.25, 0.5 | 0.5: kept (within noise) | 0.005 | 15/17 | 25/27 | 0.017 |
+| `strain.tiers.1.pet_extra_hours` | 0.25 | **0.25** | 0.25, 0.5, 0.75, 1 | 0.75: kept (within noise) | 0.005 | 15/17 | 25/27 | 0.017 |
 
 <details><summary>Cash search, cycle 3</summary>
 
 | Start cash | Imp. careful parents (<=8%) | Imp. careful best (35-45%) | Imp. careful good+ (70-80%) | Imp. careful low d28-35 (>=60%) | Ideal careful parents (<=2%) | Book-heavy best (45-55%) | Book-heavy good (<=2%) | Book-heavy parents/poor (15-30%) | Grinder parents (<=5%) | Careless parents/poor (>=60%) | Met | Distance |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 800 | 1% | 31% | 62% | 70% | 0% | 10% | 0% | 57% | 30% | 96% | 9/15 | 1.236 |
-| 900 | 1% | 35% | 67% | 63% | 1% | 17% | 0% | 45% | 15% | 95% | 9/15 | 0.734 |
-| 1,000 | 0% | 38% | 72% | 64% | 0% | 23% | 0% | 36% | 7% | 93% | 11/15 | 0.444 |
-| 1,100 | 0% | 39% | 74% | 64% | 0% | 30% | 0% | 29% | 3% | 92% | 13/15 | 0.219 |
-| 1,200 | 0% | 41% | 77% | 64% | 0% | 40% | 0% | 23% | 1% | 89% | 13/15 | 0.085 |
-| 1,300 **(chosen)** | 0% | 42% | 79% | 63% | 0% | 50% | 0% | 17% | 1% | 87% | 15/15 | 0.000 |
-| 1,400 | 0% | 43% | 80% | 63% | 0% | 58% | 0% | 12% | 0% | 84% | 12/15 | 0.059 |
-| 1,500 | 0% | 44% | 82% | 63% | 0% | 67% | 0% | 8% | 0% | 80% | 12/15 | 0.203 |
-| 1,600 | 0% | 44% | 82% | 62% | 0% | 75% | 0% | 6% | 0% | 75% | 12/15 | 0.311 |
-| 1,700 | 0% | 45% | 83% | 62% | 0% | 80% | 0% | 4% | 0% | 68% | 11/15 | 0.439 |
-| 1,800 | 0% | 45% | 84% | 62% | 0% | 85% | 0% | 2% | 0% | 62% | 10/15 | 0.569 |
-| 1,900 | 0% | 45% | 84% | 61% | 0% | 90% | 0% | 1% | 0% | 56% | 9/15 | 0.711 |
-| 2,000 | 0% | 46% | 84% | 59% | 0% | 93% | 0% | 1% | 0% | 47% | 8/15 | 0.876 |
-| 2,100 | 0% | 46% | 84% | 58% | 0% | 95% | 0% | 1% | 0% | 40% | 8/15 | 1.012 |
-| 2,200 | 0% | 46% | 85% | 57% | 0% | 96% | 0% | 1% | 0% | 35% | 8/15 | 1.133 |
-| 2,300 | 0% | 47% | 85% | 56% | 0% | 97% | 0% | 0% | 0% | 29% | 8/15 | 1.262 |
-| 2,400 | 0% | 47% | 85% | 54% | 0% | 97% | 0% | 0% | 0% | 23% | 8/15 | 1.362 |
+| 800 | 4% | 20% | 39% | 70% | 3% | 4% | 0% | 72% | 46% | 96% | 8/15 | 1.960 |
+| 900 | 2% | 23% | 47% | 68% | 1% | 7% | 0% | 60% | 35% | 94% | 9/15 | 1.517 |
+| 1,000 | 1% | 29% | 59% | 63% | 1% | 14% | 0% | 49% | 21% | 93% | 9/15 | 0.997 |
+| 1,100 | 0% | 33% | 65% | 64% | 0% | 20% | 0% | 39% | 12% | 91% | 9/15 | 0.608 |
+| 1,200 | 0% | 37% | 71% | 66% | 0% | 29% | 0% | 31% | 6% | 88% | 11/15 | 0.278 |
+| 1,300 | 0% | 39% | 75% | 65% | 0% | 38% | 0% | 24% | 3% | 85% | 13/15 | 0.092 |
+| 1,400 **(chosen)** | 0% | 41% | 79% | 63% | 0% | 48% | 0% | 17% | 2% | 81% | 15/15 | 0.000 |
+| 1,500 | 0% | 41% | 80% | 64% | 0% | 58% | 0% | 12% | 1% | 77% | 12/15 | 0.051 |
+| 1,600 | 0% | 43% | 81% | 64% | 0% | 66% | 0% | 8% | 0% | 72% | 12/15 | 0.191 |
+| 1,700 | 0% | 44% | 83% | 63% | 0% | 73% | 0% | 6% | 0% | 64% | 12/15 | 0.299 |
+| 1,800 | 0% | 45% | 84% | 63% | 0% | 79% | 0% | 4% | 0% | 58% | 10/15 | 0.449 |
+| 1,900 | 0% | 45% | 84% | 62% | 0% | 84% | 0% | 2% | 0% | 51% | 9/15 | 0.633 |
+| 2,000 | 0% | 45% | 84% | 61% | 0% | 90% | 0% | 1% | 0% | 43% | 10/15 | 0.822 |
+| 2,100 | 0% | 46% | 84% | 60% | 0% | 92% | 0% | 1% | 0% | 36% | 8/15 | 0.952 |
+| 2,200 | 0% | 46% | 84% | 59% | 0% | 94% | 0% | 1% | 0% | 31% | 8/15 | 1.084 |
+| 2,300 | 0% | 46% | 84% | 58% | 0% | 96% | 0% | 0% | 0% | 25% | 8/15 | 1.208 |
+| 2,400 | 0% | 46% | 84% | 56% | 0% | 97% | 0% | 0% | 0% | 20% | 8/15 | 1.331 |
 
 </details>
 
 **Reading the cycles.**
-- **Cycle 1 moved 21 numbers, cycle 2 moved 7 and cycle 3 moved 9**; each pass ended at a total distance of 0.197,
-  0.198 and 0.122. The cash went $1,400 → $1,300 → $1,300 → $1,300, so cycle 3 repeated a cash value seen before and the
-  loop stopped (§10.3); the tie-break had one value.
-- **17 values sit at a guardrail edge**: the commission words 6,000, illness care 3 h, the broken night 4 h, the
-  busy-day S 2 per hour, the conversion cap 1.5, the exhausted-sleep extra 0.3, runway-low +1, rent-due and
-  crunch +4 L, the book milestone −4, the good day −3, her good week −0.75, she-notices S −5, creature-comfort L −16
-  and S −2.5, the first strain tier's tense chance 0.5 and the second tier's pet hours 0.25. The search adds week-5
-  load (crunch, rent, illness) and trims reliefs to lift the peak, then buys the stress goal back with a larger
-  creature comfort.
-- **Some moves are noise.** Several late steps change the distance by less than 0.002 (e.g. the creature comfort's L
-  in cycles 2 and 3). At 600 seeds per point these are within sampling error; the alternation
-  still converges because the cash search is stable at $1,300.
-- **The conversion threshold** went 40 → 60 in cycle 1 for a 0.010 gain. At 60, careful players' S never converts
-  (0.0 conversion days); see §17 issue 2.
+- **Seed noise is small:** 0.0055 in total distance between two independent 1,000-seed sets, so the 0.05 floor sets
+  the bar. Every move had to cut the distance by more than 0.05.
+- **Cycle 1** (at $1,300) moved two numbers:
+  - the busy-day threshold 12 → 11 h (gain 0.089);
+  - the runway-low load +1 → +4 L a day (gain 0.085, the guardrail's upper edge).
+  The distance fell 0.267 → 0.093. Cash then moved to $1,400 (14 of 15 cash rows met; $1,300: 13).
+- **Cycle 2** (at $1,400) moved one: the creature's comfort −16 → −4 L (gain 0.071, the lower edge). The distance fell
+  to 0.017 (25 of 27 rows met in the search score).
+- **Cycle 3** moved nothing; cash repeated $1,400, so the alternation stopped as stable (no tie-break needed).
+- **Closest calls under the bar:** "she notices" L −12 → −6 (gain 0.044, cycle 2), runway-very-low (0.024),
+  relief evening (0.016). The rule kept 28 such small "best values" in place across the three passes.
+- **Her crunch stayed at +3** (2 and 2.5 scored no better): the v0.8 reset holds.
+- **16 of the 28 searched stress values sit at a guardrail edge**, most of them carried over from round 6 (e.g.
+  rent-due +4 L, book milestone −4, the good day −3, the illness 3 h and the broken night 4 h).
 
-### H (starting cash $1,300); target: imperfect careful finishes ~40–50% (aim 45%)
+### H (starting cash $1,400); target: imperfect careful finishes ~40–50% (aim 45%)
 
 | H (hours) | Imp. careful finishes | Imp. careful near-finished | Imp. careful best | Imp. careful good+ | Ideal careful finishes | Book-heavy finishes | Book-heavy best |
 |---|---|---|---|---|---|---|---|
-| 50 | 71% | 17% | 65% | 80% | 87% | 100% | 50% |
-| 52.5 | 63% | 21% | 59% | 80% | 81% | 100% | 50% |
-| 55 | 53% | 26% | 50% | 79% | 72% | 100% | 50% |
-| 57.5 **(chosen)** | 45% | 30% | 42% | 79% | 62% | 100% | 50% |
-| 60 | 35% | 34% | 34% | 79% | 52% | 100% | 49% |
-| 62.5 | 27% | 36% | 26% | 78% | 42% | 100% | 49% |
-| 65 | 18% | 38% | 18% | 77% | 29% | 100% | 48% |
-| 67.5 | 10% | 39% | 9% | 77% | 17% | 100% | 48% |
-| 70 | 5% | 36% | 5% | 76% | 9% | 100% | 48% |
-| 72.5 | 2% | 32% | 2% | 76% | 4% | 100% | 47% |
-| 75 | 0% | 26% | 0% | 76% | 1% | 100% | 46% |
-| 77.5 | 0% | 19% | 0% | 76% | 0% | 100% | 45% |
-| 80 | 0% | 12% | 0% | 76% | 0% | 100% | 43% |
+| 50 | 70% | 18% | 62% | 79% | 87% | 100% | 50% |
+| 52.5 | 62% | 22% | 56% | 79% | 81% | 100% | 49% |
+| 55 | 53% | 27% | 49% | 79% | 72% | 100% | 48% |
+| 57.5 **(chosen)** | 44% | 31% | 41% | 79% | 61% | 100% | 48% |
+| 60 | 35% | 34% | 33% | 78% | 52% | 100% | 48% |
+| 62.5 | 28% | 35% | 26% | 78% | 42% | 100% | 48% |
+| 65 | 18% | 37% | 17% | 78% | 29% | 100% | 48% |
+| 67.5 | 10% | 38% | 10% | 77% | 17% | 100% | 48% |
+| 70 | 4% | 36% | 4% | 77% | 9% | 100% | 47% |
+| 72.5 | 2% | 31% | 2% | 77% | 3% | 100% | 47% |
+| 75 | 0% | 26% | 0% | 76% | 1% | 100% | 45% |
+| 77.5 | 0% | 19% | 0% | 77% | 0% | 100% | 43% |
+| 80 | 0% | 12% | 0% | 76% | 0% | 100% | 41% |
 
 ### Moving-in cost (H = 57.5); target: imperfect careful moves in in 40–60% of its good-or-better runs
 
@@ -283,103 +283,102 @@ The current cost is kept if it meets the target; otherwise the cost closest to 5
 
 | Cost | Imp. careful moves in (of good+) | Imp. careful option open | Imp. careful best | Imp. careful good+ | Imp. careful finances good | Ideal careful moves in (of good+) | Book-heavy moves in (of good+) |
 |---|---|---|---|---|---|---|---|
-| $650 | 65% | 57% | 43% | 78% | 99% | 64% | 6% |
-| $700 | 62% | 54% | 42% | 78% | 99% | 60% | 5% |
-| $750 | 58% | 51% | 42% | 79% | 99% | 57% | 4% |
-| $800 | 55% | 49% | 42% | 79% | 99% | 55% | 3% |
-| $850 | 52% | 46% | 43% | 80% | 99% | 51% | 2% |
-| $900 | 49% | 43% | 42% | 79% | 99% | 49% | 2% |
-| $950 | 46% | 40% | 43% | 79% | 99% | 47% | 2% |
-| $1,000 **(chosen)** | 43% | 38% | 42% | 79% | 99% | 44% | 2% |
+| $650 | 65% | 56% | 42% | 78% | 99% | 63% | 6% |
+| $700 | 62% | 53% | 42% | 78% | 99% | 60% | 5% |
+| $750 | 58% | 50% | 41% | 77% | 99% | 56% | 4% |
+| $800 | 55% | 48% | 41% | 78% | 99% | 54% | 3% |
+| $850 | 53% | 46% | 41% | 78% | 99% | 51% | 2% |
+| $900 | 50% | 43% | 40% | 78% | 99% | 48% | 2% |
+| $950 | 46% | 39% | 41% | 78% | 99% | 46% | 1% |
+| $1,000 **(chosen)** | 43% | 36% | 41% | 79% | 99% | 43% | 1% |
 
 ### Starting cash, re-check (H = 57.5, moving-in cost $1,000)
 
 | Start cash | Imp. careful parents (<=8%) | Imp. careful best (35-45%) | Imp. careful good+ (70-80%) | Imp. careful low d28-35 (>=60%) | Ideal careful parents (<=2%) | Book-heavy best (45-55%) | Book-heavy good (<=2%) | Book-heavy parents/poor (15-30%) | Grinder parents (<=5%) | Careless parents/poor (>=60%) | Met | Distance |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 800 | 1% | 31% | 62% | 70% | 0% | 10% | 0% | 57% | 30% | 96% | 9/15 | 1.236 |
-| 900 | 1% | 35% | 67% | 63% | 1% | 17% | 0% | 45% | 15% | 95% | 9/15 | 0.734 |
-| 1,000 | 0% | 38% | 72% | 64% | 0% | 23% | 0% | 36% | 7% | 93% | 11/15 | 0.444 |
-| 1,100 | 0% | 39% | 74% | 64% | 0% | 30% | 0% | 29% | 3% | 92% | 13/15 | 0.219 |
-| 1,200 | 0% | 41% | 77% | 64% | 0% | 40% | 0% | 23% | 1% | 89% | 13/15 | 0.085 |
-| 1,300 **(chosen)** | 0% | 42% | 79% | 63% | 0% | 50% | 0% | 17% | 1% | 87% | 15/15 | 0.000 |
-| 1,400 | 0% | 43% | 80% | 63% | 0% | 58% | 0% | 12% | 0% | 84% | 12/15 | 0.059 |
-| 1,500 | 0% | 44% | 82% | 63% | 0% | 67% | 0% | 8% | 0% | 80% | 12/15 | 0.203 |
-| 1,600 | 0% | 44% | 82% | 62% | 0% | 75% | 0% | 6% | 0% | 75% | 12/15 | 0.311 |
-| 1,700 | 0% | 45% | 83% | 62% | 0% | 80% | 0% | 4% | 0% | 68% | 11/15 | 0.439 |
-| 1,800 | 0% | 45% | 84% | 62% | 0% | 85% | 0% | 2% | 0% | 62% | 10/15 | 0.569 |
-| 1,900 | 0% | 45% | 84% | 61% | 0% | 90% | 0% | 1% | 0% | 56% | 9/15 | 0.711 |
-| 2,000 | 0% | 46% | 84% | 59% | 0% | 93% | 0% | 1% | 0% | 47% | 8/15 | 0.876 |
-| 2,100 | 0% | 46% | 84% | 58% | 0% | 95% | 0% | 1% | 0% | 40% | 8/15 | 1.012 |
-| 2,200 | 0% | 46% | 85% | 57% | 0% | 96% | 0% | 1% | 0% | 35% | 8/15 | 1.133 |
-| 2,300 | 0% | 47% | 85% | 56% | 0% | 97% | 0% | 0% | 0% | 29% | 8/15 | 1.262 |
-| 2,400 | 0% | 47% | 85% | 54% | 0% | 97% | 0% | 0% | 0% | 23% | 8/15 | 1.362 |
+| 800 | 4% | 20% | 39% | 70% | 3% | 4% | 0% | 72% | 46% | 96% | 8/15 | 1.960 |
+| 900 | 2% | 23% | 47% | 68% | 1% | 7% | 0% | 60% | 35% | 94% | 9/15 | 1.517 |
+| 1,000 | 1% | 29% | 59% | 63% | 1% | 14% | 0% | 49% | 21% | 93% | 9/15 | 0.997 |
+| 1,100 | 0% | 33% | 65% | 64% | 0% | 20% | 0% | 39% | 12% | 91% | 9/15 | 0.608 |
+| 1,200 | 0% | 37% | 71% | 66% | 0% | 29% | 0% | 31% | 6% | 88% | 11/15 | 0.278 |
+| 1,300 | 0% | 39% | 75% | 65% | 0% | 38% | 0% | 24% | 3% | 85% | 13/15 | 0.092 |
+| 1,400 **(chosen)** | 0% | 41% | 79% | 63% | 0% | 48% | 0% | 17% | 2% | 81% | 15/15 | 0.000 |
+| 1,500 | 0% | 41% | 80% | 64% | 0% | 58% | 0% | 12% | 1% | 77% | 12/15 | 0.051 |
+| 1,600 | 0% | 43% | 81% | 64% | 0% | 66% | 0% | 8% | 0% | 72% | 12/15 | 0.191 |
+| 1,700 | 0% | 44% | 83% | 63% | 0% | 73% | 0% | 6% | 0% | 64% | 12/15 | 0.299 |
+| 1,800 | 0% | 45% | 84% | 63% | 0% | 79% | 0% | 4% | 0% | 58% | 10/15 | 0.449 |
+| 1,900 | 0% | 45% | 84% | 62% | 0% | 84% | 0% | 2% | 0% | 51% | 9/15 | 0.633 |
+| 2,000 | 0% | 45% | 84% | 61% | 0% | 90% | 0% | 1% | 0% | 43% | 10/15 | 0.822 |
+| 2,100 | 0% | 46% | 84% | 60% | 0% | 92% | 0% | 1% | 0% | 36% | 8/15 | 0.952 |
+| 2,200 | 0% | 46% | 84% | 59% | 0% | 94% | 0% | 1% | 0% | 31% | 8/15 | 1.084 |
+| 2,300 | 0% | 46% | 84% | 58% | 0% | 96% | 0% | 0% | 0% | 25% | 8/15 | 1.208 |
+| 2,400 | 0% | 46% | 84% | 56% | 0% | 97% | 0% | 0% | 0% | 20% | 8/15 | 1.331 |
 
 ### CAT-tool price; target: imperfect careful picks it 40–60% of the time when offered
 
 | Price/week | Imp. careful pick rate |
 |---|---|
 | $30 | 78% |
-| $35 | 71% |
+| $35 | 70% |
 | $40 | 65% |
 | $45 | 60% |
-| $50 **(chosen)** | 51% |
+| $50 **(chosen)** | 49% |
 | $55 | 35% |
 | $60 | 31% |
 | $65 | 26% |
 | $70 | 16% |
-| $75 | 5% |
+| $75 | 4% |
 | $80 | 0% |
 | $85 | 0% |
 | $90 | 0% |
 | $95 | 0% |
 | $100 | 0% |
 
-### All searched values: spec, guardrail, tuned, and round 5
+### All searched values: start, spec, guardrail, round 7 and round 6
 
-Bold = moved by the round-6 tuning. Round 5's tuned values are for comparison only (v0.7 restarts from the spec values). New in v0.7, so no round-5 value: the day-21 good day and the floor's drift rate.
+Bold = moved by the round-7 tuning. "Start of search" = economy.yaml before the search: round 6's tuned value, or the v0.8 reset (her crunch load 3). The fixed numbers (conversion threshold 40, commission 6,000 words) are in §18.
 
-| Config key | Start of search (v0.7 spec) | Guardrail | Tuned (round 6) | Round 5 tuned |
-|---|---|---|---|---|
-| `week5.urgent_commission.words` | 4000 | 3000 to 6000 | **6000** | 6000 |
-| `week5.illness.extra_care_hours` | 2 | 1 to 3 | **3** | 3 |
-| `week5.illness.broken_night_hours` | 2 | 1 to 4 | **4** | 4 |
-| `stress.short.busy_day_threshold` | 13 | 6.5 to 26 | **12** | 11 |
-| `stress.short.busy_day_hour` | 1 | 0.5 to 2 | **2** | 2 |
-| `stress.conversion.threshold` | 40 | 20 to 80 | **60** | 70 |
-| `stress.conversion.share` | 0.35 | 0.175 to 0.7 | 0.35 | 0.35 |
-| `stress.conversion.daily_cap` | 3 | 1.5 to 6 | **1.5** | 2 |
-| `stress.short.sleep_recovery_full` | 0.3 | 0.15 to 0.6 | 0.3 | 0.15 |
-| `stress.short.sleep_recovery_short` | 0.15 | 0.075 to 0.3 | **0.25** | 0.2 |
-| `stress.short.exhausted_sleep_extra` | 0.15 | 0.075 to 0.3 | **0.3** | 0.2 |
-| `stress.long.runway_low` | 2 | 1 to 4 | **1** | 1 |
-| `stress.long.runway_very_low` | 2 | 1 to 4 | 2 | 4 |
-| `stress.long.rent_due` | 2 | 1 to 4 | **4** | 4 |
-| `stress.long.her_crunch_day` | 2 | 1 to 4 | **4** | 1 |
-| `stress.long.payment_arrives` | -1 | -2 to -0.5 | **-1.5** | -2 |
-| `stress.long.book_milestone` | -8 | -16 to -4 | **-4** | -4 |
-| `stress.long.good_day` | -6 | -12 to -3 | **-3** | - |
-| `stress.long.her_good_week` | -1.5 | -3 to -0.75 | **-0.75** | -3 |
-| `stress.long.calm_day` | -1 | -2 to -0.5 | -1 | -0.5 |
-| `stress.long.relief_evening` | -3 | -6 to -1.5 | **-4.5** | -3 |
-| `stress.floor.drift_per_day` | 1 | 0.5 to 2 | 1 | - |
-| `support.she_notices.long_relief` | 12 | 6 to 24 | 12 | 18 |
-| `support.she_notices.short_relief` | 10 | 5 to 20 | **5** | 20 |
-| `support.creature_comforts.long_relief` | 8 | 4 to 16 | **16** | 12 |
-| `support.creature_comforts.short_relief` | 5 | 2.5 to 10 | **2.5** | 2.5 |
-| `strain.tiers.0.tense_chance` | 0.25 | 0.125 to 0.5 | **0.5** | 0.25 |
-| `strain.tiers.1.tense_chance` | 0.4 | 0.2 to 0.8 | **0.7** | 0.4 |
-| `strain.tiers.0.pet_extra_hours` | 0.25 | 0.125 to 0.5 | 0.25 | 0.25 |
-| `strain.tiers.1.pet_extra_hours` | 0.5 | 0.25 to 1 | **0.25** | 0.5 |
-| `start.cash` | 1400 | - | **1300** | 1400 |
-| `book.remaining_hours` | 57.5 | - | 57.5 | 57.5 |
-| `moving_in.cost` | 1000 | $650 to $1,000 | 1000 | 1000 |
-| `effects.pool.cat_tool.price_per_week` | 50 | - | 50 | 50 |
+| Config key | Start of search | Spec (v0.8) | Guardrail | Round 7 | Round 6 tuned |
+|---|---|---|---|---|---|
+| `stress.long.her_crunch_day` | 3 | 3 | 2 to 3 | 3 | 4 |
+| `week5.illness.extra_care_hours` | 3 | 2 | 1 to 3 | 3 | 3 |
+| `week5.illness.broken_night_hours` | 4 | 2 | 1 to 4 | 4 | 4 |
+| `stress.short.busy_day_threshold` | 12 | 13 | 6.5 to 26 | **11** | 12 |
+| `stress.short.busy_day_hour` | 2 | 1 | 0.5 to 2 | 2 | 2 |
+| `stress.conversion.share` | 0.35 | 0.35 | 0.175 to 0.7 | 0.35 | 0.35 |
+| `stress.conversion.daily_cap` | 1.5 | 3 | 1.5 to 6 | 1.5 | 1.5 |
+| `stress.short.sleep_recovery_full` | 0.3 | 0.3 | 0.15 to 0.6 | 0.3 | 0.3 |
+| `stress.short.sleep_recovery_short` | 0.25 | 0.15 | 0.075 to 0.3 | 0.25 | 0.25 |
+| `stress.short.exhausted_sleep_extra` | 0.3 | 0.15 | 0.075 to 0.3 | 0.3 | 0.3 |
+| `stress.long.runway_low` | 1 | 2 | 1 to 4 | **4** | 1 |
+| `stress.long.runway_very_low` | 2 | 2 | 1 to 4 | 2 | 2 |
+| `stress.long.rent_due` | 4 | 2 | 1 to 4 | 4 | 4 |
+| `stress.long.payment_arrives` | -1.5 | -1 | -2 to -0.5 | -1.5 | -1.5 |
+| `stress.long.book_milestone` | -4 | -8 | -16 to -4 | -4 | -4 |
+| `stress.long.good_day` | -3 | -6 | -12 to -3 | -3 | -3 |
+| `stress.long.her_good_week` | -0.75 | -1.5 | -3 to -0.75 | -0.75 | -0.75 |
+| `stress.long.calm_day` | -1 | -1 | -2 to -0.5 | -1 | -1 |
+| `stress.long.relief_evening` | -4.5 | -3 | -6 to -1.5 | -4.5 | -4.5 |
+| `stress.floor.drift_per_day` | 1 | 1 | 0.5 to 2 | 1 | 1 |
+| `support.she_notices.long_relief` | 12 | 12 | 6 to 24 | 12 | 12 |
+| `support.she_notices.short_relief` | 5 | 10 | 5 to 20 | 5 | 5 |
+| `support.creature_comforts.long_relief` | 16 | 8 | 4 to 16 | **4** | 16 |
+| `support.creature_comforts.short_relief` | 2.5 | 5 | 2.5 to 10 | 2.5 | 2.5 |
+| `strain.tiers.0.tense_chance` | 0.5 | 0.25 | 0.125 to 0.5 | 0.5 | 0.5 |
+| `strain.tiers.1.tense_chance` | 0.7 | 0.4 | 0.2 to 0.8 | 0.7 | 0.7 |
+| `strain.tiers.0.pet_extra_hours` | 0.25 | 0.25 | 0.125 to 0.5 | 0.25 | 0.25 |
+| `strain.tiers.1.pet_extra_hours` | 0.25 | 0.5 | 0.25 to 1 | 0.25 | 0.25 |
+| `start.cash` | 1300 | - | - | **1400** | 1300 |
+| `book.remaining_hours` | 57.5 | - | - | 57.5 | 57.5 |
+| `moving_in.cost` | 1000 | - | $650 to $1,000 | 1000 | 1000 |
+| `effects.pool.cat_tool.price_per_week` | 50 | - | - | 50 | 50 |
 
-- **Cash $1,300** meets all 15 cash rows in each cycle; $1,400 meets 12–13 (book-heavy's best goes to 55–58%).
-- **H stays at 57.5 h** (imperfect careful finishes 45%).
-- **Moving-in cost stays at $1,000:** imperfect careful moves in in 43% of its good-or-better runs (target 40–60%),
-  so the rule keeps the current cost. $850–900 would sit nearer 50%.
-- **CAT stays at $50** (51% pick rate).
+- **Cash $1,400** meets all 15 cash rows in cycles 2 and 3 and in the re-check. $1,300 meets 13 (book-heavy's best falls
+  to 38%).
+- **H stays at 57.5 h** (imperfect careful finishes 44%).
+- **Moving-in cost stays at $1,000:** 43% of imperfect careful's good-or-better runs move in (target 40–60%), so the
+  rule keeps the current cost. $900 would sit at 50%.
+- **CAT stays at $50** (49% pick rate).
 
 ## 2. Endings and money tiers
 
@@ -389,52 +388,56 @@ Tier shares of all runs; goal rates over all runs (a parents' run is measured up
 
 | Policy | Best | Good | Mixed | Hard | Parents | Good or better | Goal: pet | Goal: relationship | Goal: book | Goal: stress | Goal: finances | Most missed goal (share of all runs) | Book near-finished |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 42% | 37% | 11% | 10% | 0% | 79% | 91% | 87% | 45% | 87% | 99% | book (55%) | 30% |
-| Ideal careful | 60% | 36% | 3% | 1% | 0% | 96% | 100% | 99% | 62% | 96% | 99% | book (38%) | 29% |
-| Book-heavy | 50% | 0% | 46% | 1% | 4% | 50% | 100% | 99% | 100% | 77% | 52% | finances (44%) | 0% |
-| Grinder | 0% | 0% | 0% | 99% | 1% | 0% | 0% | 0% | 0% | 0% | 97% | book (99%) | 0% |
-| Careless | 0% | 0% | 0% | 26% | 74% | 0% | 0% | 1% | 0% | 0% | 4% | book (26%) | 0% |
+| Imperfect careful | 41% | 37% | 14% | 7% | 0% | 79% | 92% | 87% | 44% | 90% | 99% | book (55%) | 31% |
+| Ideal careful | 59% | 36% | 4% | 1% | 0% | 95% | 100% | 99% | 61% | 96% | 99% | book (39%) | 29% |
+| Book-heavy | 48% | 0% | 47% | 1% | 4% | 48% | 100% | 99% | 100% | 80% | 51% | finances (44%) | 0% |
+| Grinder | 0% | 0% | 0% | 98% | 2% | 0% | 0% | 0% | 0% | 0% | 92% | book (98%) | 0% |
+| Careless | 0% | 0% | 0% | 35% | 65% | 0% | 0% | 0% | 0% | 0% | 6% | book (35%) | 0% |
 | Greedy-optimal* | 0% | 0% | 0% | 99% | 1% | 0% | 0% | 0% | 0% | 0% | 98% | book (99%) | 0% |
 
 Money tiers (with effects, story job declinable): good = no debt and end value ≥ $750; okay = no debt, less; poor = a loan or deferred rent still open on day 42.
 
 | Policy | Money: good | Money: okay | Money: poor | Money: parents | Parents or poor | Loan taken | Loan after day 35 | Loan open on day 42 |
 |---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 99% | 1% | 0% | 0% | 0% | 1% | 1% | 0% |
+| Imperfect careful | 99% | 1% | 1% | 0% | 1% | 1% | 1% | 1% |
 | Ideal careful | 99% | 0% | 0% | 0% | 0% | 1% | 1% | 0% |
-| Book-heavy | 52% | 31% | 14% | 4% | 17% | 21% | 20% | 14% |
-| Grinder | 97% | 1% | 1% | 1% | 1% | 2% | 2% | 1% |
-| Careless | 4% | 9% | 13% | 74% | 87% | 89% | 81% | 13% |
-| Greedy-optimal* | 98% | 0% | 0% | 1% | 1% | 3% | 1% | 0% |
+| Book-heavy | 51% | 32% | 13% | 4% | 17% | 21% | 20% | 13% |
+| Grinder | 92% | 5% | 2% | 2% | 4% | 6% | 5% | 2% |
+| Careless | 6% | 13% | 16% | 65% | 81% | 83% | 76% | 16% |
+| Greedy-optimal* | 98% | 1% | 0% | 1% | 2% | 3% | 1% | 0% |
 
 ### With effects, story job always taken
 
 | Policy | Best | Good | Mixed | Hard | Parents | Good or better | Goal: pet | Goal: relationship | Goal: book | Goal: stress | Goal: finances | Most missed goal (share of all runs) | Book near-finished |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 37% | 39% | 12% | 11% | 0% | 76% | 89% | 85% | 39% | 86% | 99% | book (61%) | 30% |
-| Ideal careful | 54% | 42% | 3% | 1% | 0% | 96% | 100% | 99% | 55% | 96% | 99% | book (45%) | 32% |
-| Book-heavy | 52% | 0% | 45% | 1% | 3% | 52% | 100% | 99% | 100% | 78% | 54% | finances (43%) | 0% |
-| Grinder | 0% | 0% | 0% | 99% | 1% | 0% | 0% | 0% | 0% | 0% | 97% | book (99%) | 0% |
-| Careless | 0% | 0% | 0% | 26% | 74% | 0% | 0% | 0% | 0% | 0% | 4% | book (26%) | 0% |
-| Greedy-optimal* | 0% | 0% | 0% | 99% | 1% | 0% | 0% | 0% | 0% | 0% | 99% | book (99%) | 0% |
+| Imperfect careful | 36% | 41% | 15% | 8% | 0% | 77% | 90% | 86% | 39% | 91% | 99% | book (61%) | 32% |
+| Ideal careful | 53% | 43% | 4% | 1% | 0% | 96% | 100% | 99% | 55% | 96% | 99% | book (46%) | 32% |
+| Book-heavy | 50% | 0% | 46% | 1% | 4% | 50% | 100% | 99% | 100% | 81% | 53% | finances (43%) | 0% |
+| Grinder | 0% | 0% | 0% | 98% | 2% | 0% | 0% | 0% | 0% | 0% | 91% | book (98%) | 0% |
+| Careless | 0% | 0% | 0% | 36% | 64% | 0% | 0% | 0% | 0% | 0% | 5% | book (36%) | 0% |
+| Greedy-optimal* | 0% | 0% | 0% | 99% | 1% | 0% | 0% | 0% | 0% | 0% | 98% | book (99%) | 0% |
 
 Money tiers (with effects, story job always taken): good = no debt and end value ≥ $750; okay = no debt, less; poor = a loan or deferred rent still open on day 42.
 
 | Policy | Money: good | Money: okay | Money: poor | Money: parents | Parents or poor | Loan taken | Loan after day 35 | Loan open on day 42 |
 |---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 99% | 1% | 0% | 0% | 0% | 1% | 1% | 0% |
+| Imperfect careful | 99% | 1% | 1% | 0% | 1% | 1% | 1% | 1% |
 | Ideal careful | 99% | 0% | 0% | 0% | 0% | 1% | 1% | 0% |
-| Book-heavy | 54% | 30% | 13% | 3% | 16% | 19% | 19% | 13% |
-| Grinder | 97% | 1% | 1% | 1% | 1% | 2% | 2% | 1% |
-| Careless | 4% | 9% | 13% | 74% | 87% | 88% | 82% | 13% |
-| Greedy-optimal* | 99% | 0% | 0% | 1% | 1% | 2% | 0% | 0% |
+| Book-heavy | 53% | 31% | 12% | 4% | 16% | 20% | 19% | 12% |
+| Grinder | 91% | 5% | 2% | 2% | 4% | 6% | 5% | 2% |
+| Careless | 5% | 13% | 17% | 64% | 81% | 83% | 77% | 17% |
+| Greedy-optimal* | 98% | 0% | 0% | 1% | 1% | 2% | 1% | 0% |
 
-- **Imperfect careful:** best 42%, good+ 79%, parents 0%. The book is still the goal it loses most (55%). The stress
-  goal fails in 13% (round 5: 0%).
-- **Ideal careful:** best 60%, good+ 96%. **Book-heavy:** best 50%, parents or poor 17% (in band).
-- **Grinder and careless** end hard or with the parents, as intended (careless parents 74%, round 5: 55%: the
-  $100 lower starting cash and the higher stress loads both bite).
-- **Always taking the story job** costs imperfect careful 5 points of best and 5 of book (39%, just below 40%).
+- **Imperfect careful:**
+  - best 41%, good or better 79%, parents 0.1%, book finished 44%;
+  - the book is still the goal it loses most (55% of runs);
+  - the stress goal fails in 9.7% (just under the 10–15% band).
+- **Ideal careful:** best 59%, good or better 95%.
+- **Book-heavy:** best 48%, parents or poor 17% (in band).
+- **Grinder and careless** end hard or with the parents, as intended. Careless's parents' endings fall to 65% (round 6:
+  74%) with the extra $100 of starting cash.
+- **Always taking the story job** costs imperfect careful 5 points of best and 6 of book (39%, just under 40%; not a
+  target).
 
 ## 3. Stress (two layers)
 
@@ -446,33 +449,35 @@ S = short-term, L = long-term, T = min(100, S + L), all at the end of the day be
 
 | Policy | Average T | Peak T d29-35 (median) | L on day 42 (median) | L >= 40 on day 42 | Days T > 70 | Days at T = 100 (median) | Avg T d36-42 | Conversion days | Conversion-cap days | S moved into L | Illness days | Stress goal met |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 32.2 | 74 | 18 | 12% | 1.7 | 0 | 30 | 0.0 | 0.1 | 0.0 | 0.05 | 87% |
-| Ideal careful | 29.5 | 72 | 11 | 3% | 1.0 | 0 | 22 | 0.0 | 0.1 | 0.0 | 0.01 | 96% |
-| Book-heavy | 28.9 | 65 | 23 | 23% | 0.6 | 0 | 31 | 0.0 | 0.0 | 0.0 | 0.00 | 77% |
-| Grinder | 79.5 | 100 | 97 | 100% | 26.4 | 15 | 99 | 4.5 | 8.7 | 5.5 | 2.70 | 0% |
-| Careless | 52.0 | 100 | 94 | 100% | 11.1 | 6 | 98 | 0.0 | 0.0 | 0.0 | 1.18 | 0% |
+| Imperfect careful | 31.5 | 74 | 14 | 9% | 1.7 | 0 | 27 | 1.1 | 0.6 | 1.3 | 0.04 | 90% |
+| Ideal careful | 29.7 | 73 | 10 | 4% | 1.2 | 0 | 21 | 1.0 | 0.5 | 1.1 | 0.02 | 96% |
+| Book-heavy | 29.4 | 67 | 27 | 20% | 0.6 | 0 | 31 | 0.0 | 0.0 | 0.0 | 0.00 | 80% |
+| Grinder | 80.4 | 100 | 91 | 100% | 27.4 | 15 | 96 | 16.3 | 12.9 | 21.8 | 2.82 | 0% |
+| Careless | 51.4 | 100 | 94 | 100% | 11.0 | 4 | 95 | 0.8 | 0.4 | 0.9 | 1.01 | 0% |
 
-### §7.6 stress targets: 13/15 met
+### §7.6 stress targets: 14/17 met
 
-Not a target: imperfect careful's average T is **32.2** (§7.6 expects about 18–28). The trap check is in §8 (it needs the rescue runs).
+v0.8: S above 30 on ≥ 2 days of week 5 (was 3), ideal careful's peak 50–75, the grinder's plateau ≤ 16 days, and two support rows (§5). The trap check is in §9 (it needs the rescue runs).
 
 | Policy | Target | Result | Met |
 |---|---|---|---|
 | Imperfect careful | L arc: median L on day 14 25-32 (holding at the floor) | 25.0 | yes |
 | Imperfect careful | L arc: median L on day 21 18-28 (the good day) | 22.0 | yes |
-| Imperfect careful | L arc: median peak T in days 29-35 55-75 | 74.2 | yes |
-| Imperfect careful | L arc: median L on day 42 12-28 | 18.0 | yes |
-| Imperfect careful | Average T over the run 28-40 | 32.2 | yes |
-| Imperfect careful | S above 30 on >= 3 days of week 5 in >= 60% of runs | 47.9% | **no** |
-| Imperfect careful | Misses the stress goal in 10-15% of runs | 12.8% | yes |
-| Imperfect careful | Tense evenings 0.3-1.5 per run | 0.33 | yes |
-| Ideal careful | Meets the stress goal in >= 90% of runs | 96.5% | yes |
-| Ideal careful | Median peak T in days 29-35 50-70 | 72.1 | **no** |
-| Book-heavy | Meets the stress goal in >= 60% of runs | 77.3% | yes |
-| Grinder | Average T 60-85 | 79.5 | yes |
-| Grinder | L >= 40 on day 42 in >= 80% of runs | 100.0% | yes |
+| Imperfect careful | L arc: median peak T in days 29-35 55-75 | 73.8 | yes |
+| Imperfect careful | L arc: median L on day 42 12-28 | 14.5 | yes |
+| Imperfect careful | Average T over the run 28-40 | 31.5 | yes |
+| Imperfect careful | S above 30 on >= 2 days of week 5 in >= 60% of runs | 63.4% | yes |
+| Imperfect careful | Misses the stress goal in 10-15% of runs | 9.7% | **no** |
+| Imperfect careful | Tense evenings 0.3-1.5 per run | 0.30 | **no** |
+| Ideal careful | Meets the stress goal in >= 90% of runs | 95.9% | yes |
+| Ideal careful | Median peak T in days 29-35 50-75 | 72.8 | yes |
+| Book-heavy | Meets the stress goal in >= 60% of runs | 80.4% | yes |
+| Grinder | Average T 60-85 | 80.4 | yes |
+| Grinder | L >= 40 on day 42 in >= 80% of runs | 99.9% | yes |
 | Grinder | Fails the stress goal in >= 80% of runs | 100.0% | yes |
-| Grinder | Median days at T = 100 <= 15 | 15 days | yes |
+| Grinder | Median days at T = 100 <= 16 | 15 days | yes |
+| Imperfect careful | Support: "she notices" fires in 50-75% of runs | 77.4% | **no** |
+| Imperfect careful, support off | Support off: good or better in >= 45% of runs | 59.8% | yes |
 
 ### What moves L: events per run
 
@@ -480,28 +485,28 @@ Situation drivers (runway, rent due, crunch, loan open, pet deficit, sustained S
 
 | L event (sum per run, mean) | Imperfect careful | Ideal careful | Book-heavy | Grinder | Careless |
 |---|---|---|---|---|---|
-| book_milestone | -9.4 | -10.4 | -12.0 | +0.0 | -0.2 |
-| brunch | -0.5 | -0.4 | -0.2 | +0.0 | -0.5 |
-| good_day | -2.9 | -3.0 | -3.0 | -0.3 | -0.1 |
-| her_deadline_missed | +1.2 | +0.0 | +0.0 | +0.0 | +2.6 |
-| her_good_week | -4.0 | -4.3 | -4.4 | -0.3 | -0.9 |
-| her_week_missed | +4.3 | +1.4 | +0.4 | +33.4 | +24.5 |
-| loan_repaid | -0.1 | -0.0 | -0.4 | -0.1 | -0.3 |
-| long_walk | -0.3 | -0.3 | -2.4 | +0.0 | -1.9 |
-| morning_pages | -3.9 | -4.0 | -7.1 | +0.0 | -1.8 |
-| payment | -26.8 | -27.3 | -22.6 | -32.7 | -20.3 |
-| payment_late | +7.6 | +7.8 | +6.0 | +10.0 | +5.6 |
+| book_milestone | -9.5 | -10.4 | -12.0 | +0.0 | -0.3 |
+| brunch | -1.0 | -0.9 | -1.2 | +0.0 | -0.5 |
+| good_day | -2.9 | -3.0 | -3.0 | -0.2 | -0.1 |
+| her_deadline_missed | +1.1 | +0.0 | +0.0 | +0.0 | +2.6 |
+| her_good_week | -3.9 | -4.3 | -4.4 | -0.3 | -0.9 |
+| her_week_missed | +4.7 | +2.0 | +0.3 | +33.4 | +25.2 |
+| loan_repaid | -0.0 | -0.1 | -0.4 | -0.2 | -0.4 |
+| long_walk | -0.5 | -0.5 | -2.7 | +0.0 | -1.9 |
+| morning_pages | -4.0 | -4.1 | -7.4 | +0.0 | -1.9 |
+| payment | -26.9 | -27.2 | -22.6 | -31.9 | -20.5 |
+| payment_late | +7.6 | +7.9 | +6.0 | +9.7 | +5.7 |
 | pe_switch | +5.0 | +5.0 | +5.0 | +5.0 | +5.0 |
 | pet_bill_paid | -4.0 | -4.0 | -4.0 | -4.0 | -4.0 |
 | pet_event_start | +8.0 | +8.0 | +8.0 | +8.0 | +8.0 |
-| reading_nook | +0.0 | +0.0 | -0.1 | +0.0 | -3.3 |
-| relief_evening | -3.2 | -4.5 | -4.5 | -4.5 | -1.6 |
+| reading_nook | -17.4 | -17.2 | -19.9 | -14.8 | -3.4 |
+| relief_evening | -3.3 | -4.5 | -4.5 | -4.5 | -1.6 |
 | rent_paid | -5.0 | -5.0 | -5.0 | -5.0 | -5.0 |
-| skip | -6.9 | -7.2 | -8.0 | -15.3 | +0.0 |
-| support_creature | -13.8 | -15.9 | -15.8 | -4.9 | -0.1 |
-| support_she | -11.4 | -11.8 | -11.8 | -4.3 | -1.6 |
-| tense_evening | +0.3 | +0.2 | +0.2 | +3.5 | +1.8 |
-| urgent_declined | +1.4 | +1.3 | +2.1 | +2.6 | +1.2 |
+| skip | -6.6 | -6.9 | -7.3 | -15.3 | +0.0 |
+| support_creature | -3.0 | -3.3 | -3.1 | -2.2 | -0.0 |
+| support_she | -9.3 | -9.4 | -9.4 | -7.9 | -1.1 |
+| tense_evening | +0.3 | +0.2 | +0.2 | +3.6 | +1.8 |
+| urgent_declined | +1.4 | +1.4 | +2.1 | +2.3 | +1.2 |
 
 ### S events: sum per run
 
@@ -509,21 +514,24 @@ Borrowing's +10 S is applied directly and not listed.
 
 | S event (sum per run, mean) | Imperfect careful | Ideal careful | Book-heavy | Grinder | Careless |
 |---|---|---|---|---|---|
-| payment_late | +7.6 | +7.8 | +6.0 | +10.0 | +5.6 |
+| brunch | -1.0 | -0.9 | -1.2 | +0.0 | -0.5 |
+| payment_late | +7.6 | +7.9 | +6.0 | +9.7 | +5.7 |
 | pet_ill | +6.0 | +6.0 | +6.0 | +6.0 | +6.0 |
-| support_creature | -2.2 | -2.5 | -2.5 | -0.8 | -0.0 |
-| support_she | -4.8 | -4.9 | -4.9 | -1.8 | -0.7 |
-| tense_evening | +1.0 | +0.5 | +0.6 | +10.5 | +5.3 |
+| support_creature | -1.9 | -2.0 | -2.0 | -1.4 | -0.0 |
+| support_she | -3.9 | -3.9 | -3.9 | -3.3 | -0.5 |
+| tense_evening | +0.9 | +0.6 | +0.5 | +10.8 | +5.3 |
 
-- **Average T for imperfect careful is 32** (§7.6 expects about 18–28 as a note, not a target; the 28–40 target is
-  met). The floor keeps L at 25 for three weeks, and 25 is already the bulk of T.
-- **Conversion is off for careful players** (0.0 days) at the tuned threshold 60; only the grinder converts
-  (4.5 conversion days per run).
-- **The grinder sits at T = 100 for a median 15 days** (limit ≤ 15, met at the edge).
-- **What moves L** (per run): payments −27, support −25, the skip −7, book milestones −9; loads come mostly from
-  situations (crunch, rent, runway), not events. Her missed weeks (+4) and late payments (+8) are the main events.
+- **Imperfect careful's average T is 31.5** (target 28–40). The floor keeps L at 25 for three weeks.
+- **Conversion is back for careful players** at the fixed threshold 40: 1.1 conversion days per run (round 6, at 60:
+  0). The grinder converts on 16 days.
+- **The grinder sits at T = 100 for a median 15 days** (limit ≤ 16).
+- **What moves L** for imperfect careful, per run:
+  - reliefs: payments −27, the reading nook −17 (now bought), book milestones −10, "she notices" −9, the skip −7,
+    the creature −3;
+  - loads (events): late payments +8, the creature's illness +8, the PE switch +5, missed weeks with her +5.
+  - Most loads are situations (runway, rent due, her crunch), which this event table leaves out.
 
-## 4. The L arc with the floor, support events and the early warning (v0.7)
+## 4. The L arc with the floor and the early warning
 
 L starts at 25. The v0.7 floor (§7.3): until day 35, everyday reliefs stop at 25 and event reliefs at 15, and L below 25 drifts back up by 1 a day; from day 36, everyday reliefs stop at 10 and event reliefs at 0. The design arc (§7.6): hold at or a little above 25, rise in week 5, resolve in week 6. The chart shows L at the end of each day (median, 10th–90th percentile), the floors as step lines, and on the imperfect-careful panel the §7.6 checkpoints as dark bars.
 
@@ -533,11 +541,11 @@ L starts at 25. The v0.7 floor (§7.3): until day 35, everyday reliefs stop at 2
 
 | Policy | d1 | d7 | d14 | d21 | d28 | d35 | d42 | Peak T d29-35 (median) |
 |---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 25 (25–25) | 25 (25–25) | 25 (21–28) | 22 (19–25) | 35 (25–40) | 33 (22–55) | 18 (8–44) | 74 |
-| Ideal careful | 25 (25–25) | 25 (25–25) | 24 (21–25) | 22 (18–24) | 34 (22–39) | 27 (21–42) | 11 (6–28) | 72 |
-| Book-heavy | 25 (25–25) | 25 (25–25) | 25 (25–26) | 22 (18–23) | 32 (17–40) | 30 (21–55) | 22 (10–52) | 65 |
-| Grinder | 25 (25–26) | 28 (18–34) | 32 (24–44) | 37 (24–56) | 66 (48–88) | 94 (81–99) | 98 (85–99) | 100 |
-| Careless | 25 (25–25) | 30 (25–31) | 30 (25–36) | 31 (25–38) | 58 (45–70) | 98 (86–99) | 98 (86–99) | 100 |
+| Imperfect careful | 25 (25–25) | 26 (25–30) | 25 (21–30) | 22 (19–24) | 28 (25–36) | 32 (21–51) | 14 (7–39) | 74 |
+| Ideal careful | 25 (25–25) | 26 (25–30) | 25 (21–27) | 22 (19–23) | 27 (25–34) | 27 (20–42) | 10 (4–30) | 73 |
+| Book-heavy | 25 (25–25) | 26 (25–29) | 25 (25–28) | 22 (18–23) | 28 (23–39) | 31 (21–52) | 26 (10–49) | 67 |
+| Grinder | 28 (28–28) | 28 (20–39) | 39 (26–58) | 45 (25–70) | 65 (38–94) | 92 (64–98) | 91 (66–98) | 100 |
+| Careless | 25 (25–25) | 30 (25–34) | 30 (25–38) | 31 (25–40) | 51 (41–64) | 96 (76–99) | 98 (80–99) | 100 |
 
 ### The arc checkpoints (imperfect careful, §7.6)
 
@@ -545,8 +553,8 @@ L starts at 25. The v0.7 floor (§7.3): until day 35, everyday reliefs stop at 2
 |---|---|---|---|
 | Imperfect careful | L arc: median L on day 14 25-32 (holding at the floor) | 25.0 | yes |
 | Imperfect careful | L arc: median L on day 21 18-28 (the good day) | 22.0 | yes |
-| Imperfect careful | L arc: median peak T in days 29-35 55-75 | 74.2 | yes |
-| Imperfect careful | L arc: median L on day 42 12-28 | 18.0 | yes |
+| Imperfect careful | L arc: median peak T in days 29-35 55-75 | 73.8 | yes |
+| Imperfect careful | L arc: median L on day 42 12-28 | 14.5 | yes |
 
 ### Reliefs wasted against the floor (§7.3)
 
@@ -554,44 +562,44 @@ Each cell: share of the relief's L that the floor wasted (L offered per run, mea
 
 | Relief | Kind | Imperfect careful | Ideal careful | Book-heavy | Grinder | Careless |
 |---|---|---|---|---|---|---|
-| payment | everyday | 34% (23.7) | 38% (24.1) | 35% (20.5) | 9% (27.6) | 16% (18.3) |
-| calm_day | everyday | 38% (41.1) | 42% (41.2) | 42% (41.9) | 11% (24.3) | 17% (38.9) |
-| her_good_week | everyday | 46% (4.0) | 47% (4.3) | 42% (4.4) | 54% (0.3) | 35% (0.9) |
-| brunch | everyday | 15% (0.5) | 21% (0.4) | 4% (0.2) | - | 8% (0.5) |
-| morning_pages | everyday | 19% (3.9) | 24% (4.0) | 23% (7.1) | - | 6% (1.8) |
-| long_walk | everyday | 21% (0.3) | 29% (0.3) | 23% (2.4) | - | 8% (1.9) |
-| reading_nook | everyday | - | - | 13% (0.1) | - | 7% (3.3) |
-| book_milestone | event | 0% (9.4) | 0% (10.4) | 0% (12.0) | - | 0% (0.2) |
-| good_day | event | 0% (2.9) | 0% (3.0) | 1% (3.0) | 0% (0.3) | 0% (0.1) |
+| payment | everyday | 23% (23.8) | 26% (24.1) | 23% (20.5) | 6% (27.1) | 15% (18.4) |
+| calm_day | everyday | 33% (40.9) | 37% (41.0) | 37% (41.9) | 8% (25.7) | 16% (39.3) |
+| her_good_week | everyday | 33% (3.9) | 36% (4.3) | 27% (4.4) | 44% (0.3) | 27% (0.9) |
+| brunch | everyday | 19% (1.0) | 25% (0.9) | 4% (1.2) | - | 6% (0.5) |
+| morning_pages | everyday | 20% (4.0) | 25% (4.1) | 23% (7.4) | - | 5% (1.9) |
+| long_walk | everyday | 35% (0.5) | 41% (0.5) | 23% (2.7) | - | 7% (1.9) |
+| reading_nook | everyday | 29% (17.4) | 34% (17.2) | 34% (19.9) | 5% (14.8) | 6% (3.4) |
+| book_milestone | event | 0% (9.5) | 0% (10.4) | 0% (12.0) | - | 0% (0.3) |
+| good_day | event | 0% (2.9) | 0% (3.0) | 1% (3.0) | 0% (0.2) | 0% (0.1) |
 | rent_paid | event | 0% (5.0) | 0% (5.0) | 0% (5.0) | 0% (5.0) | 0% (5.0) |
 | pet_bill_paid | event | 0% (4.0) | 0% (4.0) | 0% (4.0) | 0% (4.0) | 0% (4.0) |
-| loan_repaid | event | 0% (0.1) | 0% (0.0) | 0% (0.4) | 10% (0.1) | 0% (0.3) |
-| relief_evening | event | 1% (3.2) | 1% (4.5) | 3% (4.5) | 0% (4.5) | 0% (1.6) |
-| skip | event | 1% (6.9) | 1% (7.2) | 2% (8.0) | 1% (15.3) | - |
-| support_she | event | 6% (11.4) | 8% (11.8) | 3% (11.8) | 66% (4.3) | 1% (1.6) |
-| support_creature | event | 0% (13.8) | 0% (15.9) | 0% (15.8) | 17% (4.9) | 7% (0.1) |
+| loan_repaid | event | 0% (0.0) | 0% (0.1) | 0% (0.4) | 2% (0.2) | 0% (0.4) |
+| relief_evening | event | 1% (3.3) | 1% (4.5) | 0% (4.5) | 0% (4.5) | 0% (1.6) |
+| skip | event | 1% (6.6) | 1% (6.9) | 0% (7.3) | 0% (15.3) | - |
+| support_she | event | 0% (9.3) | 1% (9.4) | 0% (9.4) | 1% (7.9) | 0% (1.1) |
+| support_creature | event | 0% (3.0) | 0% (3.3) | 0% (3.1) | 0% (2.2) | 0% (0.0) |
 
 ### The day-21 good day and the drift
 
 | Policy | Good day (−3 L) earned | L added by the drift per run (mean) |
 |---|---|---|
-| Imperfect careful | 96% | 5.3 |
-| Ideal careful | 100% | 6.4 |
-| Book-heavy | 100% | 9.6 |
-| Grinder | 9% | 2.2 |
+| Imperfect careful | 96% | 4.7 |
+| Ideal careful | 100% | 5.7 |
+| Book-heavy | 100% | 8.3 |
+| Grinder | 7% | 1.7 |
 | Careless | 2% | 0.0 |
 
-### Support events and the early warning (§7.9)
+### The early warning (§7.9, v0.8: follows the trend)
 
-Share of runs in which each fires (median day). The warning fires when L first passes 35. "Warning answered" = the policy planned the lighter day (ideal careful always, imperfect careful half the time, the others never). The last two columns split the runs that enter L ≥ 40 before day 36 by whether a support event had fired by the entry day, and give the share that leaves L ≥ 40 within 7 days (observational, not a controlled test; the controlled on/off test is the next table).
+The warning fires at the end of a day when L has risen by ≥ 8 over the last 5 days (at most once in any 7 days); round 6 fired it once, when L first passed 35. "Answered" = the policy planned the lighter next day (ideal careful always, imperfect careful with 50% per warning, the others never).
 
-| Policy | She notices | The creature comforts him | Early warning | Warning answered | L ≥ 40 recovery: support fired | ...no support yet |
-|---|---|---|---|---|---|---|
-| Imperfect careful | 95% (d29) | 86% (d29) | 100% (d27) | 51% | 99% (n = 1861) | 26% (n = 42) |
-| Ideal careful | 99% (d29) | 99% (d29) | 100% (d28) | 100% | 100% (n = 1860) | - (n = 0) |
-| Book-heavy | 99% (d29) | 99% (d29) | 100% (d27) | 0% | 100% (n = 1913) | - (n = 0) |
-| Grinder | 36% (d5) | 31% (d5) | 100% (d18) | 0% | 7% (n = 865) | 12% (n = 1134) |
-| Careless | 14% (d26) | 0% (d18) | 100% (d23) | 0% | 83% (n = 250) | 4% (n = 1750) |
+| Policy | Fires at least once (first day, median) | Warnings per run | Warnings by week (wk1-6, per run) | Lighter days per run | Answered at least once |
+|---|---|---|---|---|---|
+| Imperfect careful | 94% (d26) | 1.64 | 0.30 / 0.10 / 0.04 / 0.36 / 0.65 / 0.19 | 0.81 | 62% |
+| Ideal careful | 93% (d26) | 1.48 | 0.30 / 0.08 / 0.04 / 0.32 / 0.61 / 0.12 | 1.47 | 93% |
+| Book-heavy | 97% (d26) | 1.75 | 0.26 / 0.11 / 0.02 / 0.51 / 0.64 / 0.22 | 0.00 | 0% |
+| Grinder | 100% (d4) | 3.97 | 0.78 / 0.68 / 0.49 / 0.90 / 0.82 / 0.30 | 0.00 | 0% |
+| Careless | 100% (d21) | 3.08 | 0.18 / 0.24 / 0.19 / 0.98 / 0.99 / 0.49 | 0.00 | 0% |
 
 ### Recovery from L ≥ 40 with support and the warning on and off (controlled re-runs)
 
@@ -599,24 +607,79 @@ Same seeds (those entering L ≥ 40 before day 36 in the plain runs), re-run wit
 
 | Policy | Seeds | Both on (plain) | Support off | Warning off |
 |---|---|---|---|---|
-| Imperfect careful | 1000 | 97% / 78% | 11% / 22% | 97% / 78% |
-| Ideal careful | 1000 | 100% / 95% | 16% / 42% | 100% / 95% |
-| Book-heavy | 1000 | 100% / 50% | 14% / 20% | 100% / 50% |
-| Grinder | 1000 | 9% / 0% | 12% / 0% | 9% / 0% |
-| Careless | 1000 | 14% / 0% | 3% / 0% | 14% / 0% |
+| Imperfect careful | 1000 | 90% / 68% | 45% / 44% | 90% / 67% |
+| Ideal careful | 779 | 98% / 88% | 55% / 65% | 98% / 87% |
+| Book-heavy | 1000 | 92% / 33% | 36% / 16% | 92% / 33% |
+| Grinder | 1000 | 17% / 0% | 20% / 0% | 17% / 0% |
+| Careless | 1000 | 14% / 0% | 7% / 0% | 14% / 0% |
 
-- **The floor holds the arc.** Careful players sit at 25 (p10–p90 25–25) through day 7 and 21–28 on day 14. The
-  good day (−3 L, earned in 96% of runs) and support-free reliefs dip it to 22 on day 21; the drift adds back about
-  5 L per run.
-- **Week 4 already rises:** median L 35 on day 28 (her crunch weeks 4–5 at +4 L a day, tuned to the guardrail edge).
-  The spec's arc has the rise in week 5.
-- **Week 6 resolves through support:** "she notices" (95%, day 29) and the creature (86%) relieve about 25 L per run,
-  and the late floor (10) lets L fall to 18 by day 42.
-- **The early warning fires in all runs** (median day 27–28), because L passes 35 in week 4 for nearly everyone.
-  It no longer separates careful from careless play, and switching it off changes nothing (97% / 78% either way).
-- **Event reliefs are rarely wasted** (0–8% for careful players): the event floor (15) is seldom reached.
+- **The arc is met at every checkpoint.**
+  - Careful players sit at 25 through day 14.
+  - The good day (earned in 96% of runs) dips L to 22 on day 21.
+  - L rises to 28 on day 28 and 32 on day 35 (p90 51), then falls to 14 by day 42 under the late floor (10).
+- **The floor wastes about a quarter to a third of the everyday reliefs** (payments 23%, calm days 33%, the nook 29%)
+  and almost none of the event reliefs.
+- **The early warning follows the trend now.**
+  - Careful players get 1.5–1.6 warnings per run, mostly in weeks 4–5 (first on day 26).
+  - The grinder gets ~4 from day 4, careless ~3 from day 21. It now tells players apart, which the round-6 level rule
+    didn't.
+  - Ideal careful answers 1.5 warnings per run; imperfect careful 0.8.
+- **The response changes little.** Recovery from L ≥ 40 is 90% with the warning on or off, good or better 68% vs 67%.
+  The lighter day (≤ 6 paid hours, an evening with her) is too small to turn the week-5 rise. The warning's value is
+  as information. That is a design point, not a tuning one (§17).
 
-## 5. Week 5: the convergence week
+## 5. Support: how often it fires, and imperfect careful without it (v0.8)
+
+Share of runs in which each support event fires (median day), and by week. The last two columns split the runs that enter L ≥ 40 before day 36 by whether a support event had fired by the entry day, and give the share that leaves L ≥ 40 within 7 days (observational; the controlled on/off test is in §4).
+
+| Policy | She notices (median day) | She notices by week (wk1-6) | The creature comforts him | L ≥ 40 recovery: support fired | ...no support yet |
+|---|---|---|---|---|---|
+| Imperfect careful | 77% (d30) | 0% / 5% / 0% / 4% / 69% / 0% | 74% (d30) | 94% (n = 972) | 29% (n = 52) |
+| Ideal careful | 78% (d30) | 0% / 4% / 0% / 4% / 70% / 0% | 82% (d30) | 98% (n = 779) | - (n = 0) |
+| Book-heavy | 78% (d30) | 0% / 1% / 0% / 10% / 64% / 4% | 78% (d30) | 92% (n = 1285) | - (n = 0) |
+| Grinder | 66% (d4) | 62% / 4% / 0% / 0% / 0% / 0% | 56% (d4) | 17% (n = 1433) | 19% (n = 565) |
+| Careless | 9% (d27) | 0% / 2% / 0% / 6% / 1% / 0% | 1% (d10) | 85% (n = 171) | 8% (n = 1829) |
+
+### Imperfect careful with the support events off (all seeds)
+
+The same 2,000 seeds as the main runs, with both support events switched off (`support.enabled: false`); everything else unchanged. This is the §7.6 test that support isn't the only way through week 5.
+
+| Imperfect careful | Support on (main) | Support off |
+|---|---|---|
+| Best | 41% | 32% |
+| Good or better | 79% | 60% |
+| Mixed / hard | 14% / 7% | 23% / 17% |
+| Parents' ending | 0% | 0% |
+| Goal: stress | 90% | 71% |
+| Goal: relationship | 87% | 76% |
+| Goal: pet | 92% | 89% |
+| Goal: finances | 99% | 98% |
+| Book finished | 44% | 40% |
+| Peak T d29-35 (median) | 74 | 80 |
+| L on day 42 (median) | 14 | 29 |
+| L ≥ 40 on day 42 | 9% | 28% |
+| Days T > 70 (mean) | 1.7 | 3.2 |
+| Moved in (of good+) | 43% | 46% |
+
+### Support targets (§7.6, v0.8)
+
+| Policy | Target | Result | Met |
+|---|---|---|---|
+| Imperfect careful | Support: "she notices" fires in 50-75% of runs | 77.4% | **no** |
+| Imperfect careful, support off | Support off: good or better in >= 45% of runs | 59.8% | yes |
+
+- **"She notices" fires in 77% of imperfect careful's runs** (target 50–75%), almost all on day 30 (69% in week 5).
+  It is earned less often than in round 6 (95%), because the lower crunch load leaves fewer runs at L ≥ 40.
+- **The creature's comfort is now small** (−4 L, the guardrail's lower edge; round 6: −16). Imperfect careful's
+  support relief per run fell from ~25 L to ~12 L.
+- **Without support, imperfect careful still gets through week 5 most of the time:**
+  - good or better 60% (target ≥ 45%), best 32%, parents 0%;
+  - the stress goal is met in 71% (90% with support), and L ends at a median 29 (14 with support).
+  - Support is a real reward, not the only way through: the round-6 concern is resolved.
+- **The grinder gets "she notices" on day 4 in 62% of runs.** The earned condition ("no missed week in the last 2
+  closed weeks") is true before any week has closed, and the grinder hits T ≥ 70 on day 4 (§17, interpretation).
+
+## 6. Week 5: the convergence week
 
 ### The fixed events: met / refused / missed (share of all runs)
 
@@ -624,31 +687,31 @@ The urgent commission is "met" when it is delivered by the end of day 32 and "mi
 
 | Policy | Client C's urgent commission (met / refused / missed) | The creature's illness care (days 30-33) (met / refused / missed) | Her deadline evening (day 32) (met / refused / missed) |
 |---|---|---|---|
-| Imperfect careful | 49% / 36% / 16% | 100% / 0% / 0% | 71% / 0% / 29% |
-| Ideal careful | 50% / 34% / 16% | 100% / 0% / 0% | 100% / 0% / 0% |
-| Book-heavy | 32% / 53% / 15% | 100% / 0% / 0% | 100% / 0% / 0% |
-| Grinder | 9% / 64% / 27% | 12% / 0% / 87% | 100% / 0% / 0% |
+| Imperfect careful | 47% / 35% / 17% | 100% / 0% / 0% | 74% / 0% / 26% |
+| Ideal careful | 48% / 34% / 18% | 100% / 0% / 0% | 100% / 0% / 0% |
+| Book-heavy | 31% / 54% / 15% | 100% / 0% / 0% | 100% / 0% / 0% |
+| Grinder | 13% / 58% / 29% | 12% / 0% / 87% | 100% / 0% / 0% |
 | Careless | 0% / 30% / 70% | 16% / 0% / 84% | 35% / 0% / 65% |
-| Greedy-optimal* | 57% / 11% / 32% | 0% / 0% / 100% | 0% / 0% / 100% |
+| Greedy-optimal* | 49% / 12% / 38% | 0% / 0% / 100% | 0% / 0% / 100% |
 
 ### Declinable vs. always taken (client C's urgent commission)
 
 | Policy | Accepts it (declinable) | Best | Good or better | Parents' ending | Stress goal met | Peak T d29-35 (median) |
 |---|---|---|---|---|---|---|
-| Imperfect careful | 64% | 42% → 29% | 79% → 76% | 0% → 0% | 87% → 86% | 74 → 81 |
-| Ideal careful | 66% | 60% → 45% | 96% → 95% | 0% → 0% | 96% → 96% | 72 → 79 |
-| Book-heavy | 47% | 50% → 62% | 50% → 62% | 4% → 2% | 77% → 82% | 65 → 73 |
-| Grinder | 36% | 0% → 0% | 0% → 0% | 1% → 0% | 0% → 0% | 100 → 100 |
-| Careless | 70% | 0% → 0% | 0% → 0% | 74% → 74% | 0% → 0% | 100 → 100 |
-| Greedy-optimal* | 89% | 0% → 0% | 0% → 0% | 1% → 1% | 0% → 0% | 100 → 100 |
+| Imperfect careful | 65% | 41% → 30% | 79% → 77% | 0% → 0% | 90% → 89% | 74 → 78 |
+| Ideal careful | 66% | 59% → 46% | 95% → 95% | 0% → 0% | 96% → 96% | 73 → 77 |
+| Book-heavy | 46% | 48% → 61% | 48% → 61% | 4% → 2% | 80% → 85% | 67 → 71 |
+| Grinder | 42% | 0% → 0% | 0% → 0% | 2% → 1% | 0% → 0% | 100 → 100 |
+| Careless | 70% | 0% → 0% | 0% → 0% | 65% → 64% | 0% → 0% | 100 → 100 |
+| Greedy-optimal* | 87% | 0% → 0% | 0% → 0% | 1% → 1% | 0% → 0% | 100 → 100 |
 
-Target (§10.5, v0.7): taking it always costs imperfect careful's best ending no more than 10 points (here it costs 13.1 points).
+Target (§10.5, v0.8): taking it always costs imperfect careful's best ending no more than 15 points (here it costs 11.6 points).
 
 ### The day-33 relief evening: share of runs
 
 | Policy | Relief evening (−4.5 L) |
 |---|---|
-| Imperfect careful | 71% |
+| Imperfect careful | 74% |
 | Ideal careful | 100% |
 | Book-heavy | 100% |
 | Grinder | 100% |
@@ -657,16 +720,16 @@ Target (§10.5, v0.7): taking it always costs imperfect careful's best ending no
 
 ### Short-term stress S on each day of week 5 (median / 90th percentile)
 
-End of day, before the night's sleep. Target (§7.6): imperfect careful has S above 30 on at least 3 days of week 5 in ≥ 60% of runs (last column).
+End of day, before the night's sleep. Target (§7.6, v0.8): imperfect careful has S above 30 on at least 2 days of week 5 in ≥ 60% of runs (round 6's 3-day measure is the last column, for comparison).
 
-| Policy | d29 | d30 | d31 | d32 | d33 | d34 | d35 | S > 30 on >= 3 days |
-|---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 0 / 8 | 32 / 43 | 34 / 47 | 32 / 48 | 22 / 43 | 0 / 28 | 0 / 19 | 48% |
-| Ideal careful | 0 / 7 | 31 / 42 | 31 / 46 | 30 / 47 | 18 / 42 | 0 / 28 | 0 / 19 | 45% |
-| Book-heavy | 0 / 2 | 26 / 34 | 16 / 34 | 7 / 27 | 0 / 13 | 0 / 0 | 0 / 0 | 6% |
-| Grinder | 35 / 49 | 69 / 83 | 64 / 79 | 62 / 74 | 61 / 71 | 45 / 58 | 37 / 50 | 100% |
-| Careless | 1 / 12 | 33 / 45 | 34 / 50 | 27 / 44 | 18 / 33 | 4 / 19 | 0 / 13 | 34% |
-| Greedy-optimal* | 21 / 30 | 53 / 61 | 58 / 73 | 52 / 64 | 48 / 59 | 30 / 44 | 18 / 30 | 94% |
+| Policy | d29 | d30 | d31 | d32 | d33 | d34 | d35 | S > 30 on >= 2 days | ...on >= 3 days |
+|---|---|---|---|---|---|---|---|---|---|
+| Imperfect careful | 0 / 6 | 35 / 43 | 34 / 47 | 33 / 47 | 22 / 43 | 0 / 26 | 0 / 16 | 63% | 52% |
+| Ideal careful | 0 / 6 | 34 / 43 | 32 / 45 | 33 / 46 | 21 / 42 | 0 / 25 | 0 / 14 | 60% | 50% |
+| Book-heavy | 0 / 0 | 28 / 36 | 16 / 34 | 6 / 28 | 0 / 12 | 0 / 0 | 0 / 0 | 23% | 7% |
+| Grinder | 29 / 43 | 67 / 80 | 66 / 81 | 63 / 75 | 60 / 73 | 42 / 57 | 33 / 46 | 100% | 100% |
+| Careless | 0 / 11 | 34 / 44 | 34 / 49 | 27 / 42 | 18 / 33 | 3 / 18 | 0 / 12 | 60% | 34% |
+| Greedy-optimal* | 21 / 33 | 53 / 64 | 57 / 76 | 49 / 65 | 45 / 59 | 29 / 42 | 17 / 30 | 98% | 91% |
 
 ### Strain on her and the creature (§7.7), per run
 
@@ -674,157 +737,57 @@ End of day, before the night's sleep. Target (§7.6): imperfect careful has S ab
 
 | Policy | Tense evenings | ...per week (wk1-6) | Weeks lost to tense evenings | Unsettled-creature days | Busy days | Relationship weeks missed |
 |---|---|---|---|---|---|---|
-| Imperfect careful | 0.33 | 0.00 / 0.00 / 0.00 / 0.00 / 0.20 / 0.14 | 0.07 | 1.9 | 8.4 | 0.71 |
-| Ideal careful | 0.18 | 0.00 / 0.00 / 0.00 / 0.00 / 0.12 / 0.05 | 0.03 | 1.1 | 8.9 | 0.23 |
-| Book-heavy | 0.19 | 0.00 / 0.00 / 0.00 / 0.00 / 0.07 / 0.12 | 0.07 | 1.1 | 2.8 | 0.07 |
-| Grinder | 3.50 | 0.00 / 0.19 / 0.48 / 0.62 / 1.08 / 1.14 | 0.08 | 25.7 | 21.1 | 5.57 |
-| Careless | 1.76 | 0.00 / 0.00 / 0.00 / 0.02 / 0.66 / 1.07 | 0.10 | 11.0 | 1.1 | 4.09 |
-| Greedy-optimal* | 0.00 | 0.00 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00 | 0.00 | 21.7 | 21.5 | 5.98 |
+| Imperfect careful | 0.30 | 0.00 / 0.00 / 0.00 / 0.00 / 0.20 / 0.10 | 0.06 | 2.0 | 14.1 | 0.78 |
+| Ideal careful | 0.19 | 0.00 / 0.00 / 0.00 / 0.00 / 0.14 / 0.06 | 0.05 | 1.4 | 14.6 | 0.33 |
+| Book-heavy | 0.15 | 0.00 / 0.00 / 0.00 / 0.00 / 0.06 / 0.10 | 0.04 | 1.0 | 8.1 | 0.05 |
+| Grinder | 3.59 | 0.03 / 0.27 / 0.54 / 0.56 / 1.08 / 1.12 | 0.10 | 27.2 | 29.1 | 5.56 |
+| Careless | 1.76 | 0.00 / 0.00 / 0.01 / 0.02 / 0.59 / 1.14 | 0.13 | 10.8 | 2.3 | 4.20 |
+| Greedy-optimal* | 0.00 | 0.00 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00 | 0.00 | 25.7 | 18.4 | 5.98 |
 
-- Imperfect careful accepts the urgent commission in 64% of runs and meets it in 49%; it misses her deadline evening
-  in 29%.
-- **S above 30 on ≥ 3 days**: 48% (target ≥ 60%). Its median S is 32–34 on days 30–32 and falls to 22 on day 33,
-  so most runs have exactly two or three such days. The faster short-night recovery (0.25) and the exhausted-sleep
-  extra (0.3) pull S down overnight.
-- **Always taking the commission** costs best 13.1 points (target ≤ 10). Book-heavy *gains* (50% → 62%), because
-  the money keeps it out of the poor tier.
+- **Imperfect careful and the urgent commission:** it accepts in 65% of runs and meets it in 47%. It misses her
+  deadline evening in 26% and never drops the creature's illness care.
+- **S above 30 on ≥ 2 days of week 5:** 63% (target ≥ 60%, relaxed from 3 days; the old 3-day measure is 52%,
+  round 6: 48%). Median S is 33–35 on days 30–32 and falls to 22 on day 33.
+- **Always taking the commission** costs imperfect careful 11.6 points of best (limit now 15; round 6: 13.1).
+  Book-heavy *gains* (48% → 61%), because the money keeps it out of the poor tier.
+- **Tense evenings** are rare for careful players (0.30 per run for imperfect careful, all in weeks 5–6). Only 0.06
+  relationship weeks per run are lost to them.
 
-## 6. Moving in together (v0.6, §3.9)
+## 7. Moving in together (§3.9)
 
 Day 40: the option is open when the relationship goal is still met and cash ≥ $1,000 + $750. Moving in costs $1,000 that day. Every value-based policy moves in when it can; careless decides at random (70%). "Finances lost after moving" = share of the runs that moved in whose money goal still failed on day 42 (end value below the bar after two more days of costs). Cash on day 40 is measured in the morning, after the day's payments.
 
 | Policy | Option open | Moved in | Moved in, of good-or-better runs (target 40-60%) | Finances lost after moving | Cash on day 40 (p10 / median / p90) |
 |---|---|---|---|---|---|
-| Imperfect careful | 38% | 38% | 43% | 1% | 789 / 1,623 / 2,298 |
-| Ideal careful | 43% | 43% | 44% | 1% | 857 / 1,648 / 2,303 |
-| Book-heavy | 1% | 1% | 2% | 0% | 90 / 535 / 1,132 |
-| Grinder | 0% | 0% | - | 0% | 897 / 2,083 / 3,260 |
-| Careless | 0% | 0% | - | - | -24 / 102 / 665 |
-| Greedy-optimal* | 0% | 0% | - | - | 1,342 / 2,682 / 3,918 |
-| Imperfect careful (story forced) | 38% | 38% | 44% | 1% | 820 / 1,643 / 2,304 |
-| Ideal careful (story forced) | 45% | 45% | 47% | 1% | 899 / 1,683 / 2,324 |
-| Book-heavy (story forced) | 1% | 1% | 2% | 5% | 90 / 554 / 1,181 |
-| Grinder (story forced) | 0% | 0% | - | 0% | 873 / 2,079 / 3,244 |
-| Careless (story forced) | 0% | 0% | - | - | -26 / 102 / 657 |
-| Greedy-optimal* (story forced) | 0% | 0% | - | - | 1,512 / 2,900 / 4,212 |
+| Imperfect careful | 36% | 36% | 43% | 1% | 787 / 1,616 / 2,301 |
+| Ideal careful | 41% | 41% | 43% | 0% | 850 / 1,629 / 2,298 |
+| Book-heavy | 1% | 1% | 1% | 0% | 90 / 526 / 1,134 |
+| Grinder | 0% | 0% | - | - | 514 / 1,887 / 3,413 |
+| Careless | 0% | 0% | - | - | -1 / 102 / 697 |
+| Greedy-optimal* | 0% | 0% | - | - | 1,082 / 2,457 / 3,779 |
+| Imperfect careful (story forced) | 37% | 37% | 44% | 1% | 826 / 1,638 / 2,312 |
+| Ideal careful (story forced) | 44% | 44% | 45% | 0% | 898 / 1,664 / 2,314 |
+| Book-heavy (story forced) | 1% | 1% | 2% | 5% | 90 / 544 / 1,179 |
+| Grinder (story forced) | 0% | 0% | - | - | 494 / 1,877 / 3,394 |
+| Careless (story forced) | 0% | 0% | - | - | -0 / 102 / 705 |
+| Greedy-optimal* (story forced) | 0% | 0% | - | - | 1,230 / 2,661 / 3,985 |
 
 ### Client C's urgent commission: declinable → always taken (the trade-off, §10.5)
 
-v0.7: C pays the commission within 5 days of delivery (day 37 for a day-32 delivery), before the day-40 decision. Target: always taking it costs imperfect careful's best ending ≤ 10 points (result: 13.1) and raises its moving-in share by ≥ 5 points (result: +5.0).
+v0.7: C pays the commission within 5 days of delivery (day 37 for a day-32 delivery), before the day-40 decision. Target (v0.8): always taking it costs imperfect careful's best ending ≤ 15 points (result: 11.6) and raises its moving-in share by ≥ 5 points (result: +4.6).
 
 | Policy | Moved in | Moved in, of good-or-better | Cash on day 40 (median) | Best |
 |---|---|---|---|---|
-| Imperfect careful | 38% → 41% | 43% → 48% | 1,623 → 1,678 | 42% → 29% |
-| Ideal careful | 43% → 46% | 44% → 48% | 1,648 → 1,698 | 60% → 45% |
-| Book-heavy | 1% → 1% | 2% → 2% | 535 → 634 | 50% → 62% |
-| Grinder | 0% → 0% | - → - | 2,083 → 2,172 | 0% → 0% |
+| Imperfect careful | 36% → 40% | 43% → 47% | 1,616 → 1,669 | 41% → 30% |
+| Ideal careful | 41% → 46% | 43% → 48% | 1,629 → 1,686 | 59% → 46% |
+| Book-heavy | 1% → 1% | 1% → 2% | 526 → 629 | 48% → 61% |
+| Grinder | 0% → 0% | - → - | 1,887 → 1,965 | 0% → 0% |
 | Careless | 0% → 0% | - → - | 102 → 102 | 0% → 0% |
 
-- The option opens in 38% of imperfect careful's runs; 43% of its good-or-better runs move in (target met).
-- **C's 5-day payment works as designed:** always taking the commission lifts imperfect careful's day-40 cash by
-  about $55 (median) and its move-in share by +5.0 points (43% → 48%). The row fails only by rounding (4.96 points).
-- Book-heavy almost never moves in (2%), as the spec expects.
-
-## 7. The §7.10 variant: routine reliefs halve S, and the "held together" period (not adopted)
-
-Run at the tuned config with no separate tuning, with effects and the story job declinable, the five player policies, 2,000 seeds. In all three variant runs, routine reliefs halve S at night instead of lowering L (a day with no paid work, the long walk, Sunday brunch the next night; the day-33 relief evening keeps its −4.5 L and also halves S; at most one halving a night), and "she notices" is replaced by the period. **Her only:** the period needs the relationship kept up and ≥ 2 evenings with her in week 4; the creature looked after adds a day. **Both required:** the creature's condition is required too (always 4 days). **Period off:** the same variant without the period (the dependence check).
-
-### §7.6 stress targets: default vs. variant (✗ = missed)
-
-| Policy | Target | Default (v0.7) | Variant: her only | Variant: both required | Variant: period off |
-|---|---|---|---|---|---|
-| Imperfect careful | L arc: median L on day 14 25-32 (holding at the floor) | 25.0 | 25.0 | 25.0 | 25.0 |
-| Imperfect careful | L arc: median L on day 21 18-28 (the good day) | 22.0 | 22.0 | 22.0 | 22.0 |
-| Imperfect careful | L arc: median peak T in days 29-35 55-75 | 74.2 | 78.4 ✗ | 78.5 ✗ | 79.1 ✗ |
-| Imperfect careful | L arc: median L on day 42 12-28 | 18.0 | 27.0 | 27.5 | 30.2 ✗ |
-| Imperfect careful | Average T over the run 28-40 | 32.2 | 34.7 | 34.8 | 35.6 |
-| Imperfect careful | S above 30 on >= 3 days of week 5 in >= 60% of runs | 47.9% ✗ | 51.6% ✗ | 52.1% ✗ | 54.8% ✗ |
-| Imperfect careful | Misses the stress goal in 10-15% of runs | 12.8% | 21.6% ✗ | 23.5% ✗ | 29.3% ✗ |
-| Imperfect careful | Tense evenings 0.3-1.5 per run | 0.33 | 0.30 ✗ | 0.38 | 0.66 |
-| Ideal careful | Meets the stress goal in >= 90% of runs | 96.5% | 93.5% | 93.5% | 88.8% ✗ |
-| Ideal careful | Median peak T in days 29-35 50-70 | 72.1 ✗ | 75.8 ✗ | 75.8 ✗ | 76.5 ✗ |
-| Book-heavy | Meets the stress goal in >= 60% of runs | 77.3% | 61.8% | 61.8% | 58.8% ✗ |
-| Grinder | Average T 60-85 | 79.5 | 79.8 | 79.8 | 79.8 |
-| Grinder | L >= 40 on day 42 in >= 80% of runs | 100.0% | 100.0% | 100.0% | 100.0% |
-| Grinder | Fails the stress goal in >= 80% of runs | 100.0% | 100.0% | 100.0% | 100.0% |
-| Grinder | Median days at T = 100 <= 15 | 15 days | 15 days | 15 days | 15 days |
-
-### Ending tiers per policy
-
-| Policy | Run | Best | Good or better | Mixed | Hard | Parents | Book finished | Stress goal missed | Average T | Peak T d29-35 | Moved in (of good+) |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Imperfect careful | Default (v0.7) | 42% | 79% | 11% | 10% | 0% | 45% | 13% | 32 | 74 | 43% |
-| Imperfect careful | Variant: her only | 41% | 72% | 15% | 13% | 0% | 46% | 22% | 35 | 78 | 46% |
-| Imperfect careful | Variant: both required | 41% | 70% | 14% | 16% | 0% | 46% | 24% | 35 | 78 | 46% |
-| Imperfect careful | Variant: period off | 36% | 63% | 18% | 19% | 0% | 41% | 29% | 36 | 79 | 46% |
-| Ideal careful | Default (v0.7) | 60% | 96% | 3% | 1% | 0% | 62% | 4% | 30 | 72 | 44% |
-| Ideal careful | Variant: her only | 61% | 93% | 6% | 1% | 0% | 64% | 7% | 32 | 76 | 47% |
-| Ideal careful | Variant: both required | 61% | 93% | 6% | 1% | 0% | 64% | 7% | 32 | 76 | 47% |
-| Ideal careful | Variant: period off | 56% | 89% | 10% | 2% | 0% | 59% | 11% | 33 | 77 | 45% |
-| Book-heavy | Default (v0.7) | 50% | 50% | 46% | 1% | 4% | 100% | 23% | 29 | 65 | 2% |
-| Book-heavy | Variant: her only | 45% | 45% | 51% | 0% | 4% | 100% | 38% | 32 | 71 | 1% |
-| Book-heavy | Variant: both required | 45% | 45% | 51% | 0% | 4% | 100% | 38% | 32 | 71 | 1% |
-| Book-heavy | Variant: period off | 42% | 42% | 49% | 4% | 4% | 100% | 41% | 32 | 71 | 1% |
-| Grinder | Default (v0.7) | 0% | 0% | 0% | 99% | 1% | 0% | 100% | 79 | 100 | - |
-| Grinder | Variant: her only | 0% | 0% | 0% | 99% | 1% | 0% | 100% | 80 | 100 | - |
-| Grinder | Variant: both required | 0% | 0% | 0% | 99% | 1% | 0% | 100% | 80 | 100 | - |
-| Grinder | Variant: period off | 0% | 0% | 0% | 99% | 1% | 0% | 100% | 80 | 100 | - |
-| Careless | Default (v0.7) | 0% | 0% | 0% | 26% | 74% | 0% | 100% | 52 | 100 | - |
-| Careless | Variant: her only | 0% | 0% | 0% | 25% | 75% | 0% | 100% | 53 | 100 | - |
-| Careless | Variant: both required | 0% | 0% | 0% | 25% | 75% | 0% | 100% | 53 | 100 | - |
-| Careless | Variant: period off | 0% | 0% | 0% | 25% | 75% | 0% | 100% | 53 | 100 | - |
-
-### How often the period fires (share of runs; median day; mean length)
-
-Imperfect careful, her only, by trigger day: d29: 0.1%, d30: 60.8%, d31: 5.2%, d32: 2.4%, d33: 0.1%.
-
-| Policy | Target (her only) | Her only | Both required | Creature comforts (her only) | S halvings per run (her only) |
-|---|---|---|---|---|---|
-| Imperfect careful | 20–40% | 69% (d30, 3.8 d) | 58% (d30, 4.0 d) | 86% | 11.0 |
-| Ideal careful | ≤ 50% | 70% (d30, 4.0 d) | 70% (d30, 4.0 d) | 99% | 11.8 |
-| Book-heavy | - | 56% (d30, 4.0 d) | 56% (d30, 4.0 d) | 99% | 13.1 |
-| Grinder | ≤ 3% | 0% | 0% | 31% | 5.4 |
-| Careless | ≤ 3% | 1% (d30, 3.0 d) | 0% | 0% | 11.5 |
-
-### Dependence check: imperfect careful with the period off
-
-Target: with the period off, best and good-or-better stay within 5 points of their §9.3 targets (best 30–50%, good or better 65–85%).
-
-| Imperfect careful | §9.3 target | Her only | Period off | Within 5 points |
-|---|---|---|---|---|
-| Best | 35–45% | 41% | 36% | yes |
-| Good or better | 70–80% | 72% | 63% | **no** |
-
-### Changed effects, the S-relief cap and recovery from L ≥ 40
-
-Each cell: Default (v0.7) / Variant: her only / Variant: both required / Variant: period off. Pick rates when offered; cap hits = share of runs where the stress-relief multiplier went over its +30% cap; recovery = share of runs entering L ≥ 40 before day 36 / share of those leaving it within 7 days.
-
-| Policy | long_walk pick | sunday_brunch pick | S-relief cap hit | L ≥ 40: entered / recovered |
-|---|---|---|---|---|
-| Imperfect careful | 3% / 4% / 3% / 3% | 9% / 6% / 6% / 6% | 67% / 66% / 66% / 66% | 95% / 97% / 96% / 87% / 96% / 86% / 96% / 86% |
-| Ideal careful | 3% / 3% / 3% / 2% | 9% / 6% / 6% / 6% | 68% / 68% / 68% / 67% | 93% / 100% / 93% / 99% / 93% / 99% / 93% / 99% |
-| Book-heavy | 23% / 3% / 3% / 2% | 5% / 2% / 2% / 2% | 73% / 73% / 73% / 72% | 96% / 100% / 96% / 97% / 96% / 97% / 96% / 96% |
-| Grinder | 0% / 0% / 0% / 0% | 0% / 0% / 0% / 0% | 0% / 0% / 0% / 0% | 100% / 10% / 100% / 12% / 100% / 12% / 100% / 12% |
-| Careless | 33% / 33% / 33% / 33% | 34% / 35% / 34% / 34% | 32% / 32% / 32% / 32% | 100% / 14% / 100% / 3% / 100% / 3% / 100% / 3% |
-
-### The period's levers (each on top of "her only")
-
-| Lever | Imp. careful period | Ideal careful period | Grinder period | Careless period | Imp. careful best | Imp. careful good+ | Imp. careful stress missed |
-|---|---|---|---|---|---|---|---|
-| length 2 days | 69% (d30, 2.0 d) | 70% (d30, 2.0 d) | 0% | 1% | 39% | 70% | 23% |
-| no illness suspension | 69% (d30, 3.8 d) | 70% (d30, 4.0 d) | 0% | 1% | 41% | 72% | 22% |
-| no illness or support suspension | 69% (d30, 3.8 d) | 70% (d30, 4.0 d) | 0% | 1% | 41% | 72% | 22% |
-| week 4 needs 1 evening | 69% (d30, 3.8 d) | 70% (d30, 4.0 d) | 0% | 1% | 41% | 72% | 22% |
-
-- **The period fires far more than intended:** 69% of imperfect careful's runs (target 20–40%) and 70% of ideal
-  careful's (≤ 50%), almost all on day 30. By then nearly every careful run has T ≥ 70 and has kept up the
-  relationship, so the conditions don't select. None of the four levers changes the firing rate; "length 2 days"
-  lowers good+ by 2 points.
-- **Halving S instead of lowering L costs the careful players L in week 6:** imperfect careful ends at L 27 (default
-  18), misses the stress goal in 22% (default 13%), and its good+ falls 79% → 72%.
-- **The dependence check fails:** with the period off, imperfect careful's good+ is 63% (needs 65–85%). The variant
-  needs the period to stay inside the targets.
-- "Both required" fires less (58% for imperfect careful), but the endings differ from "her only" by 2 points at most.
+- **The option opens in 36% of imperfect careful's runs;** 43% of its good-or-better runs move in (target 40–60%).
+- **Always taking the commission** lifts imperfect careful's day-40 cash by about $50 (median). Its move-in share
+  rises from 43% to 47% (+4.6 points, target ≥ 5; round 6: +5.0).
+- Book-heavy almost never moves in (1%), as the spec expects.
 
 ## 8. Money, stress, time: summary per policy
 
@@ -834,65 +797,65 @@ Means or shares over runs unless marked median. "End value" = cash + 0.9 × rece
 
 | Policy | Parents' ending (day, median) | via loan / floor | Crisis | Loan taken (repaid on time) | Lowest cash (median) | Low in d28-35 | End value median (p10 / p90) | Money good / okay / poor | Average T | Rel. weeks missed | Pet deficit days (weighted) | Book milestones | Book hours | Effects held (picked + bought) | Paid hours | Jobs done | Jobs late | Story job taken |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 0% (-) | 0% / 0% | 30% | 1% (62%) | 268 | 63% | 1,910 (1,265 / 2,664) | 99% / 1% / 0% | 32 | 0.7 | 1.7 | 2.36 | 52 | 7.0 + 2.4 | 199 | 17.7 | 0.4 | 90% |
-| Ideal careful | 0% (-) | 0% / 0% | 28% | 1% (64%) | 299 | 64% | 1,894 (1,258 / 2,638) | 99% / 0% / 0% | 30 | 0.2 | 0.0 | 2.61 | 55 | 7.2 + 2.4 | 191 | 18.1 | 0.3 | 91% |
-| Book-heavy | 4% (41) | 0% / 4% | 83% | 21% (19%) | -372 | 94% | 792 (133 / 1,398) | 52% / 31% / 14% | 29 | 0.1 | 0.0 | 3.00 | 58 | 7.3 + 2.0 | 128 | 14.8 | 0.2 | 93% |
-| Grinder | 1% (40) | 0% / 1% | 17% | 2% (48%) | 205 | 20% | 2,623 (1,509 / 3,805) | 97% / 1% / 1% | 79 | 5.6 | 18.4 | 0.00 | 0 | 3.2 + 5.0 | 341 | 20.9 | 1.5 | 96% |
-| Careless | 74% (38) | 0% / 74% | 93% | 89% (4%) | -791 | 39% | -518 (-1,155 / 247) | 4% / 9% / 13% | 52 | 4.1 | 18.4 | 0.06 | 15 | 5.6 + 1.9 | 151 | 11.7 | 6.7 | 69% |
-| Greedy-optimal* | 1% (38) | 0% / 1% | 17% | 3% (75%) | 220 | 17% | 3,362 (2,051 / 4,601) | 98% / 0% / 0% | 72 | 6.0 | 45.9 | 0.00 | 0 | 4.4 + 3.0 | 338 | 22.7 | 2.0 | 62% |
+| Imperfect careful | 0% (42) | 0% / 0% | 31% | 1% (38%) | 271 | 63% | 1,919 (1,252 / 2,687) | 99% / 1% / 1% | 32 | 0.8 | 1.7 | 2.37 | 52 | 7.1 + 3.4 | 199 | 17.7 | 0.4 | 90% |
+| Ideal careful | 0% (-) | 0% / 0% | 29% | 1% (53%) | 305 | 62% | 1,868 (1,252 / 2,601) | 99% / 0% / 0% | 30 | 0.3 | 0.0 | 2.60 | 55 | 7.3 + 3.4 | 191 | 18.0 | 0.3 | 91% |
+| Book-heavy | 4% (41) | 0% / 4% | 84% | 21% (20%) | -375 | 94% | 781 (110 / 1,400) | 51% / 32% / 13% | 29 | 0.0 | 0.0 | 3.00 | 58 | 7.4 + 3.0 | 128 | 14.8 | 0.2 | 93% |
+| Grinder | 2% (39) | 0% / 2% | 25% | 6% (37%) | 190 | 28% | 2,464 (991 / 4,076) | 92% / 5% / 2% | 80 | 5.6 | 18.4 | 0.00 | 0 | 3.2 + 6.0 | 340 | 20.6 | 1.7 | 96% |
+| Careless | 65% (38) | 0% / 65% | 90% | 83% (5%) | -652 | 40% | -417 (-1,032 / 451) | 6% / 13% / 16% | 51 | 4.2 | 18.6 | 0.07 | 16 | 5.6 + 1.9 | 152 | 12.0 | 6.9 | 69% |
+| Greedy-optimal* | 1% (38) | 0% / 1% | 17% | 3% (63%) | 304 | 22% | 3,158 (1,785 / 4,424) | 98% / 1% / 0% | 76 | 6.0 | 45.9 | 0.00 | 0 | 4.3 + 3.0 | 336 | 22.0 | 2.3 | 59% |
 
 ### With effects, story job always taken
 
 | Policy | Parents' ending (day, median) | via loan / floor | Crisis | Loan taken (repaid on time) | Lowest cash (median) | Low in d28-35 | End value median (p10 / p90) | Money good / okay / poor | Average T | Rel. weeks missed | Pet deficit days (weighted) | Book milestones | Book hours | Effects held (picked + bought) | Paid hours | Jobs done | Jobs late | Story job taken |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 0% (-) | 0% / 0% | 31% | 1% (53%) | 254 | 67% | 1,900 (1,264 / 2,655) | 99% / 1% / 0% | 33 | 0.8 | 1.9 | 2.28 | 51 | 6.9 + 2.4 | 201 | 17.6 | 0.4 | 100% |
-| Ideal careful | 0% (-) | 0% / 0% | 28% | 1% (55%) | 294 | 66% | 1,891 (1,265 / 2,618) | 99% / 0% / 0% | 30 | 0.2 | 0.0 | 2.54 | 54 | 7.1 + 2.4 | 193 | 18.0 | 0.3 | 100% |
-| Book-heavy | 3% (41) | 0% / 3% | 84% | 19% (19%) | -376 | 97% | 816 (160 / 1,436) | 54% / 30% / 13% | 29 | 0.1 | 0.0 | 3.00 | 58 | 7.3 + 2.0 | 130 | 14.7 | 0.2 | 100% |
-| Grinder | 1% (40) | 0% / 1% | 17% | 2% (41%) | 205 | 21% | 2,605 (1,492 / 3,794) | 97% / 1% / 1% | 80 | 5.6 | 18.4 | 0.00 | 0 | 3.2 + 5.0 | 341 | 20.8 | 1.5 | 100% |
-| Careless | 74% (38) | 0% / 74% | 94% | 88% (4%) | -778 | 45% | -519 (-1,136 / 242) | 4% / 9% / 13% | 52 | 4.1 | 18.4 | 0.06 | 15 | 5.5 + 1.9 | 151 | 11.5 | 6.7 | 100% |
-| Greedy-optimal* | 1% (30) | 0% / 1% | 17% | 2% (82%) | 219 | 18% | 3,606 (2,259 / 4,887) | 99% / 0% / 0% | 72 | 6.0 | 45.9 | 0.00 | 0 | 4.3 + 3.0 | 346 | 22.9 | 2.1 | 100% |
+| Imperfect careful | 0% (42) | 0% / 0% | 31% | 1% (37%) | 257 | 67% | 1,917 (1,255 / 2,698) | 99% / 1% / 1% | 32 | 0.8 | 1.9 | 2.29 | 51 | 7.0 + 3.4 | 201 | 17.6 | 0.5 | 100% |
+| Ideal careful | 0% (-) | 0% / 0% | 28% | 1% (47%) | 301 | 64% | 1,872 (1,265 / 2,604) | 99% / 0% / 0% | 30 | 0.3 | 0.0 | 2.53 | 54 | 7.2 + 3.4 | 193 | 17.9 | 0.3 | 100% |
+| Book-heavy | 4% (41) | 0% / 4% | 84% | 20% (19%) | -380 | 97% | 802 (133 / 1,443) | 53% / 31% / 12% | 29 | 0.0 | 0.0 | 3.00 | 58 | 7.4 + 3.0 | 130 | 14.7 | 0.2 | 100% |
+| Grinder | 2% (39) | 0% / 2% | 26% | 6% (35%) | 188 | 29% | 2,439 (991 / 4,045) | 91% / 5% / 2% | 81 | 5.6 | 18.4 | 0.00 | 0 | 3.2 + 6.0 | 340 | 20.5 | 1.7 | 100% |
+| Careless | 64% (38) | 0% / 64% | 91% | 83% (5%) | -643 | 47% | -423 (-1,007 / 455) | 5% / 13% / 17% | 52 | 4.2 | 18.6 | 0.07 | 16 | 5.6 + 1.9 | 153 | 11.7 | 6.9 | 100% |
+| Greedy-optimal* | 1% (30) | 0% / 1% | 17% | 2% (61%) | 303 | 24% | 3,377 (1,959 / 4,611) | 98% / 0% / 0% | 75 | 6.0 | 45.9 | 0.00 | 0 | 4.2 + 3.0 | 340 | 22.2 | 2.4 | 100% |
 
 ### No effects (control), story job declinable
 
 | Policy | Parents' ending (day, median) | via loan / floor | Crisis | Loan taken (repaid on time) | Lowest cash (median) | Low in d28-35 | End value median (p10 / p90) | Money good / okay / poor | Average T | Rel. weeks missed | Pet deficit days (weighted) | Book milestones | Book hours | Effects held (picked + bought) | Paid hours | Jobs done | Jobs late | Story job taken |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 0% (42) | 0% / 0% | 36% | 3% (25%) | 195 | 75% | 1,664 (1,014 / 2,320) | 95% / 3% / 2% | 37 | 1.0 | 2.0 | 1.97 | 47 | 0.0 + 0.0 | 204 | 15.8 | 1.0 | 88% |
-| Ideal careful | 0% (42) | 0% / 0% | 35% | 2% (19%) | 218 | 76% | 1,713 (1,102 / 2,338) | 97% / 2% / 2% | 33 | 0.3 | 0.0 | 2.29 | 51 | 0.0 + 0.0 | 196 | 16.1 | 0.8 | 89% |
-| Book-heavy | 8% (41) | 0% / 8% | 90% | 33% (11%) | -454 | 94% | 547 (-86 / 1,140) | 32% / 39% / 21% | 33 | 0.2 | 0.0 | 3.00 | 59 | 0.0 + 0.0 | 130 | 13.5 | 1.0 | 93% |
-| Grinder | 1% (41) | 0% / 1% | 15% | 3% (24%) | 551 | 37% | 1,979 (955 / 2,892) | 93% / 5% / 1% | 81 | 5.5 | 18.5 | 0.00 | 0 | 0.0 + 0.0 | 347 | 17.3 | 2.4 | 92% |
-| Careless | 78% (38) | 0% / 78% | 98% | 95% (3%) | -751 | 35% | -521 (-1,030 / -1) | 0% / 6% / 15% | 53 | 4.1 | 17.4 | 0.03 | 15 | 0.0 + 0.0 | 151 | 11.3 | 6.4 | 69% |
-| Greedy-optimal* | 0% (38) | 0% / 0% | 8% | 1% (65%) | 564 | 21% | 3,121 (2,040 / 4,097) | 99% / 0% / 0% | 74 | 6.0 | 46.0 | 0.00 | 0 | 0.0 + 0.0 | 367 | 20.9 | 3.0 | 61% |
+| Imperfect careful | 0% (42) | 0% / 0% | 30% | 2% (18%) | 290 | 74% | 1,673 (1,027 / 2,357) | 96% / 3% / 1% | 37 | 1.0 | 2.0 | 1.96 | 46 | 0.0 + 0.0 | 204 | 15.6 | 1.1 | 88% |
+| Ideal careful | 0% (42) | 0% / 0% | 28% | 2% (24%) | 320 | 75% | 1,693 (1,075 / 2,326) | 97% / 2% / 1% | 34 | 0.3 | 0.0 | 2.27 | 51 | 0.0 + 0.0 | 195 | 15.9 | 0.9 | 89% |
+| Book-heavy | 6% (41) | 0% / 6% | 85% | 26% (14%) | -353 | 94% | 647 (14 / 1,232) | 40% / 38% / 17% | 33 | 0.2 | 0.0 | 3.00 | 59 | 0.0 + 0.0 | 131 | 13.5 | 1.0 | 93% |
+| Grinder | 1% (41) | 0% / 1% | 18% | 4% (29%) | 568 | 45% | 1,771 (820 / 2,692) | 90% / 6% / 3% | 84 | 5.5 | 18.5 | 0.00 | 0 | 0.0 + 0.0 | 345 | 16.6 | 2.5 | 91% |
+| Careless | 71% (38) | 0% / 70% | 96% | 90% (4%) | -634 | 37% | -459 (-924 / 171) | 0% / 11% / 17% | 52 | 4.2 | 17.6 | 0.04 | 15 | 0.0 + 0.0 | 152 | 11.5 | 6.6 | 69% |
+| Greedy-optimal* | 0% (39) | 0% / 0% | 8% | 1% (56%) | 656 | 23% | 3,068 (1,972 / 4,043) | 99% / 1% / 0% | 73 | 6.0 | 46.0 | 0.00 | 0 | 0.0 + 0.0 | 356 | 20.5 | 2.9 | 57% |
 
 ### No effects (control), story job always taken
 
 | Policy | Parents' ending (day, median) | via loan / floor | Crisis | Loan taken (repaid on time) | Lowest cash (median) | Low in d28-35 | End value median (p10 / p90) | Money good / okay / poor | Average T | Rel. weeks missed | Pet deficit days (weighted) | Book milestones | Book hours | Effects held (picked + bought) | Paid hours | Jobs done | Jobs late | Story job taken |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 0% (42) | 0% / 0% | 37% | 2% (21%) | 185 | 81% | 1,668 (1,006 / 2,339) | 95% / 3% / 2% | 37 | 1.0 | 2.3 | 1.86 | 45 | 0.0 + 0.0 | 207 | 15.7 | 1.1 | 100% |
-| Ideal careful | 0% (42) | 0% / 0% | 34% | 2% (17%) | 227 | 80% | 1,723 (1,108 / 2,355) | 97% / 2% / 1% | 33 | 0.3 | 0.0 | 2.18 | 50 | 0.0 + 0.0 | 199 | 16.1 | 0.9 | 100% |
-| Book-heavy | 7% (41) | 0% / 7% | 90% | 30% (10%) | -454 | 98% | 576 (-66 / 1,181) | 34% / 38% / 20% | 33 | 0.2 | 0.0 | 3.00 | 59 | 0.0 + 0.0 | 132 | 13.5 | 1.0 | 100% |
-| Grinder | 0% (40) | 0% / 0% | 16% | 2% (17%) | 544 | 38% | 1,957 (945 / 2,859) | 93% / 5% / 1% | 81 | 5.5 | 18.5 | 0.00 | 0 | 0.0 + 0.0 | 348 | 17.2 | 2.4 | 100% |
-| Careless | 77% (38) | 0% / 77% | 99% | 95% (3%) | -743 | 41% | -521 (-1,017 / 3) | 0% / 6% / 16% | 53 | 4.1 | 17.5 | 0.03 | 15 | 0.0 + 0.0 | 152 | 11.1 | 6.4 | 100% |
-| Greedy-optimal* | 0% (40) | 0% / 0% | 9% | 1% (58%) | 557 | 24% | 3,156 (2,106 / 4,108) | 99% / 0% / 0% | 74 | 6.0 | 46.0 | 0.00 | 0 | 0.0 + 0.0 | 372 | 20.7 | 3.3 | 100% |
+| Imperfect careful | 0% (42) | 0% / 0% | 31% | 2% (16%) | 278 | 79% | 1,686 (1,028 / 2,355) | 96% / 3% / 1% | 38 | 1.1 | 2.3 | 1.86 | 45 | 0.0 + 0.0 | 207 | 15.6 | 1.2 | 100% |
+| Ideal careful | 0% (42) | 0% / 0% | 28% | 1% (28%) | 326 | 78% | 1,707 (1,091 / 2,334) | 97% / 2% / 1% | 35 | 0.4 | 0.0 | 2.16 | 49 | 0.0 + 0.0 | 198 | 15.8 | 1.0 | 100% |
+| Book-heavy | 5% (41) | 0% / 5% | 85% | 24% (13%) | -354 | 98% | 677 (31 / 1,284) | 42% / 37% / 16% | 33 | 0.2 | 0.0 | 3.00 | 59 | 0.0 + 0.0 | 133 | 13.5 | 1.1 | 100% |
+| Grinder | 1% (40) | 0% / 1% | 19% | 4% (24%) | 554 | 47% | 1,759 (792 / 2,685) | 90% / 7% / 3% | 84 | 5.5 | 18.5 | 0.00 | 0 | 0.0 + 0.0 | 345 | 16.4 | 2.5 | 100% |
+| Careless | 70% (38) | 0% / 70% | 96% | 90% (4%) | -623 | 44% | -455 (-893 / 165) | 0% / 11% / 19% | 53 | 4.2 | 17.6 | 0.04 | 15 | 0.0 + 0.0 | 153 | 11.2 | 6.5 | 100% |
+| Greedy-optimal* | 0% (41) | 0% / 0% | 8% | 1% (44%) | 647 | 27% | 3,070 (2,007 / 4,042) | 99% / 0% / 0% | 72 | 6.0 | 46.0 | 0.00 | 0 | 0.0 + 0.0 | 359 | 20.3 | 3.4 | 100% |
 
 ### With effects, story job declinable, client C's urgent commission always taken (main policy table)
 
 | Policy | Best | Good | Mixed | Hard | Parents | Good or better | Goal: pet | Goal: relationship | Goal: book | Goal: stress | Goal: finances | Most missed goal (share of all runs) | Book near-finished |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 29% | 47% | 12% | 12% | 0% | 76% | 89% | 85% | 30% | 86% | 99% | book (70%) | 38% |
-| Ideal careful | 45% | 50% | 4% | 1% | 0% | 95% | 100% | 99% | 46% | 96% | 100% | book (54%) | 40% |
-| Book-heavy | 62% | 0% | 35% | 2% | 2% | 62% | 100% | 98% | 100% | 82% | 65% | finances (33%) | 0% |
-| Grinder | 0% | 0% | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0% | 98% | book (100%) | 0% |
-| Careless | 0% | 0% | 0% | 26% | 74% | 0% | 0% | 1% | 0% | 0% | 4% | book (26%) | 0% |
+| Imperfect careful | 30% | 48% | 14% | 9% | 0% | 77% | 90% | 87% | 31% | 89% | 99% | book (69%) | 37% |
+| Ideal careful | 46% | 50% | 4% | 1% | 0% | 95% | 100% | 99% | 46% | 96% | 99% | book (54%) | 39% |
+| Book-heavy | 61% | 0% | 36% | 1% | 2% | 61% | 100% | 99% | 100% | 85% | 64% | finances (34%) | 0% |
+| Grinder | 0% | 0% | 0% | 99% | 1% | 0% | 0% | 0% | 0% | 0% | 93% | book (99%) | 0% |
+| Careless | 0% | 0% | 0% | 36% | 64% | 0% | 0% | 0% | 0% | 0% | 6% | book (36%) | 0% |
 | Greedy-optimal* | 0% | 0% | 0% | 99% | 1% | 0% | 0% | 0% | 0% | 0% | 98% | book (99%) | 0% |
 
 | Policy | Money: good | Money: okay | Money: poor | Money: parents | Parents or poor | Loan taken | Loan after day 35 | Loan open on day 42 |
 |---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 99% | 1% | 0% | 0% | 0% | 1% | 1% | 0% |
-| Ideal careful | 100% | 0% | 0% | 0% | 0% | 1% | 1% | 0% |
-| Book-heavy | 65% | 26% | 7% | 2% | 9% | 14% | 13% | 7% |
-| Grinder | 98% | 1% | 0% | 0% | 1% | 2% | 2% | 0% |
-| Careless | 4% | 9% | 13% | 74% | 87% | 88% | 80% | 13% |
-| Greedy-optimal* | 98% | 0% | 0% | 1% | 1% | 3% | 1% | 0% |
+| Imperfect careful | 99% | 0% | 0% | 0% | 0% | 1% | 1% | 0% |
+| Ideal careful | 99% | 0% | 0% | 0% | 0% | 1% | 1% | 0% |
+| Book-heavy | 64% | 26% | 7% | 2% | 9% | 14% | 13% | 7% |
+| Grinder | 93% | 4% | 2% | 1% | 3% | 5% | 4% | 2% |
+| Careless | 6% | 13% | 17% | 64% | 81% | 83% | 76% | 17% |
+| Greedy-optimal* | 98% | 1% | 0% | 1% | 2% | 3% | 1% | 0% |
 
 ### Feedback: the longest gap without a job payment (with effects)
 
@@ -900,78 +863,84 @@ v0.5 measure (§10.4): per run, the longest gap in days between job payments (th
 
 | Policy | Median days delivery→payment | Longest gap (median) | Longest gap (p90) | Gap ≤ 10 days | Job payments wk1 | wk2 | wk3 | wk4 | wk5 | wk6 | Job payment every week (round-3 measure) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 7 | 8 | 12 | 81% | 1.8 | 2.2 | 2.3 | 2.6 | 3.7 | 3.2 | 76% |
-| Ideal careful | 7 | 8 | 12 | 82% | 1.8 | 2.3 | 2.3 | 2.7 | 3.7 | 3.3 | 76% |
-| Book-heavy | 6 | 9 | 15 | 65% | 1.6 | 1.5 | 1.5 | 2.1 | 3.5 | 3.3 | 58% |
-| Grinder | 7 | 7 | 10 | 93% | 2.2 | 3.7 | 3.9 | 3.3 | 3.6 | 2.3 | 82% |
-| Careless | 7 | 9 | 13 | 72% | 1.5 | 1.9 | 2.5 | 2.3 | 2.4 | 1.6 | 54% |
-| Imperfect careful (story forced) | 7 | 8 | 12 | 80% | 1.8 | 2.2 | 2.2 | 2.6 | 3.7 | 3.2 | 74% |
+| Imperfect careful | 7 | 8 | 12 | 81% | 1.8 | 2.2 | 2.3 | 2.6 | 3.7 | 3.2 | 77% |
+| Ideal careful | 7 | 8 | 12 | 82% | 1.8 | 2.3 | 2.3 | 2.7 | 3.7 | 3.3 | 77% |
+| Book-heavy | 6 | 9 | 15 | 65% | 1.6 | 1.5 | 1.5 | 2.1 | 3.6 | 3.3 | 58% |
+| Grinder | 7 | 7 | 11 | 88% | 2.2 | 3.6 | 3.6 | 3.1 | 3.5 | 2.5 | 81% |
+| Careless | 7 | 9 | 13 | 73% | 1.5 | 1.9 | 2.5 | 2.3 | 2.4 | 1.7 | 56% |
+| Imperfect careful (story forced) | 7 | 8 | 12 | 79% | 1.8 | 2.2 | 2.2 | 2.6 | 3.7 | 3.2 | 75% |
 | Ideal careful (story forced) | 7 | 8 | 12 | 80% | 1.8 | 2.2 | 2.2 | 2.6 | 3.8 | 3.3 | 75% |
-| Book-heavy (story forced) | 6 | 9 | 15 | 64% | 1.6 | 1.5 | 1.5 | 2.1 | 3.6 | 3.2 | 57% |
-| Grinder (story forced) | 7 | 7 | 10 | 92% | 2.2 | 3.6 | 3.8 | 3.2 | 3.6 | 2.3 | 82% |
-| Careless (story forced) | 7 | 9 | 13 | 72% | 1.5 | 1.9 | 2.5 | 2.2 | 2.3 | 1.5 | 53% |
+| Book-heavy (story forced) | 6 | 9 | 15 | 63% | 1.6 | 1.5 | 1.5 | 2.1 | 3.6 | 3.3 | 56% |
+| Grinder (story forced) | 7 | 7 | 11 | 88% | 2.2 | 3.6 | 3.6 | 3.0 | 3.5 | 2.5 | 81% |
+| Careless (story forced) | 7 | 9 | 13 | 73% | 1.5 | 1.9 | 2.5 | 2.2 | 2.3 | 1.6 | 55% |
 
-Imperfect careful's longest gap without a job payment is ≤ 10 days in 81% of runs (target ≥ 80%; 80% with the story
-job always taken, at the edge). The median gap is 8 days.
+Imperfect careful's longest gap without a job payment is ≤ 10 days in 81% of runs (target ≥ 80%; 79% with the story
+job always taken). The median gap is 8 days.
 
 ## 9. Acceptance targets (§10.5)
 
-Main variant (with effects, story job declinable): **43 of 49 met.** The right-hand columns repeat the check with the story job always taken.
+Main variant (with effects, story job declinable): **47 of 51 met.** The right-hand columns repeat the check with the story job always taken.
 
 | Policy | Target | Result (declinable) | Met | Result (always taken) | Met |
 |---|---|---|---|---|---|
-| Imperfect careful | Finishes book ~40-50% | 44.5% | yes | 39.2% | **no** |
-| Imperfect careful | Best ~35-45% | 42.1% | yes | 37.0% | yes |
-| Imperfect careful | Good or better ~70-80% | 78.8% | yes | 76.2% | yes |
-| Imperfect careful | Parents' ending <= 8% | 0.0% | yes | 0.0% | yes |
-| Imperfect careful | Moves in together in 40-60% of its good-or-better runs | 42.7% | yes | 44.3% | yes |
+| Imperfect careful | Finishes book ~40-50% | 44.5% | yes | 38.6% | **no** |
+| Imperfect careful | Best ~35-45% | 41.2% | yes | 36.0% | yes |
+| Imperfect careful | Good or better ~70-80% | 78.5% | yes | 76.6% | yes |
+| Imperfect careful | Parents' ending <= 8% | 0.1% | yes | 0.1% | yes |
+| Imperfect careful | Moves in together in 40-60% of its good-or-better runs | 42.6% | yes | 44.1% | yes |
 | Ideal careful | Parents' ending <= 2% | 0.0% | yes | 0.0% | yes |
 | Book-heavy | Finishes book >= 95% | 100.0% | yes | 100.0% | yes |
-| Book-heavy | Best ~45-55% | 49.6% | yes | 51.5% | yes |
+| Book-heavy | Best ~45-55% | 48.3% | yes | 50.0% | yes |
 | Book-heavy | Good or better = best (good ending <= 2%) | 0.0% | yes | 0.0% | yes |
 | Book-heavy | Parents' ending or poor finances 15-30% | 17.1% | yes | 16.0% | yes |
 | Grinder | Finishes book ~0% (<= 2%) | 0.0% | yes | 0.0% | yes |
 | Grinder | Best 0% | 0.0% | yes | 0.0% | yes |
 | Grinder | Good or better <= 10% | 0.0% | yes | 0.0% | yes |
-| Grinder | Parents' ending <= 5% | 0.8% | yes | 0.8% | yes |
+| Grinder | Parents' ending <= 5% | 1.6% | yes | 1.6% | yes |
 | Careless | Finishes book ~0-5% | 0.0% | yes | 0.0% | yes |
 | Careless | Best ~0% (<= 2%) | 0.0% | yes | 0.0% | yes |
 | Careless | Good or better <= 10% | 0.0% | yes | 0.0% | yes |
-| Careless | Parents' ending or poor finances >= 60% | 87.1% | yes | 86.9% | yes |
+| Careless | Parents' ending or poor finances >= 60% | 81.2% | yes | 81.2% | yes |
 | Greedy-optimal* | Best 0% | 0.0% | yes | 0.0% | yes |
 | Greedy-optimal* | Good or better 0% | 0.0% | yes | 0.0% | yes |
 | Imperfect careful | L arc: median L on day 14 25-32 (holding at the floor) | 25.0 | yes | 25.0 | yes |
 | Imperfect careful | L arc: median L on day 21 18-28 (the good day) | 22.0 | yes | 22.0 | yes |
-| Imperfect careful | L arc: median peak T in days 29-35 55-75 | 74.2 | yes | 74.8 | yes |
-| Imperfect careful | L arc: median L on day 42 12-28 | 18.0 | yes | 18.4 | yes |
-| Imperfect careful | Average T over the run 28-40 | 32.2 | yes | 32.6 | yes |
-| Imperfect careful | S above 30 on >= 3 days of week 5 in >= 60% of runs | 47.9% | **no** | 48.4% | **no** |
-| Imperfect careful | Misses the stress goal in 10-15% of runs | 12.8% | yes | 13.6% | yes |
-| Imperfect careful | Tense evenings 0.3-1.5 per run | 0.33 | yes | 0.38 | yes |
-| Ideal careful | Meets the stress goal in >= 90% of runs | 96.5% | yes | 96.5% | yes |
-| Ideal careful | Median peak T in days 29-35 50-70 | 72.1 | **no** | 72.1 | **no** |
-| Book-heavy | Meets the stress goal in >= 60% of runs | 77.3% | yes | 78.0% | yes |
-| Grinder | Average T 60-85 | 79.5 | yes | 79.6 | yes |
-| Grinder | L >= 40 on day 42 in >= 80% of runs | 100.0% | yes | 100.0% | yes |
+| Imperfect careful | L arc: median peak T in days 29-35 55-75 | 73.8 | yes | 74.2 | yes |
+| Imperfect careful | L arc: median L on day 42 12-28 | 14.5 | yes | 14.3 | yes |
+| Imperfect careful | Average T over the run 28-40 | 31.5 | yes | 31.8 | yes |
+| Imperfect careful | S above 30 on >= 2 days of week 5 in >= 60% of runs | 63.4% | yes | 65.0% | yes |
+| Imperfect careful | Misses the stress goal in 10-15% of runs | 9.7% | **no** | 9.4% | **no** |
+| Imperfect careful | Tense evenings 0.3-1.5 per run | 0.30 | **no** | 0.32 | yes |
+| Ideal careful | Meets the stress goal in >= 90% of runs | 95.9% | yes | 96.1% | yes |
+| Ideal careful | Median peak T in days 29-35 50-75 | 72.8 | yes | 73.0 | yes |
+| Book-heavy | Meets the stress goal in >= 60% of runs | 80.4% | yes | 80.7% | yes |
+| Grinder | Average T 60-85 | 80.4 | yes | 80.5 | yes |
+| Grinder | L >= 40 on day 42 in >= 80% of runs | 99.9% | yes | 99.9% | yes |
 | Grinder | Fails the stress goal in >= 80% of runs | 100.0% | yes | 100.0% | yes |
-| Grinder | Median days at T = 100 <= 15 | 15 days | yes | 15 days | yes |
-| Imperfect careful | Trap check: L >= 40 entered before day 36, >= 25% recover within 7 days (best rescue or the early-warning response) | plain 97%, best rescue 97% | yes | - | - |
-| Imperfect careful | Lowest cash in days 28-35 in >= 60% of runs | 63.4% | yes | 67.0% | yes |
-| Imperfect careful | Holds 7-9 picked effects at the end (shop items separate) | 7.0 picked (+ 2.4 bought) | yes | 6.9 picked (+ 2.4 bought) | **no** |
-| Effects | No single offered effect in > 70% of top-decile runs (value-based policies) | highest: boundaries for book_heavy, 64% | yes | highest: boundaries for book_heavy, 66% | yes |
-| Imperfect careful | CAT tool picked 40-60% of the time when offered | 51% | yes | 50% | yes |
-| Effects | No dead effects | sunday_brunch | **no** | sunday_brunch | **no** |
-| Effects | Every shop item bought by a value-based policy in >= 10% of runs | reading_nook below 10% | **no** | reading_nook below 10% | **no** |
-| Imperfect careful | Effect boost: average +5-12% | +6.8% | yes | +6.6% | yes |
-| Imperfect careful | Effect boost: last 5 workdays +7-15% | +7.5% | yes | +7.4% | yes |
-| Imperfect careful | Feedback: longest gap without a job payment <= 10 days in >= 80% of runs | 81% | yes | 80% | **no** |
+| Grinder | Median days at T = 100 <= 16 | 15 days | yes | 15 days | yes |
+| Imperfect careful | Support: "she notices" fires in 50-75% of runs | 77.4% | **no** | 78.4% | **no** |
+| Imperfect careful, support off | Support off: good or better in >= 45% of runs | 59.8% | yes | - | - |
+| Imperfect careful | Trap check: L >= 40 entered before day 36, >= 25% recover within 7 days (best rescue or the early-warning response) | plain 90%, best rescue 91% | yes | - | - |
+| Imperfect careful | Lowest cash in days 28-35 in >= 60% of runs | 63.3% | yes | 67.0% | yes |
+| Imperfect careful | Holds 7-9 picked effects at the end (shop items separate) | 7.1 picked (+ 3.4 bought) | yes | 7.0 picked (+ 3.4 bought) | **no** |
+| Effects | No single offered effect in > 70% of top-decile runs (value-based policies) | highest: boundaries for book_heavy, 63% | yes | highest: boundaries for book_heavy, 64% | yes |
+| Imperfect careful | CAT tool picked 40-60% of the time when offered | 49% | yes | 49% | yes |
+| Effects | No dead effects | none | yes | none | yes |
+| Effects | Every shop item bought by a value-based policy in >= 10% of runs | all | yes | all | yes |
+| Imperfect careful | Effect boost: average +5-12% | +6.5% | yes | +6.4% | yes |
+| Imperfect careful | Effect boost: last 5 workdays +7-15% | +7.0% | yes | +7.0% | yes |
+| Imperfect careful | Feedback: longest gap without a job payment <= 10 days in >= 80% of runs | 81% | yes | 79% | **no** |
 | Imperfect careful | Story job accepted in >= 70% of runs (declinable) | 90% | yes | 100% | yes |
-| Imperfect careful | Accepts client C's urgent commission in 50-80% of runs | 64% | yes | 65% | yes |
-| Imperfect careful | Urgent commission always taken costs best <= 10 points | 13.1 points | **no** | - | - |
-| Imperfect careful | Urgent commission always taken raises the moving-in share (of good+) by >= 5 points | +5.0 points | **no** | - | - |
+| Imperfect careful | Accepts client C's urgent commission in 50-80% of runs | 65% | yes | 65% | yes |
+| Imperfect careful | Urgent commission always taken costs best <= 15 points | 11.6 points | yes | - | - |
+| Imperfect careful | Urgent commission always taken raises the moving-in share (of good+) by >= 5 points | +4.6 points | **no** | - | - |
 
-**43 of 49 met** (round 5: 31 of 46). The misses: S above 30 in week 5, ideal careful's peak (72 vs 70), Sunday
-brunch, the reading nook, and the two urgent-commission rows (cost 13.1 points; gain +5.0, just under).
+**47 of 51 met** (round 6: 43 of 49 under the v0.7 targets). Misses:
+- the stress goal missed in 9.7% of runs (10–15%);
+- tense evenings 0.2975 per run (≥ 0.3);
+- "she notices" 77% (≤ 75%);
+- the urgent commission's moving-in gain +4.6 points (≥ 5).
+§18.2 says why each is acceptable or what it would take. The overlay (§16) closes the first three.
 
 ## 10. Cash charts
 
@@ -981,19 +950,19 @@ brunch, the reading nook, and the two urgent-commission rows (cost 13.1 points; 
 
 ## 11. Effects
 
-Pick rates and holds are over offers each policy saw. v0.7: an L relief is valued only for the part above the floor
-that applies on the day (§8.5), so L effects are worth little while L sits at 25.
+Pick rates and holds are over offers each policy saw. L reliefs are valued only above the floor (§8.5). v0.8's S
+reliefs (brunch −3 S that day; the nook −2 S on days with ≥ 1 h leisure) count in full.
 
 ### Offers by source, skips and effects held (per run, mean)
 
 | Policy | Weekly | Work milestone | Book milestone | Shop buys | Skip rate | Skip rate: weekly / work / book | Held at end: picked + bought | Effect boost avg / last 5 workdays |
 |---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 5.0 | 1.02 | 2.36 | 2.41 | 16% | 12% / 20% / 24% | 7.0 + 2.4 | +6.8% / +7.5% |
-| Ideal careful | 5.0 | 1.04 | 2.61 | 2.39 | 17% | 13% / 19% / 24% | 7.2 + 2.4 | +6.9% / +7.2% |
-| Book-heavy | 5.0 | 0.89 | 3.00 | 2.01 | 18% | 20% / 50% / 6% | 7.3 + 2.0 | +1.8% / -0.0% |
-| Grinder | 5.0 | 1.28 | 0.00 | 5.00 | 49% | 48% / 51% / - | 3.2 + 5.0 | +14.5% / +17.3% |
-| Careless | 5.0 | 0.52 | 0.06 | 1.87 | 0% | 0% / 0% / 0% | 5.6 + 1.9 | +4.3% / +8.1% |
-| Greedy-optimal* | 5.0 | 1.40 | 0.00 | 3.00 | 31% | 30% / 34% / - | 4.4 + 3.0 | +15.0% / +20.0% |
+| Imperfect careful | 5.0 | 1.02 | 2.37 | 3.40 | 16% | 11% / 20% / 23% | 7.1 + 3.4 | +6.5% / +7.0% |
+| Ideal careful | 5.0 | 1.04 | 2.60 | 3.37 | 16% | 11% / 19% / 24% | 7.3 + 3.4 | +6.5% / +6.7% |
+| Book-heavy | 5.0 | 0.88 | 3.00 | 3.00 | 17% | 18% / 48% / 5% | 7.4 + 3.0 | +1.6% / -0.3% |
+| Grinder | 5.0 | 1.27 | 0.00 | 6.00 | 49% | 48% / 53% / - | 3.2 + 6.0 | +14.5% / +17.3% |
+| Careless | 5.0 | 0.55 | 0.07 | 1.89 | 0% | 0% / 0% / 0% | 5.6 + 1.9 | +4.4% / +8.2% |
+| Greedy-optimal* | 5.0 | 1.34 | 0.00 | 3.00 | 32% | 31% / 36% / - | 4.3 + 3.0 | +15.3% / +20.3% |
 
 Targets: imperfect careful holds 7–9 **picked** effects (§8.1, v0.7: shop items counted separately); its boost is +5–12% on average and +7–15% in the last 5 workdays (§8.2). "Effect boost" = the effects' multiplier on pay per paid hour (efficiency × throughput × rate effects), averaged over the hours worked. Careless never skips (it picks at random).
 
@@ -1003,36 +972,36 @@ Left block: pick rate when the effect is one of the three offered. Right block: 
 
 | Effect | Category | pick: Imperfect careful | pick: Ideal careful | pick: Book-heavy | pick: Grinder | pick: Careless | pick: Greedy-optimal* | held all / top10: Imperfect careful | held all / top10: Ideal careful | held all / top10: Book-heavy | held all / top10: Grinder | held all / top10: Careless | held all / top10: Greedy-optimal* |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| deep_focus | efficiency 📖 | 28% | 25% | 45% | 44% | 34% | 56% | 20% / 26% | 18% / 24% | 32% / 31% | 23% / 26% | 16% / 16% | 29% / 32% |
-| context_switcher | efficiency | 34% | 38% | 24% | 46% | 34% | 18% | 23% / 22% | 26% / 28% | 19% / 20% | 22% / 18% | 15% / 12% | 10% / 10% |
-| morning_person | efficiency | 59% | 59% | 33% | 76% | 32% | 52% | 36% / 34% | 37% / 44% | 24% / 28% | 36% / 43% | 15% / 16% | 27% / 32% |
-| night_owl | efficiency | 0% | 0% | 0% | 0% | 31% | 51% | 0% / 0% | 0% / 0% | 0% / 2% | 0% / 0% | 14% / 10% | 26% / 25% |
-| pomodoro | efficiency | 80% | 79% | 44% | 0% | 32% | 0% | 47% / 46% | 48% / 50% | 31% / 33% | 0% / 0% | 14% / 14% | 0% / 0% |
-| sunday_planning | efficiency | 26% | 24% | 10% | 76% | 32% | 70% | 17% / 17% | 17% / 16% | 8% / 12% | 36% / 48% | 15% / 20% | 34% / 32% |
-| cat_tool | throughput | 51% | 50% | 0% | 97% | 35% | 97% | 32% / 33% | 33% / 38% | 0% / 0% | 43% / 46% | 16% / 11% | 44% / 42% |
-| termbase | throughput | 3% | 3% | 0% | 37% | 33% | 40% | 2% / 4% | 2% / 2% | 0% / 1% | 18% / 12% | 15% / 13% | 20% / 17% |
-| pe_veteran | throughput 📖 | 5% | 5% | 1% | 29% | 33% | 27% | 4% / 2% | 4% / 2% | 0% / 0% | 15% / 9% | 16% / 11% | 15% / 14% |
-| direct_network | rate | 12% | 13% | 24% | 34% | 33% | 53% | 12% / 6% | 14% / 4% | 24% / 12% | 22% / 12% | 19% / 17% | 34% / 22% |
-| specialist_niche | rate | 56% | 54% | 33% | 88% | 33% | 83% | 44% / 48% | 44% / 56% | 30% / 32% | 50% / 54% | 20% / 20% | 47% / 45% |
-| rush_specialist | rate | 10% | 11% | 10% | 80% | 33% | 82% | 10% / 5% | 12% / 5% | 11% / 6% | 45% / 38% | 20% / 17% | 48% / 52% |
-| loyal_client | rate | 8% | 9% | 17% | 18% | 34% | 28% | 8% / 2% | 9% / 3% | 18% / 7% | 13% / 5% | 20% / 18% | 19% / 10% |
-| fast_invoicer | cash_flow | 41% | 40% | 58% | 0% | 34% | 0% | 35% / 21% | 36% / 22% | 53% / 46% | 0% / 0% | 20% / 18% | 0% / 0% |
-| invoice_reminders | cash_flow | 18% | 18% | 17% | 0% | 32% | 0% | 18% / 14% | 18% / 14% | 17% / 12% | 0% / 0% | 20% / 20% | 0% / 0% |
-| deposit_terms | cash_flow | 35% | 36% | 55% | 0% | 35% | 0% | 29% / 22% | 30% / 21% | 44% / 42% | 0% / 0% | 20% / 73% | 0% / 0% |
-| side_class | cash_flow | 49% | 47% | 34% | 0% | 32% | 85% | 40% / 46% | 41% / 55% | 30% / 40% | 0% / 0% | 19% / 21% | 48% / 50% |
-| frugal_cooking | cash_flow | 52% | 51% | 60% | 0% | 31% | 70% | 41% / 43% | 42% / 48% | 49% / 52% | 0% / 0% | 20% / 26% | 41% / 44% |
-| morning_pages | stress | 45% | 44% | 77% | 0% | 33% | 0% | 38% / 38% | 39% / 36% | 59% / 56% | 0% / 0% | 19% / 18% | 0% / 0% |
-| long_walk | stress | 3% | 3% | 23% | 0% | 33% | 0% | 3% / 3% | 3% / 4% | 23% / 21% | 0% / 0% | 20% / 20% | 0% / 0% |
-| boundaries | stress | 22% | 23% | 92% | 0% | 32% | 0% | 21% / 18% | 22% / 11% | 67% / 64% | 0% / 0% | 20% / 20% | 0% / 0% |
-| shared_calendar | her | 13% | 14% | 0% | 0% | 36% | 0% | 13% / 14% | 14% / 13% | 0% / 0% | 0% / 0% | 22% / 18% | 0% / 0% |
-| sunday_brunch | her | 9% | 9% | 5% | 0% | 34% | 0% | 9% / 8% | 9% / 8% | 5% / 8% | 0% / 0% | 20% / 16% | 0% / 0% |
-| quiet_company | her 📖 | 16% | 15% | 0% | 0% | 35% | 0% | 15% / 13% | 15% / 14% | 0% / 0% | 0% / 0% | 20% / 18% | 0% / 0% |
-| evening_walks | her | 18% | 19% | 6% | 0% | 33% | 0% | 17% / 18% | 18% / 18% | 6% / 8% | 0% / 0% | 20% / 16% | 0% / 0% |
-| walk_routine | pet | 71% | 72% | 86% | 0% | 36% | 0% | 52% / 51% | 54% / 49% | 63% / 62% | 0% / 0% | 21% / 17% | 0% / 0% |
-| reading_aloud | pet 📖 | 63% | 62% | 36% | 0% | 31% | 0% | 49% / 48% | 51% / 49% | 31% / 25% | 0% / 0% | 19% / 24% | 0% / 0% |
-| neighbor_sitter | pet | 17% | 18% | 14% | 0% | 35% | 0% | 16% / 20% | 17% / 20% | 15% / 10% | 0% / 0% | 21% / 24% | 0% / 0% |
-| margin_notes | book 📖 | 2% | 2% | 28% | 0% | 33% | 0% | 2% / 1% | 3% / 2% | 25% / 24% | 0% / 0% | 20% / 16% | 0% / 0% |
-| writing_group | book 📖 | 60% | 58% | 56% | 0% | 35% | 0% | 46% / 50% | 47% / 47% | 42% / 42% | 0% / 0% | 20% / 16% | 0% / 0% |
+| deep_focus | efficiency 📖 | 29% | 26% | 45% | 44% | 33% | 57% | 20% / 21% | 19% / 22% | 32% / 32% | 23% / 23% | 16% / 16% | 29% / 30% |
+| context_switcher | efficiency | 34% | 36% | 22% | 42% | 34% | 18% | 22% / 18% | 25% / 26% | 17% / 18% | 20% / 24% | 16% / 14% | 10% / 10% |
+| morning_person | efficiency | 59% | 58% | 32% | 76% | 32% | 55% | 37% / 35% | 37% / 41% | 24% / 28% | 36% / 44% | 15% / 16% | 28% / 32% |
+| night_owl | efficiency | 0% | 0% | 0% | 0% | 31% | 42% | 0% / 0% | 0% / 0% | 0% / 1% | 0% / 0% | 14% / 12% | 21% / 21% |
+| pomodoro | efficiency | 79% | 78% | 43% | 0% | 32% | 0% | 46% / 41% | 48% / 46% | 30% / 32% | 0% / 0% | 14% / 15% | 0% / 0% |
+| sunday_planning | efficiency | 26% | 23% | 8% | 75% | 33% | 69% | 17% / 16% | 16% / 16% | 6% / 8% | 35% / 39% | 16% / 20% | 34% / 32% |
+| cat_tool | throughput | 49% | 48% | 0% | 97% | 35% | 97% | 32% / 35% | 32% / 36% | 0% / 0% | 42% / 42% | 16% / 12% | 42% / 38% |
+| termbase | throughput | 3% | 3% | 0% | 37% | 33% | 40% | 2% / 3% | 2% / 2% | 0% / 0% | 18% / 12% | 15% / 12% | 20% / 19% |
+| pe_veteran | throughput 📖 | 4% | 4% | 0% | 28% | 33% | 26% | 3% / 1% | 3% / 2% | 0% / 0% | 14% / 12% | 16% / 10% | 15% / 14% |
+| direct_network | rate | 12% | 13% | 23% | 37% | 32% | 49% | 12% / 4% | 13% / 6% | 24% / 10% | 23% / 12% | 19% / 18% | 31% / 18% |
+| specialist_niche | rate | 54% | 53% | 31% | 87% | 33% | 84% | 44% / 49% | 44% / 51% | 29% / 32% | 50% / 52% | 21% / 21% | 47% / 48% |
+| rush_specialist | rate | 8% | 10% | 9% | 80% | 34% | 82% | 9% / 4% | 11% / 4% | 10% / 3% | 45% / 36% | 20% / 20% | 47% / 54% |
+| loyal_client | rate | 9% | 10% | 17% | 19% | 34% | 26% | 9% / 1% | 10% / 4% | 18% / 6% | 13% / 7% | 20% / 15% | 17% / 10% |
+| fast_invoicer | cash_flow | 40% | 39% | 58% | 0% | 33% | 0% | 35% / 24% | 35% / 23% | 52% / 42% | 0% / 0% | 20% / 17% | 0% / 0% |
+| invoice_reminders | cash_flow | 19% | 19% | 15% | 0% | 33% | 0% | 18% / 18% | 18% / 15% | 16% / 10% | 0% / 0% | 20% / 20% | 0% / 0% |
+| deposit_terms | cash_flow | 34% | 35% | 56% | 0% | 35% | 0% | 28% / 22% | 30% / 22% | 45% / 46% | 0% / 0% | 20% / 70% | 0% / 0% |
+| side_class | cash_flow | 50% | 49% | 33% | 0% | 33% | 84% | 42% / 46% | 42% / 52% | 30% / 36% | 0% / 0% | 20% / 24% | 48% / 44% |
+| frugal_cooking | cash_flow | 50% | 51% | 60% | 0% | 32% | 71% | 40% / 40% | 42% / 42% | 49% / 51% | 0% / 0% | 20% / 30% | 42% / 42% |
+| morning_pages | stress | 46% | 44% | 80% | 0% | 33% | 0% | 39% / 37% | 39% / 32% | 60% / 60% | 0% / 0% | 19% / 18% | 0% / 0% |
+| long_walk | stress | 3% | 3% | 24% | 0% | 33% | 0% | 3% / 4% | 3% / 4% | 23% / 20% | 0% / 0% | 20% / 18% | 0% / 0% |
+| boundaries | stress | 23% | 23% | 90% | 0% | 33% | 0% | 22% / 18% | 23% / 14% | 67% / 63% | 0% / 0% | 20% / 18% | 0% / 0% |
+| shared_calendar | her | 12% | 12% | 0% | 0% | 35% | 0% | 12% / 12% | 13% / 14% | 0% / 0% | 0% / 0% | 21% / 18% | 0% / 0% |
+| sunday_brunch | her | 20% | 22% | 31% | 0% | 35% | 0% | 19% / 16% | 21% / 22% | 30% / 34% | 0% / 0% | 21% / 16% | 0% / 0% |
+| quiet_company | her 📖 | 15% | 14% | 0% | 0% | 34% | 0% | 15% / 13% | 14% / 14% | 0% / 0% | 0% / 0% | 20% / 16% | 0% / 0% |
+| evening_walks | her | 18% | 19% | 4% | 0% | 33% | 0% | 17% / 18% | 18% / 18% | 5% / 6% | 0% / 0% | 20% / 14% | 0% / 0% |
+| walk_routine | pet | 71% | 71% | 84% | 0% | 36% | 0% | 52% / 59% | 53% / 49% | 62% / 60% | 0% / 0% | 21% / 17% | 0% / 0% |
+| reading_aloud | pet 📖 | 64% | 64% | 36% | 0% | 32% | 0% | 50% / 46% | 52% / 50% | 31% / 28% | 0% / 0% | 20% / 26% | 0% / 0% |
+| neighbor_sitter | pet | 16% | 16% | 12% | 0% | 35% | 0% | 15% / 19% | 16% / 17% | 12% / 7% | 0% / 0% | 21% / 22% | 0% / 0% |
+| margin_notes | book 📖 | 2% | 2% | 28% | 0% | 33% | 0% | 2% / 0% | 2% / 0% | 25% / 25% | 0% / 0% | 20% / 17% | 0% / 0% |
+| writing_group | book 📖 | 59% | 57% | 56% | 0% | 34% | 0% | 46% / 47% | 46% / 48% | 42% / 42% | 0% / 0% | 20% / 18% | 0% / 0% |
 
 ### Shop items: share of runs that bought each
 
@@ -1040,41 +1009,41 @@ Value-based policies buy when the item's estimated value exceeds its price (§8.
 
 | Item | Category | Price | Imperfect careful | Ideal careful | Book-heavy | Grinder | Careless | Greedy-optimal* |
 |---|---|---|---|---|---|---|---|---|
-| coworking | efficiency | $0 + $60/wk | 0% | 0% | 0% | 100% | 32% | 100% |
+| coworking | efficiency | $0 + $60/wk | 0% | 0% | 0% | 100% | 33% | 100% |
 | headphones | efficiency | $120 | 100% | 100% | 100% | 100% | 31% | 100% |
-| second_monitor | throughput | $180 | 42% | 40% | 0% | 100% | 30% | 100% |
-| reading_nook | stress | $150 | 0% | 0% | 1% | 0% | 32% | 0% |
-| puppy_class | pet | $60 | 99% | 99% | 100% | 100% | 31% | 0% |
+| second_monitor | throughput | $180 | 40% | 37% | 0% | 100% | 30% | 100% |
+| reading_nook | stress | $100 | 100% | 100% | 100% | 100% | 32% | 0% |
+| puppy_class | pet | $60 | 100% | 100% | 100% | 100% | 32% | 0% |
 | sturdy_toys | pet | $40 | 0% | 0% | 0% | 100% | 30% | 0% |
 
-**Dead effects** (held by no run of any policy, or picked < 10% of the time when offered by every value-based policy): sunday_brunch.
+**Dead effects** (held by no run of any policy, or picked < 10% of the time when offered by every value-based policy): none.
 
-**Shop items no value-based policy buys in ≥ 10% of runs:** reading_nook.
+**Shop items no value-based policy buys in ≥ 10% of runs:** none.
 
-### The L-relieving effects: round 5 → round 6 (§8.4)
+### The L-relieving effects: round 6 → round 7 (§8.4)
 
-Pick rate when offered (reading nook: share of runs that bought it; it now costs $150) and skip rate. Round 5 had no floor; in round 6, L reliefs are valued only for the part above the floor that applies on the day (§8.5), so these effects are worth little while L sits at 25. Long walk: 1 h (was 2 h).
+Pick rate when offered (reading nook: share of runs that bought it) and skip rate. v0.8: Sunday brunch also gives −3 S that day; the reading nook costs $100 (was $150) and also gives −2 S on days with ≥ 1 h of leisure. L reliefs are still valued only above the floor (§8.5); the S reliefs count in full.
 
 | Policy | morning_pages pick | long_walk pick | sunday_brunch pick | reading_nook bought | Skip rate |
 |---|---|---|---|---|---|
-| Imperfect careful | 45% → 45% | 0% → 3% | 15% → 9% | 100% → 0% | 16% → 16% |
-| Ideal careful | 46% → 44% | 0% → 3% | 15% → 9% | 100% → 0% | 16% → 17% |
-| Book-heavy | 83% → 77% | 19% → 23% | 18% → 5% | 100% → 1% | 18% → 18% |
-| Grinder | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 0% | 49% → 49% |
-| Careless | 33% → 33% | 33% → 33% | 34% → 34% | 32% → 32% | 0% → 0% |
+| Imperfect careful | 45% → 46% | 3% → 3% | 9% → 20% | 0% → 100% | 16% → 16% |
+| Ideal careful | 44% → 44% | 3% → 3% | 9% → 22% | 0% → 100% | 17% → 16% |
+| Book-heavy | 77% → 80% | 23% → 24% | 5% → 31% | 1% → 100% | 18% → 17% |
+| Grinder | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 100% | 49% → 49% |
+| Careless | 33% → 33% | 33% → 33% | 34% → 35% | 32% → 32% | 0% → 0% |
 
-Share of the L relief the floor wasted, imperfect careful: morning_pages 19%, long_walk 21%, sunday_brunch -, reading_nook -, skip 1%.
+Share of the L relief the floor wasted, imperfect careful: morning_pages 20%, long_walk 35%, sunday_brunch -, reading_nook 29%, skip 1%.
 
 ### Synergies: share of runs holding both effects
 
 | Policy | quiet_house | first_audience | steady_hands |
 |---|---|---|---|
-| Imperfect careful | 20% | 24% | 0% |
-| Ideal careful | 18% | 26% | 0% |
+| Imperfect careful | 20% | 25% | 0% |
+| Ideal careful | 19% | 26% | 0% |
 | Book-heavy | 32% | 18% | 0% |
 | Grinder | 23% | 0% | 2% |
 | Careless | 5% | 3% | 3% |
-| Greedy-optimal* | 29% | 0% | 3% |
+| Greedy-optimal* | 29% | 0% | 2% |
 
 ### Cap hits: share of runs where a category's summed bonus went over its cap at least once
 
@@ -1082,28 +1051,28 @@ Share of the L relief the floor wasted, imperfect careful: morning_pages 19%, lo
 |---|---|---|---|---|---|
 | Imperfect careful | 0% | 1% | 0% | 67% | 0% |
 | Ideal careful | 0% | 1% | 0% | 68% | 0% |
-| Book-heavy | 0% | 0% | 0% | 73% | 1% |
-| Grinder | 0% | 9% | 0% | 0% | 0% |
-| Careless | 0% | 3% | 0% | 32% | 0% |
+| Book-heavy | 0% | 0% | 0% | 74% | 1% |
+| Grinder | 0% | 8% | 0% | 0% | 0% |
+| Careless | 0% | 3% | 0% | 33% | 0% |
 | Greedy-optimal* | 0% | 9% | 0% | 0% | 0% |
 
 ### Combos over-represented in the top decile (lift = share in top 10% / share overall)
 
 | Policy | Top combos |
 |---|---|
-| Imperfect careful | deep_focus+morning_person (×1.70), deep_focus+second_monitor (×1.58), neighbor_sitter+side_class (×1.57) |
-| Ideal careful | deep_focus+specialist_niche (×1.96), deep_focus+side_class (×1.89), shared_calendar+side_class (×1.70) |
-| Book-heavy | headphones+sunday_brunch (×1.65), puppy_class+sunday_brunch (×1.65), sunday_planning+walk_routine (×1.60) |
-| Grinder | deep_focus+sunday_planning (×1.76), morning_person+sunday_planning (×1.60), cat_tool+sunday_planning (×1.41) |
-| Careless | deposit_terms+sturdy_toys (×4.32), deposit_terms+second_monitor (×3.73), deposit_terms+puppy_class (×3.46) |
-| Greedy-optimal* | deep_focus+morning_person (×1.32), frugal_cooking+rush_specialist (×1.28), frugal_cooking+morning_person (×1.27) |
+| Imperfect careful | neighbor_sitter+walk_routine (×1.69), neighbor_sitter+second_monitor (×1.51), evening_walks+second_monitor (×1.50) |
+| Ideal careful | deep_focus+specialist_niche (×1.67), cat_tool+side_class (×1.63), cat_tool+evening_walks (×1.60) |
+| Book-heavy | morning_person+side_class (×1.59), morning_person+sunday_brunch (×1.57), margin_notes+morning_person (×1.50) |
+| Grinder | context_switcher+sunday_planning (×1.54), morning_person+sunday_planning (×1.43), morning_person+specialist_niche (×1.34) |
+| Careless | deposit_terms+sturdy_toys (×3.95), deposit_terms+puppy_class (×3.50), deposit_terms+reading_nook (×3.41) |
+| Greedy-optimal* | deep_focus+morning_person (×1.40), morning_person+rush_specialist (×1.38), morning_person+sunday_planning (×1.30) |
 
-- **Picked effects 7.0** (target 7–9, at the lower edge) plus 2.4 shop items.
-- **The floored valuation ends the reading nook** (100% → 0% bought): at $150 for −0.5 L on days L is at the floor,
-  it is worth almost nothing to a value-based policy. **Sunday brunch** (9%) is dead for the same reason, and the
-  long walk is picked 3% (23% by book-heavy).
-- Morning pages hold (45%), because their S relief and book-hour relief still count.
-- The stress-relief cap is hit in 67% of imperfect careful's runs.
+- **Picked effects 7.1** (target 7–9, at the lower edge) plus 3.4 shop items.
+- **The reading nook is now a sure buy:** 100% of value-based runs (round 6: 0%). At $100 for −2 S on most days it
+  pays for itself; like the headphones and the puppy class, it is no longer a choice.
+- **Sunday brunch** is picked 20–31% (round 6: 5–9%). The long walk stays rare (3%; 24% for book-heavy) but isn't dead.
+- The stress-relief cap (+30%) is hit in 67% of imperfect careful's runs.
+- The boundaries effect is the most concentrated (63% of book-heavy's top decile, limit 70%).
 
 ## 12. Regular clients, the story job and imperfect careful's slips
 
@@ -1112,22 +1081,24 @@ Jobs accepted per run from each regular client (B includes the day-1 job; A incl
 | Policy | Client A jobs | Client B jobs | Client C jobs | Story job taken | Story job declined |
 |---|---|---|---|---|---|
 | Imperfect careful | 3.1 | 3.7 | 1.3 | 90% | 10% |
-| Ideal careful | 2.9 | 4.0 | 1.3 | 91% | 9% |
+| Ideal careful | 3.0 | 4.0 | 1.3 | 91% | 9% |
 | Book-heavy | 2.4 | 3.7 | 0.9 | 93% | 7% |
-| Grinder | 3.8 | 3.6 | 1.5 | 96% | 4% |
+| Grinder | 3.7 | 3.5 | 1.5 | 96% | 4% |
 | Careless | 3.4 | 3.6 | 2.1 | 69% | 31% |
-| Greedy-optimal* | 3.4 | 5.7 | 2.9 | 62% | 38% |
+| Greedy-optimal* | 3.3 | 5.7 | 2.8 | 59% | 41% |
 | Imperfect careful (story forced) | 3.3 | 3.6 | 1.3 | 100% | 0% |
 | Ideal careful (story forced) | 3.1 | 3.9 | 1.3 | 100% | 0% |
 | Book-heavy (story forced) | 2.5 | 3.7 | 0.9 | 100% | 0% |
-| Grinder (story forced) | 3.8 | 3.6 | 1.5 | 100% | 0% |
-| Careless (story forced) | 3.9 | 3.5 | 2.1 | 100% | 0% |
-| Greedy-optimal* (story forced) | 4.1 | 5.7 | 2.9 | 100% | 0% |
+| Grinder (story forced) | 3.7 | 3.5 | 1.5 | 100% | 0% |
+| Careless (story forced) | 3.9 | 3.6 | 2.1 | 100% | 0% |
+| Greedy-optimal* (story forced) | 4.0 | 5.6 | 2.8 | 100% | 0% |
 
-**Imperfect careful's slips per run (main variant):** 1.45 skipped evenings with her, 1.39 days with 0.5 h less pet care, 0.81 jobs accepted that didn't fit.
+**Imperfect careful's slips per run (main variant):** 1.44 skipped evenings with her, 1.36 days with 0.5 h less pet care, 0.81 jobs accepted that didn't fit.
 
-Client C gives imperfect careful 1.3 jobs per run, the same as rounds 4–5. Slips per run: 1.45 skipped evenings with
-her, 1.39 short pet-care days, 0.81 jobs that didn't fit.
+Client C gives imperfect careful 1.3 jobs per run, as in rounds 4–6. Slips per run:
+- 1.44 skipped evenings with her;
+- 1.36 short pet-care days;
+- 0.81 jobs that didn't fit.
 
 ## 13. Failure and trap analysis (§10.7)
 
@@ -1138,98 +1109,104 @@ Main variant (with effects, story job declinable). Every player policy; greedy-o
 Cut-off at day 36. The two extra columns re-run the same seeds with the support events, then the early warning,
 switched off.
 
-**Imperfect careful:** no parents' endings.
+**Imperfect careful:** 1 parents' endings (0% of runs). First-crisis causes: rent day 100%. Median cash on the first 8 days from the first crisis: -621, 692, 1,488, 1,361, 1,266, 1,638, 1,593, -63.
+
+| Most common chains (median days) | Share of parents' runs | Share of all runs |
+|---|---|---|
+| first crisis: rent day (d31) → rent_late (d31) → early_payment (d38) → borrow (d39) → parents: floor (d42) | 100% | 0% |
 
 **Ideal careful:** no parents' endings.
 
-**Book-heavy:** 71 parents' endings (4% of runs). First-crisis causes: rent day 90%, pet illness bill 4%, running costs, no income 4%, late payment 1%. Median cash on the first 8 days from the first crisis: -944, 394, 1,090, 1,044, 1,021, 991, 979, -539.
+**Book-heavy:** 84 parents' endings (4% of runs). First-crisis causes: rent day 92%, pet illness bill 4%, running costs, no income 4%, late payment 1%. Median cash on the first 8 days from the first crisis: -942, 427, 1,124, 1,079, 1,039, 1,030, 1,076, -503.
 
 | Most common chains (median days) | Share of parents' runs | Share of all runs |
 |---|---|---|
-| first crisis: rent day (d31) → rent_late (d31) → early_payment (d38) → borrow (d38) → parents: floor (d41) | 90% | 3% |
-| first crisis: pet illness bill (d30) → early_payment (d30) → rent_late (d31) → borrow (d31) → parents: floor (d40) | 4% | 0% |
+| first crisis: rent day (d31) → rent_late (d31) → early_payment (d38) → borrow (d38) → parents: floor (d41) | 92% | 4% |
+| first crisis: pet illness bill (d30) → early_payment (d30) → rent_late (d31) → borrow (d31) → parents: floor (d39) | 4% | 0% |
 | first crisis: running costs, no income (d34) → early_payment (d34) → borrow (d35) → parents: floor (d40) | 4% | 0% |
 | first crisis: late payment (d32) → early_payment (d32) → borrow (d33) → parents: floor (d39) | 1% | 0% |
 
-**Grinder:** 15 parents' endings (1% of runs). First-crisis causes: rent day 40%, running costs, no income 40%, pet illness bill 13%, late payment 7%. Median cash on the first 8 days from the first crisis: -148, 488, 519, 503, 452, 461, 617, -60.
+**Grinder:** 32 parents' endings (2% of runs). First-crisis causes: rent day 59%, running costs, no income 25%, pet illness bill 6%, late payment 6%, illness day 3%. Median cash on the first 8 days from the first crisis: -524, 483, 604, 560, 714, 715, 683, -359.
 
 | Most common chains (median days) | Share of parents' runs | Share of all runs |
 |---|---|---|
-| first crisis: rent day (d31) → rent_late (d31) → early_payment (d38) → borrow (d38) → parents: floor (d42) | 33% | 0% |
-| first crisis: running costs, no income (d5) → early_payment (d5) → rent_late (d31) → borrow (d38) → parents: floor (d38) | 27% | 0% |
-| first crisis: pet illness bill (d30) → early_payment (d30) → rent_late (d31) → borrow (d35) → parents: floor (d38) | 13% | 0% |
-| first crisis: running costs, no income (d18) → early_payment (d18) → borrow (d20) → parents: floor (d24) | 13% | 0% |
-| first crisis: late payment (d32) → early_payment (d32) → borrow (d36) → parents: floor (d40) | 7% | 0% |
+| first crisis: rent day (d31) → rent_late (d31) → early_payment (d38) → borrow (d38) → parents: floor (d39) | 53% | 1% |
+| first crisis: running costs, no income (d5) → early_payment (d5) → rent_late (d31) → borrow (d38) → parents: floor (d38) | 16% | 0% |
+| first crisis: running costs, no income (d5) → early_payment (d5) → borrow (d32) → parents: floor (d40) | 9% | 0% |
+| first crisis: pet illness bill (d30) → early_payment (d30) → rent_late (d31) → borrow (d32) → parents: floor (d38) | 6% | 0% |
+| first crisis: rent day (d31) → rent_late (d31) → borrow (d38) → parents: floor (d40) | 6% | 0% |
 
-**Careless:** 1487 parents' endings (74% of runs). First-crisis causes: rent day 89%, urgent commission late 3%, pet illness bill 3%, running costs, no income 2%, late payment 1%, illness day 1%. Median cash on the first 8 days from the first crisis: -676, 683, 850, 790, 735, 725, 692, -866.
+**Careless:** 1299 parents' endings (65% of runs). First-crisis causes: rent day 88%, urgent commission late 6%, running costs, no income 2%, pet illness bill 2%, late payment 1%, illness day 1%. Median cash on the first 8 days from the first crisis: -614, 694, 885, 829, 772, 765, 745, -806.
 
 | Most common chains (median days) | Share of parents' runs | Share of all runs |
 |---|---|---|
-| first crisis: rent day (d31) → rent_late (d31) → early_payment (d38) → borrow (d38) → parents: floor (d38) | 60% | 45% |
-| first crisis: rent day (d31) → rent_late (d31) → borrow (d38) → parents: floor (d38) | 28% | 21% |
-| first crisis: pet illness bill (d30) → early_payment (d30) → rent_late (d31) → borrow (d33) → parents: floor (d38) | 3% | 2% |
-| first crisis: urgent commission late (d33) → early_payment (d33) → borrow (d35) → parents: floor (d39) | 2% | 2% |
-| first crisis: late payment (d33) → early_payment (d33) → borrow (d34) → parents: floor (d38) | 1% | 1% |
+| first crisis: rent day (d31) → rent_late (d31) → early_payment (d38) → borrow (d38) → parents: floor (d38) | 60% | 39% |
+| first crisis: rent day (d31) → rent_late (d31) → borrow (d38) → parents: floor (d38) | 27% | 17% |
+| first crisis: urgent commission late (d33) → early_payment (d33) → borrow (d36) → parents: floor (d40) | 4% | 2% |
+| first crisis: pet illness bill (d30) → early_payment (d30) → rent_late (d31) → borrow (d33) → parents: floor (d38) | 2% | 1% |
+| first crisis: urgent commission late (d32) → borrow (d32) → parents: floor (d36) | 1% | 1% |
 
-Parents' endings are book-heavy (4%), the grinder (1%) and careless (74%). For all three, the day-31 rent overdraws
-the account, the lifelines hold for about a week, and the floor comes on day 38–41. Careful players have none.
+Parents' endings are book-heavy (4%), the grinder (2%) and careless (65%), plus one imperfect-careful run in 2,000.
+For all of them the day-31 rent overdraws the account. The lifelines hold for about a week, and the floor comes on
+day 38–41.
 
 ### 13.2 Where the game is hardest: the week each goal is lost for good
 
 Share of all runs that lose each goal for good in each week. Lost for good: pet = the deficit day that takes the weighted count above 4; relationship = the second missed week, or a second missed week in a row (or the loan coming due unpaid); book = the day the remaining work no longer fits the policy's own book hours at base speed (or day 42); stress = the 7th day with T > 70, or the first day of the final stretch with L > 40 (or day 42 if only the day-36–42 average fails); finances = the parents' day, the day the debt still open on day 42 was taken, or the first day of the final stretch below the $750 money value.
 
-**Imperfect careful.** Hardest days: day 35 (0.15 goals per run); day 30 (0.07 goals per run); day 42 (0.06 goals per run).
+**Imperfect careful.** Hardest days: day 35 (0.15 goals per run); day 42 (0.06 goals per run); day 34 (0.06 goals per run).
 
 | Goal lost in | wk1 | wk2 | wk3 | wk4 | wk5 | wk6 | Total |
 |---|---|---|---|---|---|---|---|
-| pet | 0% | 1% | 2% | 1% | 2% | 4% | 9% |
-| relationship | 0% | 0% | 0% | 1% | 7% | 5% | 13% |
-| book | 0% | 3% | 12% | 5% | 26% | 10% | 55% |
-| stress | 0% | 0% | 0% | 2% | 10% | 1% | 13% |
+| pet | 0% | 1% | 2% | 1% | 1% | 4% | 8% |
+| relationship | 0% | 0% | 0% | 1% | 8% | 3% | 13% |
+| book | 0% | 3% | 12% | 5% | 26% | 10% | 56% |
+| stress | 0% | 0% | 0% | 1% | 7% | 1% | 10% |
 | finances | 0% | 0% | 0% | 0% | 0% | 1% | 1% |
 
-**Ideal careful.** Hardest days: day 35 (0.06 goals per run); day 30 (0.05 goals per run); day 31 (0.04 goals per run).
+**Ideal careful.** Hardest days: day 35 (0.06 goals per run); day 30 (0.04 goals per run); day 31 (0.04 goals per run).
 
 | Goal lost in | wk1 | wk2 | wk3 | wk4 | wk5 | wk6 | Total |
 |---|---|---|---|---|---|---|---|
 | pet | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
 | relationship | 0% | 0% | 0% | 0% | 0% | 1% | 1% |
-| book | 0% | 0% | 6% | 2% | 22% | 8% | 38% |
+| book | 0% | 0% | 5% | 3% | 22% | 9% | 39% |
 | stress | 0% | 0% | 0% | 0% | 3% | 1% | 4% |
 | finances | 0% | 0% | 0% | 0% | 0% | 1% | 1% |
 
-**Book-heavy.** Hardest days: day 31 (0.18 goals per run); day 42 (0.10 goals per run); day 30 (0.07 goals per run).
+**Book-heavy.** Hardest days: day 31 (0.17 goals per run); day 42 (0.11 goals per run); day 41 (0.07 goals per run).
 
 | Goal lost in | wk1 | wk2 | wk3 | wk4 | wk5 | wk6 | Total |
 |---|---|---|---|---|---|---|---|
 | pet | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
 | relationship | 0% | 0% | 0% | 0% | 0% | 1% | 1% |
 | book | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
-| stress | 0% | 0% | 0% | 0% | 19% | 4% | 23% |
-| finances | 0% | 0% | 0% | 0% | 17% | 31% | 48% |
+| stress | 0% | 0% | 0% | 1% | 14% | 5% | 20% |
+| finances | 0% | 0% | 0% | 0% | 18% | 30% | 49% |
 
-**Grinder.** Hardest days: day 1 (1.00 goals per run); day 14 (0.87 goals per run); day 21 (0.28 goals per run).
+**Grinder.** Hardest days: day 1 (1.00 goals per run); day 14 (0.82 goals per run); day 21 (0.31 goals per run).
 
 | Goal lost in | wk1 | wk2 | wk3 | wk4 | wk5 | wk6 | Total |
 |---|---|---|---|---|---|---|---|
 | pet | 10% | 61% | 25% | 3% | 0% | 0% | 100% |
-| relationship | 0% | 71% | 23% | 6% | 1% | 0% | 100% |
+| relationship | 0% | 68% | 27% | 5% | 0% | 0% | 100% |
 | book | 100% | 0% | 0% | 0% | 0% | 0% | 100% |
-| stress | 0% | 18% | 36% | 45% | 1% | 0% | 100% |
-| finances | 0% | 0% | 0% | 0% | 0% | 2% | 3% |
+| stress | 5% | 40% | 22% | 22% | 11% | 0% | 100% |
+| finances | 0% | 0% | 0% | 0% | 1% | 7% | 8% |
 
-**Careless.** Hardest days: day 1 (1.00 goals per run); day 38 (0.51 goals per run); day 14 (0.45 goals per run).
+**Careless.** Hardest days: day 1 (1.00 goals per run); day 28 (0.53 goals per run); day 14 (0.45 goals per run).
 
 | Goal lost in | wk1 | wk2 | wk3 | wk4 | wk5 | wk6 | Total |
 |---|---|---|---|---|---|---|---|
 | pet | 10% | 62% | 24% | 3% | 1% | 0% | 100% |
-| relationship | 0% | 37% | 30% | 25% | 7% | 0% | 99% |
+| relationship | 0% | 37% | 30% | 25% | 7% | 0% | 100% |
 | book | 100% | 0% | 0% | 0% | 0% | 0% | 100% |
-| stress | 0% | 0% | 4% | 89% | 6% | 0% | 100% |
-| finances | 0% | 0% | 0% | 0% | 7% | 89% | 96% |
+| stress | 0% | 3% | 6% | 81% | 9% | 0% | 100% |
+| finances | 0% | 0% | 0% | 0% | 9% | 85% | 94% |
 
-Day 35 is imperfect careful's hardest day (0.15 goals lost per run): the week-5 relationship check and the stress
-goal (10% of runs lose it in week 5). Its book is lost in week 3 (12%) and week 5 (26%).
+Day 35 is imperfect careful's hardest day (0.15 goals lost per run), at the week-5 relationship check and the stress
+goal. Its book is lost in week 3 (12%) and week 5 (26%). Week 5 loses the most goals (book 26%,
+relationship 8%, stress 7%).
 
 ### 13.3 Traps: situations that are hard to get out of
 
@@ -1250,80 +1227,80 @@ Each state is checked at the end of every day. "Recovers" = the state lets go on
 
 | State | Entered | Entered before d36 | Entry day (median) | No rescue | day off | decline jobs | early payment | her evening | skip book | Support off | Warning off | Best action |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `high_T_high_L` | 48% | 48% | 30 | 92% / 68% | 94% / 66% | 92% / 68% | 92% / 67% | 92% / 69% | 92% / 66% | 58% / 19% | 91% / 67% | day_off |
-| `broke_with_loan` | 0% | 0% | 40 | - / - | - | - | - | - | - | - | - | - |
-| `tense_two_weeks` | 6% | 0% | 42 | - / - | - | - | - | - | - | - | - | - |
-| `two_deadlines_behind` | 1% | 0% | 34 | 100% / 50% | - | - | - | - | - | - | - | - |
-| `spiral` | 11% | 11% | 35 | 69% / 22% | 71% / 19% | 71% / 21% | 69% / 20% | 80% / 19% | 66% / 20% | 25% / 0% | 69% / 22% | her_evening |
-| `long_high` | 95% | 95% | 29 | 97% / 78% | 97% / 75% | 97% / 78% | 97% / 78% | 97% / 80% | 97% / 78% | 11% / 22% | 97% / 78% | early_payment |
-| `rent_deferred` | 26% | 26% | 31 | 100% / 68% | 100% / 66% | 100% / 68% | 100% / 67% | 100% / 72% | 100% / 66% | 100% / 10% | 100% / 68% | skip_book |
-| `cash_low` | 41% | 38% | 31 | 99% / 78% | 99% / 77% | 99% / 78% | 99% / 79% | 99% / 79% | 99% / 77% | 99% / 18% | 99% / 78% | decline_jobs |
+| `high_T_high_L` | 29% | 29% | 30 | 92% / 58% | 94% / 59% | 92% / 58% | 92% / 57% | 93% / 60% | 91% / 57% | 76% / 32% | 92% / 56% | day_off |
+| `broke_with_loan` | 1% | 0% | 40 | - / - | - | - | - | - | - | - | - | - |
+| `tense_two_weeks` | 5% | 0% | 42 | - / - | - | - | - | - | - | - | - | - |
+| `two_deadlines_behind` | 1% | 1% | 32 | 100% / 46% | - | - | - | - | - | - | - | - |
+| `spiral` | 9% | 9% | 35 | 73% / 27% | 74% / 25% | 75% / 25% | 75% / 27% | 80% / 27% | 72% / 24% | 54% / 4% | 71% / 24% | her_evening |
+| `long_high` | 52% | 51% | 30 | 90% / 68% | 91% / 68% | 91% / 67% | 90% / 68% | 91% / 70% | 90% / 68% | 45% / 44% | 90% / 67% | day_off |
+| `rent_deferred` | 27% | 27% | 31 | 100% / 66% | 100% / 65% | 100% / 66% | 100% / 65% | 100% / 69% | 100% / 66% | 100% / 39% | 100% / 66% | skip_book |
+| `cash_low` | 42% | 38% | 31 | 100% / 77% | 100% / 73% | 99% / 75% | 100% / 76% | 100% / 78% | 100% / 76% | 99% / 56% | 100% / 76% | early_payment |
 
 **Ideal careful** (each cell: recovered within 7 days / good-or-better ending)
 
 | State | Entered | Entered before d36 | Entry day (median) | No rescue | day off | decline jobs | early payment | her evening | skip book | Support off | Warning off | Best action |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `high_T_high_L` | 43% | 43% | 30 | 98% / 92% | 99% / 93% | 98% / 92% | 98% / 92% | 98% / 92% | 98% / 92% | 70% / 45% | 97% / 92% | day_off |
+| `high_T_high_L` | 22% | 22% | 30 | 96% / 84% | 97% / 88% | 96% / 83% | 96% / 84% | 96% / 84% | 96% / 83% | 83% / 55% | 95% / 82% | day_off |
 | `broke_with_loan` | 0% | 0% | 40 | - / - | - | - | - | - | - | - | - | - |
 | `tense_two_weeks` | 3% | 0% | 42 | - / - | - | - | - | - | - | - | - | - |
-| `two_deadlines_behind` | 0% | 0% | 31 | 100% / 67% | - | - | - | - | - | - | - | - |
-| `spiral` | 5% | 5% | 35 | 89% / 55% | 90% / 61% | 88% / 49% | 86% / 52% | 97% / 53% | 88% / 53% | 36% / 0% | 91% / 54% | her_evening |
-| `long_high` | 93% | 93% | 29 | 100% / 95% | 100% / 94% | 100% / 94% | 100% / 95% | 100% / 95% | 100% / 95% | 16% / 42% | 100% / 95% | skip_book |
-| `rent_deferred` | 25% | 25% | 31 | 100% / 88% | 100% / 88% | 100% / 86% | 100% / 87% | 100% / 88% | 100% / 87% | 100% / 23% | 100% / 89% | skip_book |
-| `cash_low` | 39% | 36% | 31 | 99% / 95% | 99% / 96% | 99% / 95% | 99% / 94% | 99% / 95% | 99% / 94% | 99% / 36% | 99% / 95% | skip_book |
+| `two_deadlines_behind` | 0% | 0% | 31 | 100% / 100% | - | - | - | - | - | - | - | - |
+| `spiral` | 4% | 4% | 35 | 84% / 41% | 83% / 40% | 82% / 40% | 83% / 41% | 93% / 39% | 83% / 39% | 68% / 11% | 80% / 36% | her_evening |
+| `long_high` | 40% | 39% | 30 | 98% / 88% | 98% / 88% | 98% / 86% | 98% / 88% | 98% / 88% | 98% / 88% | 55% / 65% | 98% / 87% | skip_book |
+| `rent_deferred` | 25% | 25% | 31 | 100% / 86% | 100% / 85% | 100% / 86% | 100% / 85% | 100% / 86% | 100% / 86% | 100% / 58% | 100% / 84% | skip_book |
+| `cash_low` | 40% | 36% | 31 | 99% / 94% | 99% / 93% | 100% / 92% | 100% / 93% | 99% / 93% | 99% / 92% | 99% / 79% | 99% / 92% | early_payment |
 
 **Book-heavy** (each cell: recovered within 7 days / good-or-better ending)
 
 | State | Entered | Entered before d36 | Entry day (median) | No rescue | day off | decline jobs | early payment | her evening | skip book | Support off | Warning off | Best action |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `high_T_high_L` | 33% | 32% | 30 | 99% / 57% | 99% / 46% | 99% / 49% | 99% / 56% | 99% / 57% | 99% / 57% | 77% / 26% | 99% / 57% | her_evening |
+| `high_T_high_L` | 24% | 23% | 30 | 99% / 36% | 99% / 29% | 99% / 29% | 98% / 33% | 99% / 35% | 99% / 36% | 84% / 16% | 99% / 36% | skip_book |
 | `broke_with_loan` | 16% | 0% | 39 | 71% / 14% | - | - | - | - | - | - | - | - |
 | `tense_two_weeks` | 2% | 0% | 42 | - / - | - | - | - | - | - | - | - | - |
 | `two_deadlines_behind` | 0% | 0% | - | - / - | - | - | - | - | - | - | - | - |
-| `spiral` | 4% | 2% | 35 | 60% / 0% | 56% / 0% | 56% / 0% | 54% / 2% | 83% / 0% | 60% / 0% | 21% / 0% | 60% / 0% | her_evening |
-| `long_high` | 96% | 96% | 29 | 100% / 50% | 100% / 42% | 100% / 40% | 100% / 49% | 100% / 50% | 100% / 50% | 14% / 20% | 100% / 50% | skip_book |
-| `rent_deferred` | 80% | 80% | 31 | 100% / 42% | 100% / 29% | 100% / 25% | 100% / 40% | 100% / 42% | 100% / 42% | 100% / 13% | 100% / 42% | skip_book |
-| `cash_low` | 72% | 39% | 35 | 94% / 56% | 94% / 51% | 94% / 43% | 98% / 56% | 94% / 56% | 94% / 56% | 93% / 26% | 94% / 56% | early_payment |
+| `spiral` | 3% | 2% | 35 | 40% / 0% | 40% / 0% | 37% / 0% | 37% / 0% | 71% / 0% | 40% / 0% | 17% / 0% | 40% / 0% | her_evening |
+| `long_high` | 68% | 64% | 30 | 92% / 33% | 92% / 26% | 92% / 24% | 94% / 32% | 92% / 33% | 92% / 33% | 36% / 16% | 92% / 33% | early_payment |
+| `rent_deferred` | 80% | 80% | 31 | 100% / 39% | 100% / 28% | 100% / 24% | 100% / 38% | 100% / 40% | 100% / 39% | 100% / 24% | 100% / 39% | skip_book |
+| `cash_low` | 72% | 39% | 35 | 94% / 55% | 94% / 49% | 94% / 40% | 98% / 53% | 94% / 55% | 94% / 55% | 94% / 41% | 94% / 55% | early_payment |
 
 **Grinder** (each cell: recovered within 7 days / good-or-better ending)
 
 | State | Entered | Entered before d36 | Entry day (median) | No rescue | day off | decline jobs | early payment | her evening | skip book | Support off | Warning off | Best action |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `high_T_high_L` | 100% | 100% | 22 | 15% / 0% | 46% / 0% | 24% / 0% | 15% / 0% | 14% / 0% | 15% / 0% | 17% / 0% | 15% / 0% | day_off |
-| `broke_with_loan` | 1% | 0% | 39 | 50% / 0% | - | - | - | - | - | - | - | - |
-| `tense_two_weeks` | 82% | 50% | 35 | 20% / 0% | 21% / 0% | 21% / 0% | 20% / 0% | 20% / 0% | 20% / 0% | 20% / 0% | 20% / 0% | day_off |
-| `two_deadlines_behind` | 5% | 3% | 33 | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | skip_book |
-| `spiral` | 99% | 94% | 28 | 28% / 0% | 30% / 0% | 33% / 0% | 28% / 0% | 27% / 0% | 28% / 0% | 31% / 0% | 28% / 0% | decline_jobs |
-| `long_high` **TRAP** | 100% | 100% | 22 | 9% / 0% | 16% / 0% | 9% / 0% | 8% / 0% | 8% / 0% | 9% / 0% | 12% / 0% | 9% / 0% | day_off |
-| `rent_deferred` | 12% | 12% | 31 | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | skip_book |
-| `cash_low` | 92% | 92% | 4 | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | skip_book |
+| `high_T_high_L` | 100% | 100% | 15 | 21% / 0% | 56% / 0% | 26% / 0% | 21% / 0% | 19% / 0% | 21% / 0% | 20% / 0% | 21% / 0% | day_off |
+| `broke_with_loan` | 4% | 0% | 39 | 50% / 0% | - | - | - | - | - | - | - | - |
+| `tense_two_weeks` | 81% | 48% | 35 | 22% / 0% | 23% / 0% | 26% / 0% | 22% / 0% | 23% / 0% | 22% / 0% | 20% / 0% | 22% / 0% | decline_jobs |
+| `two_deadlines_behind` | 7% | 4% | 33 | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | skip_book |
+| `spiral` | 99% | 94% | 21 | 34% / 0% | 38% / 0% | 42% / 0% | 35% / 0% | 33% / 0% | 34% / 0% | 39% / 0% | 34% / 0% | decline_jobs |
+| `long_high` | 100% | 100% | 14 | 17% / 0% | 28% / 0% | 17% / 0% | 16% / 0% | 16% / 0% | 17% / 0% | 20% / 0% | 17% / 0% | day_off |
+| `rent_deferred` | 20% | 20% | 31 | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 99% / 0% | 100% / 0% | skip_book |
+| `cash_low` | 93% | 92% | 4 | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | 100% / 0% | skip_book |
 
 **Careless** (each cell: recovered within 7 days / good-or-better ending)
 
 | State | Entered | Entered before d36 | Entry day (median) | No rescue | day off | decline jobs | early payment | her evening | skip book | Support off | Warning off | Best action |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `high_T_high_L` **TRAP** | 100% | 100% | 30 | 6% / 0% | 8% / 0% | 7% / 0% | 7% / 0% | 9% / 0% | 6% / 0% | 5% / 0% | 6% / 0% | her_evening |
-| `broke_with_loan` | 86% | 5% | 38 | 32% / 0% | 31% / 0% | 31% / 0% | 33% / 0% | 32% / 0% | 32% / 0% | 31% / 0% | 32% / 0% | early_payment |
-| `tense_two_weeks` | 15% | 1% | 42 | 0% / 0% | - | - | - | - | - | - | - | - |
+| `high_T_high_L` **TRAP** | 100% | 100% | 30 | 14% / 0% | 17% / 0% | 15% / 0% | 14% / 0% | 20% / 0% | 12% / 0% | 12% / 0% | 14% / 0% | her_evening |
+| `broke_with_loan` | 80% | 5% | 38 | 34% / 0% | 33% / 0% | 33% / 0% | 34% / 0% | 34% / 0% | 34% / 0% | 33% / 0% | 34% / 0% | skip_book |
+| `tense_two_weeks` | 17% | 1% | 42 | 0% / 0% | - | - | - | - | - | - | - | - |
 | `two_deadlines_behind` | 100% | 100% | 12 | 36% / 0% | 24% / 0% | 46% / 0% | 36% / 0% | 36% / 0% | 36% / 0% | 36% / 0% | 36% / 0% | decline_jobs |
-| `spiral` **TRAP** | 67% | 53% | 35 | 8% / 0% | 7% / 0% | 7% / 0% | 7% / 0% | 6% / 0% | 8% / 0% | 8% / 0% | 8% / 0% | skip_book |
-| `long_high` **TRAP** | 100% | 100% | 25 | 14% / 0% | 14% / 0% | 14% / 0% | 15% / 0% | 15% / 0% | 14% / 0% | 3% / 0% | 14% / 0% | her_evening |
-| `rent_deferred` | 82% | 82% | 31 | 99% / 0% | 99% / 0% | 99% / 0% | 99% / 0% | 99% / 0% | 99% / 0% | 99% / 0% | 99% / 0% | skip_book |
-| `cash_low` | 53% | 41% | 31 | 96% / 0% | 95% / 0% | 95% / 0% | 98% / 0% | 96% / 0% | 96% / 0% | 95% / 0% | 96% / 0% | early_payment |
+| `spiral` **TRAP** | 68% | 49% | 35 | 10% / 0% | 10% / 0% | 10% / 0% | 9% / 0% | 10% / 0% | 10% / 0% | 10% / 0% | 10% / 0% | day_off |
+| `long_high` **TRAP** | 100% | 100% | 26 | 14% / 0% | 14% / 0% | 14% / 0% | 14% / 0% | 15% / 0% | 14% / 0% | 7% / 0% | 14% / 0% | her_evening |
+| `rent_deferred` | 76% | 76% | 31 | 99% / 0% | 99% / 0% | 99% / 0% | 99% / 0% | 99% / 0% | 99% / 0% | 99% / 0% | 99% / 0% | skip_book |
+| `cash_low` | 55% | 38% | 32 | 95% / 0% | 95% / 0% | 95% / 0% | 97% / 0% | 95% / 0% | 95% / 0% | 95% / 0% | 95% / 0% | early_payment |
 
 ### 13.4 Traps found
 
 | Policy | State | Entered before d36 | Entry day (median) | Recovery: none / best rescue | Best action | Good+ with best action |
 |---|---|---|---|---|---|---|
-| Grinder | `long_high` | 100% | 22 | 9% / 16% | day_off | 0% |
-| Careless | `high_T_high_L` | 100% | 30 | 6% / 9% | her_evening | 0% |
-| Careless | `spiral` | 53% | 35 | 8% / 8% | skip_book | 0% |
-| Careless | `long_high` | 100% | 25 | 14% / 15% | her_evening | 0% |
+| Careless | `high_T_high_L` | 100% | 30 | 14% / 20% | her_evening | 0% |
+| Careless | `spiral` | 49% | 35 | 10% / 10% | day_off | 0% |
+| Careless | `long_high` | 100% | 26 | 14% / 15% | her_evening | 0% |
 
-- **Traps:** the grinder's L ≥ 40 (9% recover, 16% with a day off) and careless's high T + L, spiral and L ≥ 40.
-- **Careful players are not trapped, but only because of support.** Imperfect careful's L ≥ 40 recovers in 97%;
-  with support off, 11%. Its high-T-high-L state recovers in 92% (58% with support off).
-- **The trap check is now meaningful:** 95% of imperfect careful's runs enter L ≥ 40 before day 36 (round 5: 4 runs).
+- **Traps (careless only):** high T with high L, the spiral, and L ≥ 40 (10–20% recover even with the best rescue).
+- **The grinder's L ≥ 40 is no longer a trap:** 17% recover unaided, 28% with a day off (round 6: 9% / 16%).
+- **Careful players are not trapped, with or without support:**
+  - imperfect careful's L ≥ 40 recovers in 90% (45% with support off; round 6: 11%);
+  - its high-T-high-L state recovers in 92% (76% with support off).
 - Cash states are not traps (94–100% recover).
 
 ## 14. Sensitivity
@@ -1332,83 +1309,93 @@ Each parameter at its low / baseline / high value (±25% unless stated; on/off a
 
 | Parameter | Max swing | Imp. careful best | Imp. careful good+ | Imp. careful stress missed | Imp. careful finishes book | Ideal careful stress missed | Book-heavy best | Book-heavy parents/poor | Grinder stress missed | Careless parents/poor |
 |---|---|---|---|---|---|---|---|---|---|---|
-| book remaining hours H (-25% / +25%) | 56 pp | 74% / 42% / 2% | 80% / 79% / 76% | 10% / 13% / 15% | 86% / 45% / 2% | 3% / 4% / 5% | 51% / 50% / 47% | 16% / 17% / 18% | 100% / 100% / 100% | 86% / 87% / 87% |
-| rent (-25% / +25%) | 34 pp | 45% / 42% / 35% | 83% / 79% / 67% | 7% / 13% / 25% | 46% / 45% / 40% | 1% / 4% / 12% | 78% / 50% / 19% | 5% / 17% / 41% | 100% / 100% / 100% | 70% / 87% / 94% |
-| starting cash (-25% / +25%) | 31 pp | 37% / 42% / 45% | 71% / 79% / 83% | 22% / 13% / 7% | 41% / 45% / 46% | 10% / 4% / 1% | 21% / 50% / 76% | 38% / 17% / 5% | 99% / 100% / 100% | 93% / 87% / 73% |
-| L load: her crunch (-25% / +25%) | 27 pp | 44% / 42% / 33% | 83% / 79% / 55% | 4% / 13% / 40% | 46% / 45% / 41% | 1% / 4% / 19% | 53% / 50% / 41% | 16% / 17% / 18% | 100% / 100% / 100% | 85% / 87% / 88% |
-| support: triggers (L 40, T 70) (-25% / +25%) | 25 pp | 31% / 42% / 39% | 55% / 79% / 76% | 38% / 13% / 13% | 39% / 45% / 41% | 21% / 4% / 4% | 41% / 50% / 46% | 19% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| finance-good bar (-25% / +25%) | 14 pp | 43% / 42% / 41% | 79% / 79% / 78% | 12% / 13% / 13% | 45% / 45% / 43% | 3% / 4% / 4% | 61% / 50% / 35% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| effect sizes (-25% / +25%) | 14 pp | 35% / 42% / 54% | 74% / 79% / 83% | 16% / 13% / 8% | 37% / 45% / 57% | 4% / 4% / 3% | 39% / 50% / 54% | 23% / 17% / 14% | 100% / 100% / 100% | 90% / 87% / 84% |
-| week 5: commission words (-25% / +25%) | 14 pp | 43% / 42% / 45% | 80% / 79% / 77% | 11% / 13% / 14% | 45% / 45% / 48% | 3% / 4% / 4% | 52% / 50% / 36% | 14% / 17% / 25% | 100% / 100% / 100% | 87% / 87% / 87% |
-| L floor: everyday (25) (20 / 30) | 13 pp | 43% / 42% / 37% | 82% / 79% / 67% | 8% / 13% / 25% | 45% / 45% / 42% | 2% / 4% / 11% | 52% / 50% / 46% | 17% / 17% / 17% | 100% / 100% / 100% | 86% / 87% / 88% |
-| busy-day threshold (-25% / +25%) | 9 pp | 38% / 42% / 43% | 70% / 79% / 80% | 22% / 13% / 11% | 41% / 45% / 46% | 9% / 4% / 2% | 48% / 50% / 50% | 18% / 17% / 17% | 100% / 100% / 100% | 88% / 87% / 87% |
-| support: relief sizes (-25% / +25%) | 8 pp | 40% / 42% / 43% | 73% / 79% / 81% | 19% / 13% / 10% | 43% / 45% / 45% | 7% / 4% / 3% | 47% / 50% / 51% | 18% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| L load: rent (-25% / +25%) | 7 pp | 42% / 42% / 42% | 80% / 79% / 77% | 12% / 13% / 14% | 45% / 45% / 44% | 2% / 4% / 5% | 52% / 50% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| regular-client job rate (-25% / +25%) | 7 pp | 44% / 42% / 40% | 78% / 79% / 79% | 13% / 13% / 12% | 47% / 45% / 43% | 4% / 4% / 3% | 43% / 50% / 55% | 21% / 17% / 13% | 100% / 100% / 100% | 88% / 87% / 86% |
-| support: earned conditions (stricter (3 weeks, 5 days, <= 1 deficit) / looser (1 week, 1 day, <= 4 deficits)) | 6 pp | 41% / 42% / 42% | 73% / 79% / 81% | 19% / 13% / 10% | 44% / 45% / 45% | 4% / 4% / 4% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| random offer rate (-25% / +25%) | 6 pp | 46% / 42% / 38% | 80% / 79% / 77% | 12% / 13% / 13% | 49% / 45% / 40% | 4% / 4% / 3% | 44% / 50% / 55% | 18% / 17% / 15% | 100% / 100% / 100% | 87% / 87% / 87% |
-| S sleep-recovery shares (-25% / +25%) | 5 pp | 40% / 42% / 43% | 74% / 79% / 80% | 17% / 13% / 11% | 43% / 45% / 46% | 6% / 4% / 3% | 49% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| transformation-bill odds (-25% / +25%) | 5 pp | 42% / 42% / 41% | 80% / 79% / 79% | 12% / 13% / 13% | 45% / 45% / 44% | 3% / 4% / 4% | 52% / 50% / 47% | 15% / 17% / 18% | 100% / 100% / 100% | 84% / 87% / 88% |
-| story job size (-25% / +25%) | 4 pp | 42% / 42% / 39% | 79% / 79% / 78% | 13% / 13% / 12% | 44% / 45% / 41% | 4% / 4% / 3% | 48% / 50% / 51% | 19% / 17% / 15% | 100% / 100% / 100% | 87% / 87% / 87% |
-| payment delays (client types) (-25% / +25%) | 4 pp | 43% / 42% / 41% | 80% / 79% / 77% | 10% / 13% / 15% | 45% / 45% / 44% | 3% / 4% / 6% | 52% / 50% / 47% | 14% / 17% / 21% | 100% / 100% / 100% | 86% / 87% / 88% |
-| PE share (-25% / +25%) | 3 pp | 42% / 42% / 42% | 78% / 79% / 78% | 13% / 13% / 13% | 46% / 45% / 44% | 4% / 4% / 4% | 50% / 50% / 46% | 16% / 17% / 18% | 100% / 100% / 100% | 86% / 87% / 88% |
-| regular-client rate bonus (-25% / +25%) | 3 pp | 42% / 42% / 43% | 79% / 79% / 79% | 13% / 13% / 12% | 44% / 45% / 45% | 4% / 4% / 3% | 46% / 50% / 53% | 20% / 17% / 16% | 100% / 100% / 100% | 88% / 87% / 86% |
-| skip reward (-25% / +25%) | 3 pp | 42% / 42% / 42% | 78% / 79% / 80% | 14% / 13% / 11% | 44% / 45% / 44% | 4% / 4% / 3% | 49% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| L load: runway (-25% / +25%) | 3 pp | 42% / 42% / 42% | 79% / 79% / 78% | 12% / 13% / 14% | 45% / 45% / 45% | 3% / 4% / 4% | 50% / 50% / 49% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| week 5: illness care hours (-25% / +25%) | 3 pp | 45% / 42% / 40% | 81% / 79% / 76% | 11% / 13% / 15% | 47% / 45% / 42% | 3% / 4% / 5% | 51% / 50% / 48% | 16% / 17% / 18% | 100% / 100% / 100% | 87% / 87% / 87% |
-| parents'-ending cash floor (-25% / +25%) | 2 pp | 42% / 42% / 42% | 79% / 79% / 79% | 13% / 13% / 13% | 45% / 45% / 45% | 4% / 4% / 4% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| late-payment share (-25% / +25%) | 2 pp | 42% / 42% / 42% | 80% / 79% / 77% | 11% / 13% / 14% | 44% / 45% / 44% | 2% / 4% / 5% | 50% / 50% / 49% | 16% / 17% / 18% | 100% / 100% / 100% | 87% / 87% / 88% |
-| week 5: broken-night hours (-25% / +25%) | 2 pp | 44% / 42% / 41% | 79% / 79% / 77% | 12% / 13% / 14% | 46% / 45% / 44% | 3% / 4% / 4% | 51% / 50% / 49% | 16% / 17% / 18% | 100% / 100% / 100% | 87% / 87% / 87% |
-| L relief: payment (-25% / +25%) | 2 pp | 42% / 42% / 42% | 77% / 79% / 79% | 15% / 13% / 11% | 44% / 45% / 45% | 5% / 4% / 3% | 49% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| loan cap (-25% / +25%) | 2 pp | 42% / 42% / 42% | 79% / 79% / 79% | 13% / 13% / 13% | 45% / 45% / 45% | 4% / 4% / 4% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| L floor: event (15) (10 / 20) | 2 pp | 42% / 42% / 41% | 79% / 79% / 77% | 13% / 13% / 14% | 45% / 45% / 44% | 3% / 4% / 4% | 50% / 50% / 49% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| moving-in cost (-25% / +25%) | 2 pp | 42% / 42% / 41% | 79% / 79% / 78% | 12% / 13% / 13% | 45% / 45% / 43% | 3% / 4% / 3% | 49% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| relief-evening size (-25% / +25%) | 1 pp | 42% / 42% / 42% | 78% / 79% / 79% | 13% / 13% / 12% | 45% / 45% / 45% | 4% / 4% / 3% | 49% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| regular-client payment days (-25% / +25%) | 1 pp | 42% / 42% / 42% | 79% / 79% / 78% | 12% / 13% / 14% | 44% / 45% / 44% | 3% / 4% / 4% | 50% / 50% / 49% | 16% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| L relief: book milestone (-25% / +25%) | 1 pp | 42% / 42% / 42% | 78% / 79% / 79% | 14% / 13% / 12% | 44% / 45% / 45% | 4% / 4% / 3% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| conversion threshold (-25% / +25%) | 1 pp | 42% / 42% / 42% | 78% / 79% / 79% | 14% / 13% / 13% | 45% / 45% / 45% | 4% / 4% / 4% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| sustained-S days (2 days / 4 days) | 1 pp | 42% / 42% / 42% | 78% / 79% / 79% | 13% / 13% / 13% | 45% / 45% / 45% | 4% / 4% / 3% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| early warning (off / at L > 30) | 1 pp | 42% / 42% / 42% | 79% / 79% / 79% | 13% / 13% / 12% | 44% / 45% / 44% | 4% / 4% / 4% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| leisure cap (-25% / +25%) | 1 pp | 42% / 42% / 42% | 78% / 79% / 79% | 13% / 13% / 13% | 44% / 45% / 45% | 4% / 4% / 4% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| L load: loan (-25% / +25%) | 1 pp | 42% / 42% / 42% | 79% / 79% / 79% | 13% / 13% / 13% | 45% / 45% / 45% | 4% / 4% / 4% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| tense-evening chances (-25% / +25%) | 1 pp | 42% / 42% / 42% | 79% / 79% / 78% | 12% / 13% / 13% | 45% / 45% / 45% | 3% / 4% / 4% | 50% / 50% / 49% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| day-21 good-day relief (-25% / +25%) | 1 pp | 42% / 42% / 42% | 78% / 79% / 79% | 13% / 13% / 12% | 45% / 45% / 44% | 4% / 4% / 3% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| L floor: drift rate (-25% / +25%) | 1 pp | 42% / 42% / 42% | 79% / 79% / 78% | 12% / 13% / 13% | 45% / 45% / 45% | 3% / 4% / 4% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| L relief: good week (-25% / +25%) | 0 pp | 42% / 42% / 42% | 78% / 79% / 79% | 13% / 13% / 13% | 45% / 45% / 45% | 4% / 4% / 4% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| unsettled-creature care (-25% / +25%) | 0 pp | 42% / 42% / 42% | 79% / 79% / 78% | 13% / 13% / 13% | 45% / 45% / 45% | 4% / 4% / 4% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| conversion daily cap (-25% / +25%) | 0 pp | 42% / 42% / 42% | 79% / 79% / 79% | 13% / 13% / 13% | 45% / 45% / 45% | 3% / 4% / 4% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| loan repayment window (5 days / 9 days) | 0 pp | 42% / 42% / 42% | 79% / 79% / 79% | 13% / 13% / 13% | 45% / 45% / 45% | 4% / 4% / 4% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| exhausted-sleep bonus (-25% / +25%) | 0 pp | 42% / 42% / 42% | 79% / 79% / 79% | 13% / 13% / 13% | 45% / 45% / 45% | 4% / 4% / 4% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| L floor: everyday from day 36 (10) (5 / 15) | 0 pp | 42% / 42% / 42% | 79% / 79% / 79% | 13% / 13% / 13% | 45% / 45% / 45% | 4% / 4% / 4% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| conversion rate (-25% / +25%) | 0 pp | 42% / 42% / 42% | 79% / 79% / 79% | 13% / 13% / 13% | 45% / 45% / 45% | 4% / 4% / 4% | 50% / 50% / 50% | 17% / 17% / 17% | 100% / 100% / 100% | 87% / 87% / 87% |
-| NET factor (fixed; reference only) (-25% / +25%) | (reference) | 28% / 42% / 47% | 54% / 79% / 84% | 31% / 13% / 7% | 42% / 45% / 49% | 14% / 4% / 1% | 4% / 50% / 89% | 70% / 17% / 2% | 100% / 100% / 100% | 98% / 87% / 57% |
+| book remaining hours H (-25% / +25%) | 55 pp | 74% / 41% / 2% | 80% / 79% / 77% | 8% / 10% / 12% | 86% / 44% / 2% | 3% / 4% / 6% | 50% / 48% / 47% | 17% / 17% / 19% | 100% / 100% / 100% | 81% / 81% / 81% |
+| starting cash (-25% / +25%) | 36 pp | 32% / 41% / 44% | 61% / 79% / 83% | 30% / 10% / 3% | 38% / 44% / 46% | 19% / 4% / 1% | 17% / 48% / 76% | 43% / 17% / 5% | 98% / 100% / 100% | 92% / 81% / 61% |
+| rent (-25% / +25%) | 30 pp | 45% / 41% / 35% | 83% / 79% / 69% | 4% / 10% / 20% | 47% / 44% / 41% | 1% / 4% / 11% | 76% / 48% / 18% | 5% / 17% / 42% | 100% / 100% / 100% | 60% / 81% / 92% |
+| support: triggers (L 40, T 70) (-25% / +25%) | 29 pp | 34% / 41% / 37% | 63% / 79% / 73% | 27% / 10% / 14% | 41% / 44% / 42% | 17% / 4% / 8% | 35% / 48% / 41% | 20% / 17% / 18% | 100% / 100% / 100% | 81% / 81% / 81% |
+| week 5: commission words (-25% / +25%) | 14 pp | 43% / 41% / 44% | 80% / 79% / 78% | 8% / 10% / 11% | 46% / 44% / 48% | 4% / 4% / 4% | 50% / 48% / 34% | 14% / 17% / 25% | 100% / 100% / 100% | 81% / 81% / 81% |
+| effect sizes (-25% / +25%) | 14 pp | 34% / 41% / 53% | 72% / 79% / 83% | 16% / 10% / 6% | 38% / 44% / 57% | 6% / 4% / 2% | 35% / 48% / 58% | 24% / 17% / 13% | 100% / 100% / 100% | 85% / 81% / 77% |
+| finance-good bar (-25% / +25%) | 14 pp | 41% / 41% / 40% | 77% / 79% / 78% | 10% / 10% / 10% | 44% / 44% / 43% | 4% / 4% / 4% | 59% / 48% / 35% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| L load: her crunch (-25% / +25%) | 14 pp | 43% / 41% / 38% | 81% / 79% / 71% | 6% / 10% / 20% | 46% / 44% / 42% | 2% / 4% / 10% | 50% / 48% / 43% | 17% / 17% / 18% | 100% / 100% / 100% | 79% / 81% / 83% |
+| L floor: everyday (25) (20 / 30) | 12 pp | 43% / 41% / 38% | 80% / 79% / 73% | 7% / 10% / 17% | 46% / 44% / 43% | 3% / 4% / 9% | 50% / 48% / 43% | 17% / 17% / 18% | 100% / 100% / 100% | 80% / 81% / 82% |
+| L load: runway (-25% / +25%) | 12 pp | 43% / 41% / 39% | 81% / 79% / 74% | 7% / 10% / 15% | 45% / 44% / 44% | 3% / 4% / 9% | 50% / 48% / 43% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| L load: rent (-25% / +25%) | 7 pp | 42% / 41% / 41% | 79% / 79% / 77% | 9% / 10% / 11% | 45% / 44% / 44% | 3% / 4% / 5% | 50% / 48% / 46% | 17% / 17% / 18% | 100% / 100% / 100% | 81% / 81% / 82% |
+| busy-day threshold (-25% / +25%) | 7 pp | 38% / 41% / 43% | 72% / 79% / 80% | 17% / 10% / 7% | 41% / 44% / 46% | 9% / 4% / 3% | 47% / 48% / 48% | 18% / 17% / 17% | 100% / 100% / 100% | 82% / 81% / 81% |
+| regular-client job rate (-25% / +25%) | 7 pp | 42% / 41% / 40% | 76% / 79% / 79% | 12% / 10% / 9% | 47% / 44% / 42% | 5% / 4% / 3% | 42% / 48% / 53% | 22% / 17% / 14% | 100% / 100% / 100% | 82% / 81% / 80% |
+| random offer rate (-25% / +25%) | 6 pp | 46% / 41% / 37% | 80% / 79% / 78% | 10% / 10% / 9% | 50% / 44% / 40% | 4% / 4% / 4% | 42% / 48% / 53% | 19% / 17% / 15% | 100% / 100% / 100% | 82% / 81% / 81% |
+| support: relief sizes (-25% / +25%) | 6 pp | 40% / 41% / 42% | 76% / 79% / 80% | 12% / 10% / 8% | 44% / 44% / 45% | 6% / 4% / 4% | 46% / 48% / 50% | 18% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| transformation-bill odds (-25% / +25%) | 5 pp | 41% / 41% / 41% | 79% / 79% / 78% | 9% / 10% / 10% | 44% / 44% / 44% | 4% / 4% / 4% | 50% / 48% / 46% | 15% / 17% / 18% | 100% / 100% / 100% | 77% / 81% / 83% |
+| story job size (-25% / +25%) | 4 pp | 41% / 41% / 39% | 78% / 79% / 78% | 10% / 10% / 9% | 45% / 44% / 42% | 4% / 4% / 4% | 46% / 48% / 49% | 20% / 17% / 16% | 100% / 100% / 100% | 81% / 81% / 81% |
+| S sleep-recovery shares (-25% / +25%) | 3 pp | 39% / 41% / 42% | 75% / 79% / 80% | 13% / 10% / 8% | 43% / 44% / 46% | 6% / 4% / 4% | 47% / 48% / 49% | 17% / 17% / 17% | 100% / 100% / 100% | 82% / 81% / 81% |
+| regular-client rate bonus (-25% / +25%) | 3 pp | 40% / 41% / 42% | 77% / 79% / 79% | 11% / 10% / 10% | 44% / 44% / 45% | 4% / 4% / 4% | 45% / 48% / 52% | 20% / 17% / 16% | 100% / 100% / 100% | 82% / 81% / 80% |
+| PE share (-25% / +25%) | 3 pp | 41% / 41% / 41% | 78% / 79% / 78% | 9% / 10% / 9% | 45% / 44% / 45% | 4% / 4% / 4% | 50% / 48% / 45% | 17% / 17% / 18% | 100% / 100% / 100% | 80% / 81% / 82% |
+| payment delays (client types) (-25% / +25%) | 3 pp | 42% / 41% / 40% | 80% / 79% / 76% | 7% / 10% / 12% | 45% / 44% / 44% | 3% / 4% / 6% | 51% / 48% / 46% | 14% / 17% / 22% | 100% / 100% / 100% | 79% / 81% / 83% |
+| week 5: illness care hours (-25% / +25%) | 3 pp | 44% / 41% / 39% | 81% / 79% / 76% | 8% / 10% / 12% | 47% / 44% / 42% | 3% / 4% / 6% | 49% / 48% / 46% | 17% / 17% / 18% | 100% / 100% / 100% | 81% / 81% / 82% |
+| late-payment share (-25% / +25%) | 3 pp | 41% / 41% / 41% | 79% / 79% / 77% | 8% / 10% / 12% | 45% / 44% / 44% | 3% / 4% / 5% | 49% / 48% / 47% | 16% / 17% / 18% | 100% / 100% / 100% | 81% / 81% / 82% |
+| parents'-ending cash floor (-25% / +25%) | 3 pp | 41% / 41% / 41% | 79% / 79% / 79% | 10% / 10% / 10% | 44% / 44% / 44% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| L relief: payment (-25% / +25%) | 3 pp | 41% / 41% / 41% | 77% / 79% / 79% | 12% / 10% / 9% | 44% / 44% / 45% | 5% / 4% / 3% | 48% / 48% / 49% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| skip reward (-25% / +25%) | 2 pp | 41% / 41% / 41% | 78% / 79% / 79% | 11% / 10% / 9% | 44% / 44% / 44% | 4% / 4% / 4% | 47% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| loan cap (-25% / +25%) | 2 pp | 41% / 41% / 41% | 79% / 79% / 79% | 10% / 10% / 10% | 44% / 44% / 44% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| support: earned conditions (stricter (3 weeks, 5 days, <= 1 deficit) / looser (1 week, 1 day, <= 4 deficits)) | 2 pp | 41% / 41% / 41% | 76% / 79% / 79% | 12% / 10% / 9% | 44% / 44% / 45% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| relief-evening size (-25% / +25%) | 2 pp | 41% / 41% / 41% | 78% / 79% / 79% | 10% / 10% / 9% | 44% / 44% / 45% | 4% / 4% / 4% | 48% / 48% / 49% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| regular-client payment days (-25% / +25%) | 2 pp | 41% / 41% / 41% | 80% / 79% / 77% | 9% / 10% / 11% | 44% / 44% / 44% | 4% / 4% / 5% | 49% / 48% / 48% | 17% / 17% / 18% | 100% / 100% / 100% | 81% / 81% / 81% |
+| week 5: broken-night hours (-25% / +25%) | 2 pp | 43% / 41% / 40% | 79% / 79% / 78% | 8% / 10% / 11% | 46% / 44% / 43% | 4% / 4% / 5% | 49% / 48% / 47% | 17% / 17% / 18% | 100% / 100% / 100% | 81% / 81% / 82% |
+| conversion threshold (-25% / +25%) | 1 pp | 41% / 41% / 41% | 78% / 79% / 79% | 11% / 10% / 9% | 44% / 44% / 45% | 5% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| moving-in cost (-25% / +25%) | 1 pp | 41% / 41% / 40% | 77% / 79% / 78% | 10% / 10% / 10% | 45% / 44% / 43% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| early warning (off / rise >= 6 over 5 days) | 1 pp | 41% / 41% / 42% | 78% / 79% / 79% | 10% / 10% / 10% | 44% / 44% / 45% | 5% / 4% / 5% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| L relief: good week (-25% / +25%) | 1 pp | 41% / 41% / 41% | 78% / 79% / 78% | 10% / 10% / 10% | 44% / 44% / 44% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| L load: loan (-25% / +25%) | 1 pp | 41% / 41% / 41% | 79% / 79% / 79% | 10% / 10% / 10% | 44% / 44% / 44% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| L relief: book milestone (-25% / +25%) | 1 pp | 41% / 41% / 41% | 78% / 79% / 79% | 10% / 10% / 9% | 44% / 44% / 44% | 5% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| tense-evening chances (-25% / +25%) | 1 pp | 41% / 41% / 41% | 79% / 79% / 78% | 9% / 10% / 10% | 45% / 44% / 44% | 4% / 4% / 5% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| L floor: event (15) (10 / 20) | 0 pp | 41% / 41% / 41% | 79% / 79% / 78% | 10% / 10% / 10% | 44% / 44% / 44% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| leisure cap (-25% / +25%) | 0 pp | 41% / 41% / 41% | 78% / 79% / 79% | 10% / 10% / 10% | 44% / 44% / 45% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| conversion daily cap (-25% / +25%) | 0 pp | 41% / 41% / 41% | 79% / 79% / 78% | 9% / 10% / 10% | 45% / 44% / 44% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| exhausted-sleep bonus (-25% / +25%) | 0 pp | 41% / 41% / 41% | 79% / 79% / 79% | 10% / 10% / 10% | 44% / 44% / 44% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| day-21 good-day relief (-25% / +25%) | 0 pp | 41% / 41% / 41% | 79% / 79% / 79% | 10% / 10% / 10% | 45% / 44% / 44% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| L floor: drift rate (-25% / +25%) | 0 pp | 41% / 41% / 41% | 78% / 79% / 78% | 10% / 10% / 10% | 44% / 44% / 44% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| loan repayment window (5 days / 9 days) | 0 pp | 41% / 41% / 41% | 79% / 79% / 79% | 10% / 10% / 10% | 44% / 44% / 44% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| unsettled-creature care (-25% / +25%) | 0 pp | 41% / 41% / 41% | 79% / 79% / 78% | 10% / 10% / 10% | 45% / 44% / 44% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| conversion rate (-25% / +25%) | 0 pp | 41% / 41% / 41% | 79% / 79% / 78% | 10% / 10% / 10% | 45% / 44% / 44% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| L floor: everyday from day 36 (10) (5 / 15) | 0 pp | 41% / 41% / 41% | 79% / 79% / 79% | 10% / 10% / 10% | 44% / 44% / 44% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| sustained-S days (2 days / 4 days) | 0 pp | 41% / 41% / 41% | 79% / 79% / 79% | 10% / 10% / 10% | 44% / 44% / 44% | 4% / 4% / 4% | 48% / 48% / 48% | 17% / 17% / 17% | 100% / 100% / 100% | 81% / 81% / 81% |
+| NET factor (fixed; reference only) (-25% / +25%) | (reference) | 26% / 41% / 48% | 52% / 79% / 83% | 30% / 10% / 4% | 42% / 44% / 50% | 17% / 4% / 2% | 3% / 48% / 87% | 71% / 17% / 2% | 100% / 100% / 100% | 97% / 81% / 46% |
 
-- **H** dominates the book and best ending (56 points), as in every round.
-- **The stress goal is fragile.** Imperfect careful's stress-goal misses go to 40% with her crunch at +25%, 38%
-  with the support triggers 25% stricter, 25% with the everyday floor at 30, and 22% with $325 less starting cash.
-  The crunch load sits at its guardrail edge (+4, 2× spec), so this is the tuning's steepest slope.
-- **The floor's other numbers barely matter:** event floor ±5, the late floor ±5, the drift ±25% and the good day
-  ±25% each move every row by ≤ 2 points.
-- **The early warning** (off / at L > 30) changes nothing (≤ 1 point), because it fires for everyone.
+- **H** dominates the book and the best ending (55 points), as in every round. Starting cash (36) and rent (30)
+  come next: the money side is the steepest.
+- **The support triggers** (L 40 / T 70) swing 29 points, in a surprising direction. At −25%, "she notices" fires in
+  99.7% of runs, but early, before week 5, so the stress-goal misses rise to 27%. At +25% it fires in 30% and the
+  misses are 14%. The trigger's timing matters more than its frequency.
+- **The stress goal is less fragile than in round 6:** her crunch at +25% gives 20% misses (round 6: 40%).
+- **Fixing the conversion threshold costs nothing:** ±25% moves every row by ≤ 1 point. The early warning (off /
+  rise ≥ 6) is the same.
+- **Stricter earned support conditions** (3 weeks, 5 days, ≤ 1 deficit) move every row by ≤ 2 points, and put "she
+  notices" (72%), the stress-goal misses (11.5%) and tense evenings (0.36) inside their bands. That is the overlay.
 
-## 15. Comparison with round 5
+## 15. Comparison with round 6
 
-Round 5 (spec v0.6, `SIM_REPORT_round5.md`): starting cash $1,400, H = 57.5 h, moving-in cost $1,000, no L floor (L fell to about 0 by day 14), urgent commission paid in 10 days. Round 6: the tuned v0.7 config. Both: with effects, story job declinable, 2,000 seeds. Round 5's tuned stress numbers are in §1 (last table). "Effects held" counts picked and bought effects together in both rounds.
+Round 6 (spec v0.7, `SIM_REPORT_round6.md`): starting cash $1,300, H = 57.5 h, moving-in cost $1,000, CAT $50/week, conversion threshold 60 (tuned), her crunch +4 L/day (tuned), the early warning at L > 35. Round 7: the tuned v0.8 config. Both: with effects, story job declinable, 2,000 seeds. Targets met: round 6 43/49 (v0.7 targets); round 7 47/51 (v0.8 targets; some were relaxed or added). Round 6's tuned stress numbers are in §1 (last table) and §18.
 
-| Policy | Parents' ending | Best | Good or better | Book finished | Pet goal | Relationship goal | Stress goal | Finances good | Average T | L day 14 / 21 (median) | Peak T d29-35 | L day 42 (median) | Days at T = 100 (median) | End value (median) | Urgent commission taken | Effects held | Moved in (of good+) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 0% → 0% | 47% → 42% | 83% → 79% | 49% → 45% | 93% → 91% | 88% → 87% | 100% → 87% | 100% → 99% | 12 → 32 | 2 / 0 → 25 / 22 | 48 → 74 | 0 → 18 | 0 → 0 | 2,179 → 1,910 | 64% → 64% | 10.5 → 9.4 | 25% → 43% |
-| Ideal careful | 0% → 0% | 66% → 60% | 99% → 96% | 67% → 62% | 100% → 100% | 100% → 99% | 100% → 96% | 99% → 99% | 11 → 30 | 0 / 0 → 24 / 22 | 47 → 72 | 0 → 11 | 0 → 0 | 2,139 → 1,894 | 66% → 66% | 10.7 → 9.6 | 26% → 44% |
-| Book-heavy | 4% → 4% | 53% → 50% | 53% → 50% | 100% → 100% | 100% → 100% | 100% → 99% | 100% → 77% | 53% → 52% | 9 → 29 | 0 / 0 → 25 / 22 | 40 → 65 | 2 → 23 | 0 → 0 | 812 → 792 | 47% → 47% | 10.3 → 9.3 | 0% → 2% |
-| Grinder | 1% → 1% | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 0% | 6% → 0% | 96% → 97% | 72 → 79 | 15 / 24 → 32 / 37 | 100 → 100 | 63 → 97 | 10 → 15 | 3,492 → 2,623 | 51% → 36% | 8.3 → 8.2 | - → - |
-| Careless | 55% → 74% | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 1% | 6% → 0% | 9% → 4% | 40 → 52 | 22 / 22 → 30 / 31 | 85 → 100 | 81 → 94 | 0 → 6 | -255 → -518 | 70% → 70% | 7.7 → 7.4 | - → - |
-| Greedy-optimal* | 1% → 1% | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 0% | 98% → 98% | 69 → 72 | 35 / 42 → 38 / 44 | 100 → 100 | 86 → 98 | 13 → 13 | 3,293 → 3,362 | 85% → 89% | 7.2 → 7.4 | - → - |
+| Policy | Parents' ending | Best | Good or better | Book finished | Pet goal | Relationship goal | Stress goal | Finances good | Average T | L day 14 / 21 (median) | Peak T d29-35 | L day 42 (median) | Days at T = 100 (median) | She notices | Conversion days | End value (median) | Urgent commission taken | Effects: picked + bought | Moved in (of good+) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Imperfect careful | 0% → 0% | 42% → 41% | 79% → 79% | 45% → 44% | 91% → 92% | 87% → 87% | 87% → 90% | 99% → 99% | 32 → 32 | 25 / 22 → 25 / 22 | 74 → 74 | 18 → 14 | 0 → 0 | 95% → 77% | 0.0 → 1.1 | 1,910 → 1,919 | 64% → 65% | 7.0 + 2.4 → 7.1 + 3.4 | 43% → 43% |
+| Ideal careful | 0% → 0% | 60% → 59% | 96% → 95% | 62% → 61% | 100% → 100% | 99% → 99% | 96% → 96% | 99% → 99% | 30 → 30 | 24 / 22 → 25 / 22 | 72 → 73 | 11 → 10 | 0 → 0 | 99% → 78% | 0.0 → 1.0 | 1,894 → 1,868 | 66% → 66% | 7.2 + 2.4 → 7.3 + 3.4 | 44% → 43% |
+| Book-heavy | 4% → 4% | 50% → 48% | 50% → 48% | 100% → 100% | 100% → 100% | 99% → 99% | 77% → 80% | 52% → 51% | 29 → 29 | 25 / 22 → 25 / 22 | 65 → 67 | 23 → 27 | 0 → 0 | 99% → 78% | 0.0 → 0.0 | 792 → 781 | 47% → 46% | 7.3 + 2.0 → 7.4 + 3.0 | 2% → 1% |
+| Grinder | 1% → 2% | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 0% | 97% → 92% | 79 → 80 | 32 / 37 → 39 / 45 | 100 → 100 | 97 → 91 | 15 → 15 | 36% → 66% | 4.5 → 16.3 | 2,623 → 2,464 | 36% → 42% | 3.2 + 5.0 → 3.2 + 6.0 | - → - |
+| Careless | 74% → 65% | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 0% | 1% → 0% | 0% → 0% | 4% → 6% | 52 → 51 | 30 / 31 → 30 / 31 | 100 → 100 | 94 → 94 | 6 → 4 | 14% → 9% | 0.0 → 0.8 | -518 → -417 | 70% → 70% | 5.6 + 1.9 → 5.6 + 1.9 | - → - |
+| Greedy-optimal* | 1% → 1% | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 0% | 0% → 0% | 98% → 98% | 72 → 76 | 38 / 44 → 46 / 52 | 100 → 100 | 98 → 98 | 13 → 13 | 20% → 68% | 1.0 → 8.4 | 3,362 → 3,158 | 89% → 87% | 4.4 + 3.0 → 4.3 + 3.0 | - → - |
 
-- The floor turns round 5's flat L (0 from day 14) into the arc: average T 12 → 32, peak 48 → 74, L on day 42
-  0 → 18.
-- Endings move into their bands: best 47% → 42%, good+ 83% → 79%, the stress goal 100% → 87%.
-- Moving in rises from 25% to 43% of good-or-better runs at the same $1,000, because the cash on day 40 rose.
-- Effects held fall from 10.5 to 9.4 (the nook is no longer bought).
+**Support off, imperfect careful.** Round 6 tested it only on the 1,000 seeds that entered L ≥ 40 before day 36 (95% of runs): good or better 78% with support, 22% without. Round 7 runs all seeds with support off: good or better **60%** (with support 79%).
+
+**Urgent commission always taken (imperfect careful).** Cost to the best ending: round 6 13.1 points → round 7 11.6 (limit now 15); moving-in gain: +5.0 → +4.6 points (target ≥ +5).
+
+- **Same economy, less support.** Endings barely move (imperfect careful best 42% → 41%, good or better 79% → 79%).
+  But "she notices" falls 95% → 77% and the creature's comfort −16 → −4 L. Support-off good or better: round 6 22%
+  (on its L ≥ 40 seeds only), round 7 60% (all seeds; not the same sample).
+- **Conversion is on for careful players** (0 → 1.1 days per run) at the fixed threshold 40, with no cost to the
+  endings.
+- **The grinder is hit harder by money worry** (runway-low +4): L 39 on day 14 (round 6: 32). It also gets "she
+  notices" more often (36% → 66%), all in week 1.
+- **Effects held rise to 7.1 + 3.4** (the nook is bought again).
 
 ## 16. Recommended changes and re-run
 
@@ -1416,68 +1403,72 @@ The changes live in `data/economy.recommended.yaml` as an overlay on the tuned c
 
 | Config key | Tuned value | Recommended | Why | Expected effect |
 |---|---|---|---|---|
-| `stress.conversion.threshold` | 60 | 40 | v0.7 lowered the threshold to 40 so that S turns into L at a level balanced players actually reach in week 5 (DECISIONS, after round 5). The search moved it back to 60 for a 0.010 gain in total distance (cycle 1), where careful players never convert (0.0 conversion days per run): the search undid the design intent for a score difference within noise. | Imperfect careful converts on ~0.9 days per run; stress goal missed ~14% (target 10-15%), good+ ~78%, best ~42%, median L on day 42 ~18, average T ~32 (all in band). The urgent commission's moving-in gain rises from +5.0 (just under) to ~+5.3 points (met); its cost to the best ending stays ~13 points (missed). Ideal careful's stress goal ~96%. |
+| `support.she_notices / support.creature_comforts (earned conditions)` | 2 weeks, 3 days, <= 2 deficit days | 3 weeks, 5 days, <= 1 deficit day | DECISIONS: support is earned and rare. At the frozen config 'she notices' fires in 77% of imperfect careful's runs (target 50-75%). No tunable number fixes it without pushing the stress-goal misses further below 10% (crunch or busy-day threshold), while the stricter conditions are the sensitivity sweep's 'stricter' side (§14). | From the §14 sensitivity row (2,000 seeds): she notices ~72% (in band), stress goal missed ~11.5% (in band), tense evenings ~0.36 per run (in band), good+ ~76%, best ~41%. The re-run in §16 checks every target. |
 
-**Result:** 42 of 48 comparable targets met (tuned config: 42 of the same 48; the trap-check row is not re-run).
+**Result:** 49 of 50 comparable targets met (tuned config: 46 of the same 50; the trap-check row is not re-run).
 
-One change: the conversion threshold back to its v0.7 spec value of 40. It restores the v0.7 design intent
-(DECISIONS: conversion at a level balanced players reach in week 5) at the same target count: it gains the moving-in
-gain row and loses the grinder's T = 100 row by one day (16, "about 15" in DECISIONS).
+One change, for the owner to decide: **stricter earned conditions for the support events** (§7.9).
+- "She notices" needs no missed week in the last 3 weeks (spec: 2) and no tense evening in the last 5 days (spec: 3).
+- The creature's comfort needs ≤ 1 deficit day (spec: 2).
+These are design values, not tuning numbers. No tunable number fixes "she notices" without pushing the stress-goal
+misses further below 10%: lower crunch or a higher busy-day threshold fire it less but make week 5 easier.
 
 ### Acceptance targets with the recommendations
 
-Main variant (with effects, story job declinable): **42 of 48 met.** The right-hand columns repeat the check with the story job always taken. (The trap-check row needs the trap analysis, which this re-run doesn't have.)
+Main variant (with effects, story job declinable): **49 of 50 met.** The right-hand columns repeat the check with the story job always taken. (The trap-check row needs the trap analysis, which this re-run doesn't have.)
 
 | Policy | Target | Result (declinable) | Met | Result (always taken) | Met |
 |---|---|---|---|---|---|
-| Imperfect careful | Finishes book ~40-50% | 44.5% | yes | 39.1% | **no** |
-| Imperfect careful | Best ~35-45% | 41.9% | yes | 36.9% | yes |
-| Imperfect careful | Good or better ~70-80% | 77.5% | yes | 75.0% | yes |
-| Imperfect careful | Parents' ending <= 8% | 0.0% | yes | 0.0% | yes |
-| Imperfect careful | Moves in together in 40-60% of its good-or-better runs | 43.3% | yes | 44.8% | yes |
+| Imperfect careful | Finishes book ~40-50% | 44.1% | yes | 38.3% | **no** |
+| Imperfect careful | Best ~35-45% | 40.7% | yes | 35.5% | yes |
+| Imperfect careful | Good or better ~70-80% | 76.3% | yes | 73.7% | yes |
+| Imperfect careful | Parents' ending <= 8% | 0.1% | yes | 0.1% | yes |
+| Imperfect careful | Moves in together in 40-60% of its good-or-better runs | 43.1% | yes | 44.4% | yes |
 | Ideal careful | Parents' ending <= 2% | 0.0% | yes | 0.0% | yes |
 | Book-heavy | Finishes book >= 95% | 100.0% | yes | 100.0% | yes |
-| Book-heavy | Best ~45-55% | 49.6% | yes | 51.5% | yes |
+| Book-heavy | Best ~45-55% | 48.3% | yes | 50.0% | yes |
 | Book-heavy | Good or better = best (good ending <= 2%) | 0.0% | yes | 0.0% | yes |
 | Book-heavy | Parents' ending or poor finances 15-30% | 17.1% | yes | 16.0% | yes |
 | Grinder | Finishes book ~0% (<= 2%) | 0.0% | yes | 0.0% | yes |
 | Grinder | Best 0% | 0.0% | yes | 0.0% | yes |
 | Grinder | Good or better <= 10% | 0.0% | yes | 0.0% | yes |
-| Grinder | Parents' ending <= 5% | 0.8% | yes | 0.8% | yes |
+| Grinder | Parents' ending <= 5% | 1.8% | yes | 1.8% | yes |
 | Careless | Finishes book ~0-5% | 0.0% | yes | 0.0% | yes |
 | Careless | Best ~0% (<= 2%) | 0.0% | yes | 0.0% | yes |
 | Careless | Good or better <= 10% | 0.0% | yes | 0.0% | yes |
-| Careless | Parents' ending or poor finances >= 60% | 87.1% | yes | 86.9% | yes |
+| Careless | Parents' ending or poor finances >= 60% | 81.1% | yes | 81.2% | yes |
 | Greedy-optimal* | Best 0% | 0.0% | yes | 0.0% | yes |
 | Greedy-optimal* | Good or better 0% | 0.0% | yes | 0.0% | yes |
 | Imperfect careful | L arc: median L on day 14 25-32 (holding at the floor) | 25.0 | yes | 25.0 | yes |
 | Imperfect careful | L arc: median L on day 21 18-28 (the good day) | 22.0 | yes | 22.0 | yes |
-| Imperfect careful | L arc: median peak T in days 29-35 55-75 | 74.2 | yes | 74.8 | yes |
-| Imperfect careful | L arc: median L on day 42 12-28 | 18.3 | yes | 18.8 | yes |
-| Imperfect careful | Average T over the run 28-40 | 32.3 | yes | 32.8 | yes |
-| Imperfect careful | S above 30 on >= 3 days of week 5 in >= 60% of runs | 47.9% | **no** | 48.3% | **no** |
-| Imperfect careful | Misses the stress goal in 10-15% of runs | 14.2% | yes | 15.1% | **no** |
-| Imperfect careful | Tense evenings 0.3-1.5 per run | 0.36 | yes | 0.40 | yes |
-| Ideal careful | Meets the stress goal in >= 90% of runs | 95.6% | yes | 95.6% | yes |
-| Ideal careful | Median peak T in days 29-35 50-70 | 72.1 | **no** | 72.1 | **no** |
-| Book-heavy | Meets the stress goal in >= 60% of runs | 77.3% | yes | 78.0% | yes |
-| Grinder | Average T 60-85 | 79.9 | yes | 80.1 | yes |
+| Imperfect careful | L arc: median peak T in days 29-35 55-75 | 74.0 | yes | 74.4 | yes |
+| Imperfect careful | L arc: median L on day 42 12-28 | 15.5 | yes | 15.5 | yes |
+| Imperfect careful | Average T over the run 28-40 | 31.9 | yes | 32.2 | yes |
+| Imperfect careful | S above 30 on >= 2 days of week 5 in >= 60% of runs | 64.6% | yes | 66.0% | yes |
+| Imperfect careful | Misses the stress goal in 10-15% of runs | 11.5% | yes | 11.6% | yes |
+| Imperfect careful | Tense evenings 0.3-1.5 per run | 0.36 | yes | 0.39 | yes |
+| Ideal careful | Meets the stress goal in >= 90% of runs | 95.9% | yes | 96.1% | yes |
+| Ideal careful | Median peak T in days 29-35 50-75 | 72.8 | yes | 73.0 | yes |
+| Book-heavy | Meets the stress goal in >= 60% of runs | 80.4% | yes | 80.7% | yes |
+| Grinder | Average T 60-85 | 80.7 | yes | 80.9 | yes |
 | Grinder | L >= 40 on day 42 in >= 80% of runs | 100.0% | yes | 100.0% | yes |
 | Grinder | Fails the stress goal in >= 80% of runs | 100.0% | yes | 100.0% | yes |
-| Grinder | Median days at T = 100 <= 15 | 16 days | **no** | 17 days | **no** |
-| Imperfect careful | Lowest cash in days 28-35 in >= 60% of runs | 63.4% | yes | 67.0% | yes |
-| Imperfect careful | Holds 7-9 picked effects at the end (shop items separate) | 7.0 picked (+ 2.4 bought) | yes | 6.9 picked (+ 2.4 bought) | **no** |
-| Effects | No single offered effect in > 70% of top-decile runs (value-based policies) | highest: boundaries for book_heavy, 64% | yes | highest: boundaries for book_heavy, 66% | yes |
-| Imperfect careful | CAT tool picked 40-60% of the time when offered | 51% | yes | 50% | yes |
-| Effects | No dead effects | sunday_brunch | **no** | sunday_brunch | **no** |
-| Effects | Every shop item bought by a value-based policy in >= 10% of runs | reading_nook below 10% | **no** | reading_nook below 10% | **no** |
-| Imperfect careful | Effect boost: average +5-12% | +6.8% | yes | +6.6% | yes |
-| Imperfect careful | Effect boost: last 5 workdays +7-15% | +7.5% | yes | +7.4% | yes |
-| Imperfect careful | Feedback: longest gap without a job payment <= 10 days in >= 80% of runs | 81% | yes | 80% | **no** |
+| Grinder | Median days at T = 100 <= 16 | 15 days | yes | 16 days | yes |
+| Imperfect careful | Support: "she notices" fires in 50-75% of runs | 71.8% | yes | 71.3% | yes |
+| Imperfect careful, support off | Support off: good or better in >= 45% of runs | 59.8% | yes | - | - |
+| Imperfect careful | Lowest cash in days 28-35 in >= 60% of runs | 63.3% | yes | 67.0% | yes |
+| Imperfect careful | Holds 7-9 picked effects at the end (shop items separate) | 7.1 picked (+ 3.4 bought) | yes | 7.0 picked (+ 3.4 bought) | **no** |
+| Effects | No single offered effect in > 70% of top-decile runs (value-based policies) | highest: boundaries for book_heavy, 63% | yes | highest: boundaries for book_heavy, 64% | yes |
+| Imperfect careful | CAT tool picked 40-60% of the time when offered | 49% | yes | 48% | yes |
+| Effects | No dead effects | none | yes | none | yes |
+| Effects | Every shop item bought by a value-based policy in >= 10% of runs | all | yes | all | yes |
+| Imperfect careful | Effect boost: average +5-12% | +6.5% | yes | +6.4% | yes |
+| Imperfect careful | Effect boost: last 5 workdays +7-15% | +7.1% | yes | +7.1% | yes |
+| Imperfect careful | Feedback: longest gap without a job payment <= 10 days in >= 80% of runs | 81% | yes | 79% | **no** |
 | Imperfect careful | Story job accepted in >= 70% of runs (declinable) | 90% | yes | 100% | yes |
-| Imperfect careful | Accepts client C's urgent commission in 50-80% of runs | 64% | yes | 65% | yes |
-| Imperfect careful | Urgent commission always taken costs best <= 10 points | 13.2 points | **no** | - | - |
-| Imperfect careful | Urgent commission always taken raises the moving-in share (of good+) by >= 5 points | +5.3 points | yes | - | - |
+| Imperfect careful | Accepts client C's urgent commission in 50-80% of runs | 65% | yes | 65% | yes |
+| Imperfect careful | Urgent commission always taken costs best <= 15 points | 11.6 points | yes | - | - |
+| Imperfect careful | Urgent commission always taken raises the moving-in share (of good+) by >= 5 points | +4.4 points | **no** | - | - |
 
 ### Endings with the recommendations
 
@@ -1487,110 +1478,242 @@ Tier shares of all runs; goal rates over all runs (a parents' run is measured up
 
 | Policy | Best | Good | Mixed | Hard | Parents | Good or better | Goal: pet | Goal: relationship | Goal: book | Goal: stress | Goal: finances | Most missed goal (share of all runs) | Book near-finished |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 42% | 36% | 12% | 11% | 0% | 77% | 90% | 86% | 45% | 86% | 99% | book (55%) | 30% |
-| Ideal careful | 60% | 35% | 4% | 1% | 0% | 95% | 100% | 99% | 61% | 96% | 99% | book (39%) | 29% |
-| Book-heavy | 50% | 0% | 46% | 1% | 4% | 50% | 100% | 99% | 100% | 77% | 52% | finances (44%) | 0% |
-| Grinder | 0% | 0% | 0% | 99% | 1% | 0% | 0% | 0% | 0% | 0% | 97% | book (99%) | 0% |
-| Careless | 0% | 0% | 0% | 26% | 74% | 0% | 0% | 1% | 0% | 0% | 4% | book (26%) | 0% |
+| Imperfect careful | 41% | 36% | 14% | 9% | 0% | 76% | 91% | 85% | 44% | 88% | 99% | book (56%) | 31% |
+| Ideal careful | 59% | 36% | 4% | 1% | 0% | 95% | 100% | 99% | 61% | 96% | 99% | book (39%) | 29% |
+| Book-heavy | 48% | 0% | 47% | 1% | 4% | 48% | 100% | 99% | 100% | 80% | 51% | finances (44%) | 0% |
+| Grinder | 0% | 0% | 0% | 98% | 2% | 0% | 0% | 0% | 0% | 0% | 91% | book (98%) | 0% |
+| Careless | 0% | 0% | 0% | 35% | 65% | 0% | 0% | 0% | 0% | 0% | 6% | book (35%) | 0% |
 | Greedy-optimal* | 0% | 0% | 0% | 99% | 1% | 0% | 0% | 0% | 0% | 0% | 98% | book (99%) | 0% |
 
 Money tiers (with effects, story job declinable): good = no debt and end value ≥ $750; okay = no debt, less; poor = a loan or deferred rent still open on day 42.
 
 | Policy | Money: good | Money: okay | Money: poor | Money: parents | Parents or poor | Loan taken | Loan after day 35 | Loan open on day 42 |
 |---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 99% | 1% | 0% | 0% | 0% | 1% | 1% | 0% |
+| Imperfect careful | 99% | 1% | 1% | 0% | 1% | 1% | 1% | 1% |
 | Ideal careful | 99% | 0% | 0% | 0% | 0% | 1% | 1% | 0% |
-| Book-heavy | 52% | 31% | 13% | 4% | 17% | 21% | 20% | 13% |
-| Grinder | 97% | 2% | 1% | 1% | 2% | 3% | 2% | 1% |
-| Careless | 4% | 9% | 13% | 74% | 87% | 89% | 81% | 13% |
-| Greedy-optimal* | 98% | 0% | 0% | 1% | 1% | 3% | 1% | 0% |
+| Book-heavy | 51% | 32% | 13% | 4% | 17% | 21% | 20% | 13% |
+| Grinder | 91% | 5% | 2% | 2% | 4% | 6% | 5% | 2% |
+| Careless | 6% | 13% | 16% | 65% | 81% | 83% | 76% | 16% |
+| Greedy-optimal* | 98% | 1% | 0% | 1% | 2% | 3% | 1% | 0% |
 
 ### With effects, story job always taken
 
 | Policy | Best | Good | Mixed | Hard | Parents | Good or better | Goal: pet | Goal: relationship | Goal: book | Goal: stress | Goal: finances | Most missed goal (share of all runs) | Book near-finished |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 37% | 38% | 13% | 12% | 0% | 75% | 88% | 84% | 39% | 85% | 99% | book (61%) | 30% |
-| Ideal careful | 54% | 41% | 4% | 1% | 0% | 95% | 100% | 99% | 55% | 96% | 99% | book (45%) | 32% |
-| Book-heavy | 52% | 0% | 45% | 1% | 3% | 52% | 100% | 99% | 100% | 78% | 54% | finances (43%) | 0% |
-| Grinder | 0% | 0% | 0% | 99% | 1% | 0% | 0% | 0% | 0% | 0% | 96% | book (99%) | 0% |
-| Careless | 0% | 0% | 0% | 26% | 74% | 0% | 0% | 0% | 0% | 0% | 4% | book (26%) | 0% |
-| Greedy-optimal* | 0% | 0% | 0% | 99% | 1% | 0% | 0% | 0% | 0% | 0% | 99% | book (99%) | 0% |
+| Imperfect careful | 36% | 38% | 16% | 10% | 0% | 74% | 90% | 83% | 38% | 88% | 99% | book (62%) | 32% |
+| Ideal careful | 53% | 43% | 4% | 1% | 0% | 96% | 100% | 99% | 55% | 96% | 99% | book (46%) | 32% |
+| Book-heavy | 50% | 0% | 46% | 1% | 4% | 50% | 100% | 99% | 100% | 81% | 53% | finances (43%) | 0% |
+| Grinder | 0% | 0% | 0% | 98% | 2% | 0% | 0% | 0% | 0% | 0% | 91% | book (98%) | 0% |
+| Careless | 0% | 0% | 0% | 36% | 64% | 0% | 0% | 0% | 0% | 0% | 5% | book (36%) | 0% |
+| Greedy-optimal* | 0% | 0% | 0% | 99% | 1% | 0% | 0% | 0% | 0% | 0% | 98% | book (99%) | 0% |
 
 Money tiers (with effects, story job always taken): good = no debt and end value ≥ $750; okay = no debt, less; poor = a loan or deferred rent still open on day 42.
 
 | Policy | Money: good | Money: okay | Money: poor | Money: parents | Parents or poor | Loan taken | Loan after day 35 | Loan open on day 42 |
 |---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 99% | 1% | 0% | 0% | 0% | 1% | 1% | 0% |
+| Imperfect careful | 99% | 1% | 0% | 0% | 1% | 1% | 1% | 0% |
 | Ideal careful | 99% | 0% | 0% | 0% | 0% | 1% | 1% | 0% |
-| Book-heavy | 54% | 30% | 13% | 3% | 16% | 19% | 19% | 13% |
-| Grinder | 96% | 2% | 1% | 1% | 2% | 3% | 2% | 1% |
-| Careless | 4% | 9% | 13% | 74% | 87% | 88% | 82% | 13% |
-| Greedy-optimal* | 99% | 0% | 0% | 1% | 1% | 2% | 0% | 0% |
+| Book-heavy | 53% | 31% | 12% | 4% | 16% | 20% | 19% | 12% |
+| Grinder | 91% | 5% | 2% | 2% | 4% | 6% | 5% | 2% |
+| Careless | 5% | 13% | 17% | 64% | 81% | 83% | 77% | 17% |
+| Greedy-optimal* | 98% | 0% | 0% | 1% | 1% | 2% | 1% | 0% |
 
 ### L arc and moving in with the recommendations
 
 | Policy | L d14 (median) | L d21 | Peak T d29-35 | L d42 | Moved in, of good-or-better |
 |---|---|---|---|---|---|
-| Imperfect careful | 25 | 22 | 74 | 18 | 43% |
-| Ideal careful | 24 | 22 | 72 | 11 | 44% |
-| Book-heavy | 25 | 22 | 65 | 23 | 2% |
-| Grinder | 33 | 40 | 100 | 98 | - |
+| Imperfect careful | 25 | 22 | 74 | 16 | 43% |
+| Ideal careful | 25 | 22 | 73 | 10 | 43% |
+| Book-heavy | 25 | 22 | 67 | 27 | 1% |
+| Grinder | 40 | 46 | 100 | 92 | - |
 | Careless | 30 | 31 | 100 | 94 | - |
 
 ### Stress with the recommendations
 
 | Policy | Average T | Peak T d29-35 (median) | L on day 42 (median) | L >= 40 on day 42 | Days T > 70 | Days at T = 100 (median) | Avg T d36-42 | Conversion days | Conversion-cap days | S moved into L | Illness days | Stress goal met |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Imperfect careful | 32.3 | 74 | 18 | 14% | 1.7 | 0 | 31 | 0.9 | 0.4 | 1.0 | 0.05 | 86% |
-| Ideal careful | 29.6 | 72 | 11 | 4% | 1.0 | 0 | 22 | 0.7 | 0.4 | 0.8 | 0.01 | 96% |
-| Book-heavy | 28.9 | 65 | 23 | 23% | 0.6 | 0 | 31 | 0.0 | 0.0 | 0.0 | 0.00 | 77% |
-| Grinder | 79.9 | 100 | 98 | 100% | 26.7 | 16 | 99 | 16.8 | 12.9 | 22.3 | 2.80 | 0% |
-| Careless | 52.1 | 100 | 94 | 100% | 11.1 | 6 | 98 | 0.7 | 0.4 | 0.8 | 1.18 | 0% |
+| Imperfect careful | 31.9 | 74 | 16 | 11% | 1.8 | 0 | 28 | 1.1 | 0.6 | 1.4 | 0.05 | 88% |
+| Ideal careful | 29.7 | 73 | 10 | 4% | 1.2 | 0 | 21 | 1.0 | 0.5 | 1.1 | 0.02 | 96% |
+| Book-heavy | 29.4 | 67 | 27 | 20% | 0.6 | 0 | 31 | 0.0 | 0.0 | 0.0 | 0.00 | 80% |
+| Grinder | 80.7 | 100 | 92 | 100% | 27.7 | 15 | 97 | 16.4 | 13.1 | 22.0 | 2.86 | 0% |
+| Careless | 51.6 | 100 | 94 | 100% | 11.1 | 4 | 95 | 0.8 | 0.4 | 0.9 | 1.02 | 0% |
 
 ![Stress over time, recommended](charts/stress_over_time_recommended.png)
 
 ![Cash over time, recommended](charts/cash_over_time_recommended.png)
 
-**Considered and not included:**
-- **Commission words 5,500** (−1.5 h): its cost to best falls to 9.2 points (met), but its move-in gain falls to +3.5
-  and book-heavy's parents-or-poor share to 14% (band 15–30%): 41 of 48. The two urgent rows pull against each
-  other (§17 issue 3).
-- **A higher urgent rate (+50%)** lifts the gain but pushes book-heavy's best out of band (57%).
-- **Starting cash $1,200** with 5,500 words: book-heavy's best 43% and imperfect careful's moving-in 36% (both out).
+- **Result:** 49 of 50 comparable targets (tuned config: 46). The rows now inside their bands:
+  - "she notices" 71.8%;
+  - the stress goal missed 11.5%;
+  - tense evenings 0.36.
+- **The cost** is 2 points of good or better (79% → 76%) and 2 of the relationship goal (87% → 85%).
+- **Still missed:** the urgent commission's moving-in gain (+4.4 points).
+- **Considered and not included:**
+  - **Her crunch at 2.5** (inside its 2–3 range): she notices ~62%, but the stress-goal misses fall to ~6%.
+  - **A higher urgent rate or bigger commission** for the move-in gain: the commission is fixed at 6,000 words by
+    v0.8, and the gain has sat at 4.6–5.0 for two rounds. The paired seed noise on it is about ±1 point.
 
 ## 17. Open issues
 
 **Owner decisions and questions**
-1. **Support carries week 5.** 95% of imperfect careful's runs reach L ≥ 40 and 95% get "she notices". Without the
-   support events only 11% recover and good+ falls to 22%. DECISIONS says support is earned, rare and "when almost
-   necessary". The arc is met because the support events fire nearly every time. Options:
-   - (a) accept it: careful play is what earns support;
-   - (b) less week-4 L load (her crunch +4 is at the guardrail edge; +3, probed with 5,000 words, gives
-     stress misses ~4%, below the 10–15% band), so fewer runs
-     need support;
-   - (c) a stricter support trigger (the sensitivity row: 25% stricter → good+ 55%).
-   Design call.
-2. **The search moved the conversion threshold back to 60** (v0.7 spec 40), where careful players never convert. The
-   score gain was 0.010, within noise. Should the threshold be fixed at 40 and left out of the search? The overlay
-   does this.
-3. **The urgent commission's two rows conflict inside the guardrails.** Cost ≤ 10 points needs ≤ ~5,500 words;
-   a gain ≥ 5 points needs ~6,000 (or the threshold at 40). Which target gives way, or should the commission pay more
-   than +25%?
-4. **The L-relief effects are worth little against the floor.** The reading nook (0% bought) and Sunday brunch (9%
-   picked) fail the "no dead effects" and shop rows. That follows from §8.5's floored valuation. Options: let them
-   relieve S as well, a lower nook price, or accept that they matter only for players above the floor.
-5. **The early warning fires in every run** (L passes 35 in week 4 for everyone) and has no measurable effect. Raise
-   it (e.g. 40), or tie it to the trend rather than the level?
-6. **S above 30 on ≥ 3 days of week 5** (48%) and **ideal careful's peak** (72 vs 50–70) remain missed. Raising week-5
-   S raises the stress-goal misses past 15% (probed with 5,000 words: the short-night share at 0.2 gives 52% and 15% misses).
-7. **The §7.10 variant:** the period's conditions don't select (69% fire); it would need a stricter trigger (e.g.
-   T ≥ 80) before it can be judged. Not adopted, as the spec says.
+1. **The overlay (stricter support conditions).** It is a §7.9 design change: 3 weeks / 5 days / ≤ 1 deficit day
+   instead of 2 / 3 / ≤ 2. Adopt it for the frozen economy, or freeze `economy.yaml` as is (47 of 51, two misses
+   within noise)?
+2. **The urgent commission's moving-in gain** has been just under 5 points two rounds running (+5.0 rounded down in
+   round 6, +4.6 now). Accept it as met within noise, or treat it as a design question (should the commission pay
+   more)?
+3. **The creature's comfort went to its lower edge (−4 L).** The scene now weighs a third of "she notices" (−12 L).
+   Fine for the story, or should the creature's comfort keep a floor (e.g. the spec's −8)?
+4. **Money worry is the strongest daily L load now:** runway-low is +4 L a day (2× spec) below 14 days of costs. The
+   game must show the runway clearly (§18.4).
+5. **The early warning informs but doesn't rescue.** It separates careful from careless play now, but the lighter
+   day changes no ending (≤ 1 point). Is that the intent (a sign, not a lever), or should the response be stronger?
+6. **The nook is a sure buy at $100** (100% of value-based runs). It meets the shop row but is no longer a choice.
+   OK, or raise it back toward $150?
+7. **Support in week 1:** the grinder gets "she notices" on day 4 in 62% of runs, because the "last 2 closed weeks"
+   condition holds before any week has closed. Should support need at least one closed week? It changes only
+   non-careful policies.
 
 **Interpretation choices** (also in DECISIONS, "Implementation")
-- The early warning uses L > 35 for both the event and the response; §10.2's "passes 30" is read as a leftover.
-- The skip reward ("keeping life simple") is an event relief, so it can take L below 25 (down to 15).
-- "Held together" period: earned on the first day with T ≥ 70 on which the week-4 evenings and the relationship
-  conditions hold; week 4 counts once closed (from day 29).
-- Dependence check: "within 5 points of the §9.3 targets" read as best 30–50% and good or better 65–85%.
-- Floor drift is applied at the start of the day's update, so a dipped day is recorded at its dipped value.
-- Payments are summed and capped (−2/day) first, then floored as one everyday relief.
+- The noise rule applies to the stress search only. The cash, H, moving-in and CAT searches have their own rules
+  (§10.3). Noise = |distance on seeds 0–999 − distance on seeds 1,000–1,999| at the starting config. Every search
+  point then uses seeds 0–999 (common random numbers).
+- The support-off run is a pseudo-policy (imperfect careful with `support.enabled: false`), part of the stress-search
+  score and the main runs.
+- The trend warning compares L at the end of today with L at the end of 5 days before (the starting L before day 1).
+  Imperfect careful rolls its 50% response for each warning separately.
+- The brunch's −3 S applies the same day. The nook's −2 S applies on days with ≥ 1 h of leisure (v0.8 "leisure
+  days"). Both S reliefs count in full in effect values; their L reliefs stay floored.
+- Carried over: the skip reward is an event relief (can take L down to 15); payments are summed and capped
+  (−2/day), then floored as one everyday relief; the floor drift is applied at the start of the day's update.
+- Support's "no missed week in the last N weeks" counts closed weeks only, so it holds in week 1 (issue 7).
+
+## 18. Freeze summary (§10.8): the frozen economy
+
+This is the economy as it stands at the end of the last tuning round. `data/economy.yaml` holds it. The overlay in
+§16 is a proposal and is not part of it unless the owner approves it. After round 7, only owner-approved changes are
+applied (§10.8).
+
+### 18.1 The final config
+
+Every number the round-7 searches set, the numbers v0.8 fixes, and the v0.8 changes that were not searched. "Spec" = the SIM_BASELINE.md v0.8 value (the stress search's guardrails are ½×–2× of it, or the listed range). The full config, with a comment per value, is `data/economy.yaml`; player behaviour is `data/policies.yaml` (simulator only).
+
+| Config key | Final | Spec (v0.8) | Guardrail / range | Round 6 | How set |
+|---|---|---|---|---|---|
+| `stress.long.her_crunch_day` | **3** | 3 | 2 to 3 | 4 | searched: kept |
+| `week5.illness.extra_care_hours` | **3** | 2 | 1 to 3 | 3 | searched: kept |
+| `week5.illness.broken_night_hours` | **4** | 2 | 1 to 4 | 4 | searched: kept |
+| `stress.short.busy_day_threshold` | **11** | 13 | 6.5 to 26 | 12 | searched: moved |
+| `stress.short.busy_day_hour` | **2** | 1 | 0.5 to 2 | 2 | searched: kept |
+| `stress.conversion.share` | **0.35** | 0.35 | 0.175 to 0.7 | 0.35 | searched: kept |
+| `stress.conversion.daily_cap` | **1.5** | 3 | 1.5 to 6 | 1.5 | searched: kept |
+| `stress.short.sleep_recovery_full` | **0.3** | 0.3 | 0.15 to 0.6 | 0.3 | searched: kept |
+| `stress.short.sleep_recovery_short` | **0.25** | 0.15 | 0.075 to 0.3 | 0.25 | searched: kept |
+| `stress.short.exhausted_sleep_extra` | **0.3** | 0.15 | 0.075 to 0.3 | 0.3 | searched: kept |
+| `stress.long.runway_low` | **4** | 2 | 1 to 4 | 1 | searched: moved |
+| `stress.long.runway_very_low` | **2** | 2 | 1 to 4 | 2 | searched: kept |
+| `stress.long.rent_due` | **4** | 2 | 1 to 4 | 4 | searched: kept |
+| `stress.long.payment_arrives` | **-1.5** | -1 | -2 to -0.5 | -1.5 | searched: kept |
+| `stress.long.book_milestone` | **-4** | -8 | -16 to -4 | -4 | searched: kept |
+| `stress.long.good_day` | **-3** | -6 | -12 to -3 | -3 | searched: kept |
+| `stress.long.her_good_week` | **-0.75** | -1.5 | -3 to -0.75 | -0.75 | searched: kept |
+| `stress.long.calm_day` | **-1** | -1 | -2 to -0.5 | -1 | searched: kept |
+| `stress.long.relief_evening` | **-4.5** | -3 | -6 to -1.5 | -4.5 | searched: kept |
+| `stress.floor.drift_per_day` | **1** | 1 | 0.5 to 2 | 1 | searched: kept |
+| `support.she_notices.long_relief` | **12** | 12 | 6 to 24 | 12 | searched: kept |
+| `support.she_notices.short_relief` | **5** | 10 | 5 to 20 | 5 | searched: kept |
+| `support.creature_comforts.long_relief` | **4** | 8 | 4 to 16 | 16 | searched: moved |
+| `support.creature_comforts.short_relief` | **2.5** | 5 | 2.5 to 10 | 2.5 | searched: kept |
+| `strain.tiers.0.tense_chance` | **0.5** | 0.25 | 0.125 to 0.5 | 0.5 | searched: kept |
+| `strain.tiers.1.tense_chance` | **0.7** | 0.4 | 0.2 to 0.8 | 0.7 | searched: kept |
+| `strain.tiers.0.pet_extra_hours` | **0.25** | 0.25 | 0.125 to 0.5 | 0.25 | searched: kept |
+| `strain.tiers.1.pet_extra_hours` | **0.25** | 0.5 | 0.25 to 1 | 0.25 | searched: kept |
+| `start.cash` | **1400** | - | search 800-2,400 | 1300 | searched: moved |
+| `book.remaining_hours` | **57.5** | - | search 50-80 | 57.5 | searched: kept |
+| `moving_in.cost` | **1000** | - | $650 to $1,000 | 1000 | searched: kept |
+| `effects.pool.cat_tool.price_per_week` | **50** | - | search 30-100 | 50 | searched: kept |
+| `stress.conversion.threshold` | **40** | 40 | fixed (v0.8) | 60 | fixed, not searched |
+| `week5.urgent_commission.words` | **6000** | 6000 | fixed (v0.8) | 6000 | fixed, not searched |
+| `effects.pool.sunday_brunch.short_relief` | **3** | 3 | spec (v0.8) | - | v0.8 change |
+| `effects.pool.reading_nook.price` | **100** | 100 | spec (v0.8) | - | v0.8 change |
+| `effects.pool.reading_nook.leisure_day_short_relief` | **2** | 2 | spec (v0.8) | - | v0.8 change |
+| `early_warning.rise` | **8** | 8 | spec (v0.8) | - | v0.8 change |
+| `early_warning.over_days` | **5** | 5 | spec (v0.8) | - | v0.8 change |
+| `early_warning.min_gap_days` | **7** | 7 | spec (v0.8) | - | v0.8 change |
+
+### 18.2 Targets: 47 of 51 met
+
+Met: Imperfect careful: Finishes book ~40-50% (44.5%); Imperfect careful: Best ~35-45% (41.2%); Imperfect careful: Good or better ~70-80% (78.5%); Imperfect careful: Parents' ending <= 8% (0.1%); Imperfect careful: Moves in together in 40-60% of its good-or-better runs (42.6%); Ideal careful: Parents' ending <= 2% (0.0%); Book-heavy: Finishes book >= 95% (100.0%); Book-heavy: Best ~45-55% (48.3%); Book-heavy: Good or better = best (good ending <= 2%) (0.0%); Book-heavy: Parents' ending or poor finances 15-30% (17.1%); Grinder: Finishes book ~0% (<= 2%) (0.0%); Grinder: Best 0% (0.0%); Grinder: Good or better <= 10% (0.0%); Grinder: Parents' ending <= 5% (1.6%); Careless: Finishes book ~0-5% (0.0%); Careless: Best ~0% (<= 2%) (0.0%); Careless: Good or better <= 10% (0.0%); Careless: Parents' ending or poor finances >= 60% (81.2%); Greedy-optimal*: Best 0% (0.0%); Greedy-optimal*: Good or better 0% (0.0%); Imperfect careful: L arc: median L on day 14 25-32 (holding at the floor) (25.0); Imperfect careful: L arc: median L on day 21 18-28 (the good day) (22.0); Imperfect careful: L arc: median peak T in days 29-35 55-75 (73.8); Imperfect careful: L arc: median L on day 42 12-28 (14.5); Imperfect careful: Average T over the run 28-40 (31.5); Imperfect careful: S above 30 on >= 2 days of week 5 in >= 60% of runs (63.4%); Ideal careful: Meets the stress goal in >= 90% of runs (95.9%); Ideal careful: Median peak T in days 29-35 50-75 (72.8); Book-heavy: Meets the stress goal in >= 60% of runs (80.4%); Grinder: Average T 60-85 (80.4); Grinder: L >= 40 on day 42 in >= 80% of runs (99.9%); Grinder: Fails the stress goal in >= 80% of runs (100.0%); Grinder: Median days at T = 100 <= 16 (15 days); Imperfect careful, support off: Support off: good or better in >= 45% of runs (59.8%); Imperfect careful: Trap check: L >= 40 entered before day 36, >= 25% recover within 7 days (best rescue or the early-warning response) (plain 90%, best rescue 91%); Imperfect careful: Lowest cash in days 28-35 in >= 60% of runs (63.3%); Imperfect careful: Holds 7-9 picked effects at the end (shop items separate) (7.1 picked (+ 3.4 bought)); Effects: No single offered effect in > 70% of top-decile runs (value-based policies) (highest: boundaries for book_heavy, 63%); Imperfect careful: CAT tool picked 40-60% of the time when offered (49%); Effects: No dead effects (none); Effects: Every shop item bought by a value-based policy in >= 10% of runs (all); Imperfect careful: Effect boost: average +5-12% (+6.5%); Imperfect careful: Effect boost: last 5 workdays +7-15% (+7.0%); Imperfect careful: Feedback: longest gap without a job payment <= 10 days in >= 80% of runs (81%); Imperfect careful: Story job accepted in >= 70% of runs (declinable) (90%); Imperfect careful: Accepts client C's urgent commission in 50-80% of runs (65%); Imperfect careful: Urgent commission always taken costs best <= 15 points (11.6 points).
+
+**Missed**, with why the miss is acceptable or what it would take to fix:
+
+| Policy | Target | Result | Why acceptable / what it would take |
+|---|---|---|---|
+| Imperfect careful | Misses the stress goal in 10-15% of runs | 9.7% | Acceptable: 0.3 points under the band, within seed noise (±0.7 points at 2,000 seeds). Careful play is slightly safer than intended. The overlay gives 11.5%; within tuning, her crunch at +25% overshoots to 20%. |
+| Imperfect careful | Tense evenings 0.3-1.5 per run | 0.30 | Acceptable: 0.2975, which rounds to the band's edge, within noise. The overlay gives 0.36. |
+| Imperfect careful | Support: "she notices" fires in 50-75% of runs | 77.4% | A real miss (2.4 points over, about 2.5 standard errors). Fix: the overlay's stricter earned conditions (71.8%), a §7.9 design change. Otherwise accept: still far below round 6's 95%, and the support-off target shows it isn't needed. |
+| Imperfect careful | Urgent commission always taken raises the moving-in share (of good+) by >= 5 points | +4.6 points | Acceptable within noise (+4.6; paired noise about ±1 point; round 6 +5.0). A real fix needs a larger or better-paid commission, which v0.8 fixes, or a lower moving-in cost (the $1,000 meets its own target at 43%). |
+
+### 18.3 Known limitations of the simulation
+
+**What the policies can't represent about real players**
+- **They don't learn.** A real player replays, sees the day-31 rent coming, and banks for it. The policies play every
+  run as a first run, so careful-player outcomes are a floor, and experienced players will do better.
+- **Imperfect careful's slips are random coin flips** (30% / 20% / 15% a week) on busy or stressed days. Real slips
+  cluster and come with mood. Tense evenings and missed weeks may come in streaks in play.
+- **Value-based effect picks are myopic:** a fixed value per effect, L reliefs counted only above the floor. Players
+  will value effects by feel, and the "sure buys" (headphones, the puppy class, the nook) may be skipped.
+- **No policy reads the story text.** A real player reacts to the warning sign, her crunch and the rent reminder as
+  scenes. The simulation treats them as numbers.
+- **Normal difficulty only;** no Gentle/Hard presets (§11).
+- **Greedy-optimal reads future offers;** it is a bound, not a player.
+
+**Interpretation choices that matter most**
+- The stress search's coordinate order and the noise rule: a different order could settle elsewhere. 16 of 28 values
+  sit at guardrail edges, so the guardrails, not the targets, set much of the stress config.
+- Week-5 S is measured at the end of the day before sleep. A different moment would change the "S above 30" row.
+- Support conditions count closed weeks only (true in week 1).
+- Goal-loss days (§13.2) use the definitions listed there. The book is "lost" when the remaining work no longer fits
+  the policy's own book hours.
+
+### 18.4 What the game must make visible for the balance to hold
+
+The numbers hold only if the player can see these coming:
+1. **The bill calendar,** above all **the day-31 rent.** It is the first crisis in 88–100% of the parents' runs
+   for every policy. The day-26 rent reminder must be clear and early.
+2. **The cash runway** (days of costs left). It costs +4 L a day below 14 days and is now the strongest daily L
+   load, so the player must be able to tell when they cross it.
+3. **The money-owed list:** who owes what and when it should arrive. Late payments (+3 L, +3 S) and the payment
+   delays drive the cash path. Client C's 5-day payment for the commission must show before the day-40 decision.
+4. **Her crunch weeks (4–5),** announced in advance: +3 L a day is the week-5 rise.
+5. **The early-warning sign** (L rising fast). Its value is as information, since the response itself is weak.
+6. **A day's planned hours against the busy-day line (11 h).** S rises 2 per hour over it, so a player must see when
+   a plan tips over.
+7. **The relationship weeks and the pet-care deficit count.** They decide whether the support events are earned:
+   the player needs to know that keeping up with her and the creature pays off later.
+8. **The book's remaining hours.** H is the most sensitive number (55 points). A player who can't judge the
+   remaining work can't plan the book.
+9. **The moving-in threshold** (cash ≥ $1,750 on day 40, cost $1,000), so the choice can be planned from week 5.
+
+### 18.5 Risks to watch in playtesting
+
+The most fragile parameters by the sensitivity sweep (§14; largest change in any player policy's parents' / best / good-or-better / stress-goal-missed share at ±25% or the listed sides):
+
+| Parameter | Max swing |
+|---|---|
+| book remaining hours H | 55 pp |
+| starting cash | 36 pp |
+| rent | 30 pp |
+| support: triggers (L 40, T 70) | 29 pp |
+| week 5: commission words | 14 pp |
+| effect sizes | 14 pp |
+| finance-good bar | 14 pp |
+| L load: her crunch | 14 pp |
+
+- **H** (55 pp), **starting cash** (36 pp) and **rent** (30 pp) dominate: playtest the book pacing and the first
+  month's cash first. A 25% error in either moves imperfect careful's good-or-better by 10–20 points.
+- **The support triggers** (29 pp): when "she notices" fires matters more than how often. Watch for it firing
+  before week 5.
+- **Her crunch and the runway load** (14 and 12 pp): the stress goal's slope. Runway-low is at its guardrail edge.
+- **The commission's size** (14 pp, for book-heavy): fixed at 6,000 words, but it decides how much week 5 costs a
+  book-focused player.

@@ -1,18 +1,23 @@
-# Recommended tuning changes, round 6 (overlay on the tuned config), from sim/reports/SIM_REPORT.md §16.
-# NOT applied to economy.yaml: pending owner review. `python -m sim.run --all` (or --recommended) re-runs the
-# whole matrix with `changes` merged on top of the tuned config. Every value is inside the §10.3 guardrails.
-# Deliberately NOT here: the urgent commission's cost to the best ending (5,500 words meets it but loses the
-# moving-in gain; an owner choice, see Open issues), "S above 30 on >= 3 days of week 5", ideal careful's
-# week-5 peak, the dead Sunday brunch and the unbought reading nook.
+# Recommended changes, round 7 (overlay on the tuned config), from sim/reports/SIM_REPORT.md §16.
+# NOT applied to economy.yaml: pending owner review. `python -m sim.run --recommended` re-runs the matrix, the
+# urgent-commission trade-off and the support-off run with `changes` merged on top of the tuned config.
+# This overlay changes the support events' EARNED CONDITIONS, which are §7.9 design values, not tuning numbers.
+# It is a proposal for the owner, not a tuning result: the frozen economy is economy.yaml unless the owner
+# approves it (SIM_BASELINE §10.8).
+# Deliberately NOT here: the urgent commission's moving-in gain (+4.6 points, target >= 5; within seed noise,
+# and the commission's size is fixed by v0.8).
 
 changes:
-  stress:
-    conversion:
-      threshold: 40               # tuned 60 (spec 40; guardrail 20-80)
+  support:
+    she_notices:
+      no_missed_weeks: 3          # spec 2: no missed relationship week in the last 3 closed weeks...
+      no_tense_days: 5            # spec 3: ...and no tense evening in the last 5 days
+    creature_comforts:
+      max_deficit_days: 1         # spec 2: at most 1 weighted pet-care deficit day so far
 
 rationale:
-  - key: stress.conversion.threshold
-    from: 60
-    to: 40
-    why: "v0.7 lowered the threshold to 40 so that S turns into L at a level balanced players actually reach in week 5 (DECISIONS, after round 5). The search moved it back to 60 for a 0.010 gain in total distance (cycle 1), where careful players never convert (0.0 conversion days per run): the search undid the design intent for a score difference within noise."
-    expected: "Imperfect careful converts on ~0.9 days per run; stress goal missed ~14% (target 10-15%), good+ ~78%, best ~42%, median L on day 42 ~18, average T ~32 (all in band). The urgent commission's moving-in gain rises from +5.0 (just under) to ~+5.3 points (met); its cost to the best ending stays ~13 points (missed). Ideal careful's stress goal ~96%."
+  - key: support.she_notices / support.creature_comforts (earned conditions)
+    from: "2 weeks, 3 days, <= 2 deficit days"
+    to: "3 weeks, 5 days, <= 1 deficit day"
+    why: "DECISIONS: support is earned and rare. At the frozen config 'she notices' fires in 77% of imperfect careful's runs (target 50-75%). No tunable number fixes it without pushing the stress-goal misses further below 10% (crunch or busy-day threshold), while the stricter conditions are the sensitivity sweep's 'stricter' side (§14)."
+    expected: "From the §14 sensitivity row (2,000 seeds): she notices ~72% (in band), stress goal missed ~11.5% (in band), tense evenings ~0.36 per run (in band), good+ ~76%, best ~41%. The re-run in §16 checks every target."

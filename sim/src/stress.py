@@ -1,4 +1,4 @@
-"""Stress v0.7 (SIM_BASELINE.md §7): two layers, short-term S and long-term L. Total T = min(max, S + L).
+"""Stress v0.8 (SIM_BASELINE.md §7): two layers, short-term S and long-term L. Total T = min(max, S + L).
 
 One day, in order (`end_of_day`):
  0. The L floor's drift (v0.7, §7.3): until day 35, if L is below the everyday floor (25), it first
@@ -19,8 +19,7 @@ Floors (§7.3): days 1-35 everyday 25 / event 15; from day 36 everyday 10 / even
 meets its floor is partly or fully "wasted"; `Levels.reliefs` keeps, per label, how much was offered and
 how much applied. Every L event label must be in LOADS-or-positive, EVERYDAY or EVENT (checked).
 The day's T is recorded here (before sleep). Then the night's sleep lowers S by a share
-(`sleep_recovery`; v0.6: an extra share when S is very high, "exhausted sleep"; v0.7 variant: S may first be
-halved, §7.10), so the next morning starts lower; efficiency and illness use that morning T.
+(`sleep_recovery`; v0.6: an extra share when S is very high, "exhausted sleep"), so the next morning starts lower; efficiency and illness use that morning T.
 """
 from dataclasses import dataclass, field
 
@@ -54,7 +53,6 @@ class ShortDay:
     session_relief_per_hour: float = 0.0
     extra_relief: float = 0.0        # from effects (positive number = less S)
     events: float = 0.0              # sum of the day's S events (pet ill, late payment, tense evening)
-    no_paid_relief: bool = True      # a day with no paid work relieves S (False in the §7.10 variant: it halves S instead)
 
 
 @dataclass
@@ -115,7 +113,7 @@ def short_delta(cfg, d: ShortDay):
     delta -= d.book_hours * book_relief
     delta -= d.overlap_hours * d.overlap_relief
     delta -= d.session_hours * d.session_relief_per_hour
-    delta += s["no_paid_work_day"] if d.paid_hours <= 0 and d.no_paid_relief else 0
+    delta += s["no_paid_work_day"] if d.paid_hours <= 0 else 0
     delta -= d.extra_relief
     return delta + d.events
 
@@ -245,13 +243,9 @@ def sleep_share(cfg, short, sleep_hours):
     return min(1.0, share)
 
 
-def sleep_recovery(cfg, lv: Levels, sleep_hours, halve=False):
-    """The night: S falls by a share (`sleep_share`, judged on S at bedtime). v0.7 variant (§7.10): with `halve`,
-    S is first multiplied by `experiment.halve_share` (a routine relief that clears his head)."""
-    share = sleep_share(cfg, lv.short, sleep_hours)
-    if halve:
-        lv.short *= cfg["experiment"]["halve_share"]
-    lv.short *= 1 - share
+def sleep_recovery(cfg, lv: Levels, sleep_hours):
+    """The night: S falls by a share (`sleep_share`, judged on S at bedtime)."""
+    lv.short *= 1 - sleep_share(cfg, lv.short, sleep_hours)
 
 
 def efficiency(cfg, total_stress):
