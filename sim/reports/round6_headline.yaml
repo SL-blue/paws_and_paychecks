@@ -1,0 +1,385 @@
+# Round-6 headline numbers (spec v0.7; tuned config, with effects, story job declinable, 2,000 seeds),
+# extracted once from the round-6 raw results so the round-7 report can compare against them.
+# Source: SIM_REPORT_round6.md. `l_effects` = pick/buy rates of the L-relieving effects (for §8.4's before/after).
+# `tuned_stress` = round 6's tuned stress numbers (round 7 starts its search from them, except the numbers v0.8
+# fixes or resets). `support_off_long_high` = imperfect careful's L >= 40 seeds re-run with support off (§8).
+chosen_cash: 1300
+h: 57.5
+cat_price: 50
+moving_in_cost: 1000
+targets_met: 43/49
+urgent_cost: 0.1305
+urgent_move_gain: 0.04958724169796275
+support_off_long_high:
+  seeds: 1000
+  recovered_on: 0.968
+  good_on: 0.781
+  recovered_off: 0.112
+  good_off: 0.221
+policies:
+  imperfect_careful:
+    parents: 0.0
+    good_or_better: 0.7885
+    book_finished: 0.4455
+    end_value_p50: 1910.2953214184154
+    low_day_28_35: 0.634
+    effects_count: 9.414
+    avg_effect_boost: 0.06752841316259316
+    end_effect_boost: 0.07465043962401685
+    story_job_taken: 0.901
+    paid_hours: 199.0704652677703
+    finance_good: 0.9905
+    high_stress_days: 1.6865
+    stress_end_avg: 30.157187737632338
+    rel_weeks_missed: 0.7115
+    pet_deficit_days: 1.709
+    crisis: 0.302
+    loan_taken: 0.008
+    mean_stress: 32.212044238082676
+    peak_stress_w5_p50: 74.25
+    long_end_p50: 18.0
+    long_end_40: 0.125
+    parents_or_poor: 0.003
+    skip_rate: 0.16462869072472414
+    conversion_days: 0.001
+    s30_w5_3days: 0.4795
+    urgent_taken: 0.644
+    days_at_100_p50: 0.0
+    pay_gap_le_10: 0.813
+    tense_count: 0.3345
+    long_d14_p50: 25.0
+    long_d21_p50: 22.0
+    moved_in: 0.3765
+    moved_in_of_good: 0.42675967025998734
+    move_open: 0.3765
+    support_she: 0.95
+    support_creature: 0.863
+    warning: 0.996
+    conversion_cap_hits: 0.092
+    stress_goal_missed: 0.1275
+    best: 0.421
+    stress_goal: 0.8725
+    pet_goal: 0.9085
+    relationship_goal: 0.8685
+    warning_day_p50: 27.0
+    picked_count: 7.0025
+    shop_count: 2.4115
+    good_day: 0.956
+    s30_w5_2days: 0.5755
+  careful:
+    parents: 0.0
+    good_or_better: 0.9595
+    book_finished: 0.616
+    end_value_p50: 1893.7064703140309
+    low_day_28_35: 0.6355
+    effects_count: 9.5995
+    avg_effect_boost: 0.06864651766928836
+    end_effect_boost: 0.07168515798585649
+    story_job_taken: 0.912
+    paid_hours: 191.20377790086997
+    finance_good: 0.993
+    high_stress_days: 1.027
+    stress_end_avg: 22.018419279792496
+    rel_weeks_missed: 0.2295
+    pet_deficit_days: 0.0
+    crisis: 0.2795
+    loan_taken: 0.007
+    mean_stress: 29.549017064817328
+    peak_stress_w5_p50: 72.125
+    long_end_p50: 11.0
+    long_end_40: 0.033
+    parents_or_poor: 0.0025
+    skip_rate: 0.1670905097676569
+    conversion_days: 0.003
+    s30_w5_3days: 0.449
+    urgent_taken: 0.664
+    days_at_100_p50: 0.0
+    pay_gap_le_10: 0.8175
+    tense_count: 0.177
+    long_d14_p50: 23.5
+    long_d21_p50: 22.0
+    moved_in: 0.427
+    moved_in_of_good: 0.43877019280875457
+    move_open: 0.427
+    support_she: 0.987
+    support_creature: 0.991
+    warning: 0.9955
+    conversion_cap_hits: 0.073
+    stress_goal_missed: 0.0355
+    best: 0.604
+    stress_goal: 0.9645
+    pet_goal: 1.0
+    relationship_goal: 0.9925
+    warning_day_p50: 28.0
+    picked_count: 7.2055
+    shop_count: 2.394
+    good_day: 1.0
+    s30_w5_2days: 0.5305
+  book_heavy:
+    parents: 0.0355
+    good_or_better: 0.4965
+    book_finished: 1.0
+    end_value_p50: 792.2609377108388
+    low_day_28_35: 0.939
+    effects_count: 9.286
+    avg_effect_boost: 0.017892389210325745
+    end_effect_boost: -0.00018634889268729737
+    story_job_taken: 0.9325
+    paid_hours: 128.25822912768064
+    finance_good: 0.523
+    high_stress_days: 0.6265
+    stress_end_avg: 30.788680055270422
+    rel_weeks_missed: 0.073
+    pet_deficit_days: 0.0
+    crisis: 0.834
+    loan_taken: 0.2085
+    mean_stress: 28.88072783432855
+    peak_stress_w5_p50: 65.325
+    long_end_p50: 23.0
+    long_end_40: 0.2285
+    parents_or_poor: 0.1705
+    skip_rate: 0.1808103545301069
+    conversion_days: 0.0
+    s30_w5_3days: 0.059
+    urgent_taken: 0.4695
+    days_at_100_p50: 0.0
+    pay_gap_le_10: 0.6545
+    tense_count: 0.1875
+    long_d14_p50: 25.0
+    long_d21_p50: 22.0
+    moved_in: 0.0075
+    moved_in_of_good: 0.015105740181268883
+    move_open: 0.0075
+    support_she: 0.9865
+    support_creature: 0.9895
+    warning: 0.998
+    conversion_cap_hits: 0.0
+    stress_goal_missed: 0.2265
+    best: 0.4965
+    stress_goal: 0.7735
+    pet_goal: 1.0
+    relationship_goal: 0.991
+    warning_day_p50: 27.0
+    picked_count: 7.2785
+    shop_count: 2.0075
+    good_day: 0.9995
+    s30_w5_2days: 0.1995
+  grinder:
+    parents: 0.0075
+    good_or_better: 0.0
+    book_finished: 0.0
+    end_value_p50: 2622.598949604673
+    low_day_28_35: 0.201
+    effects_count: 8.214
+    avg_effect_boost: 0.14498202940756721
+    end_effect_boost: 0.17338787415658283
+    story_job_taken: 0.9565
+    paid_hours: 340.6091144393779
+    finance_good: 0.9725
+    high_stress_days: 26.414
+    stress_end_avg: 99.19052912608646
+    rel_weeks_missed: 5.5665
+    pet_deficit_days: 18.4475
+    crisis: 0.173
+    loan_taken: 0.024
+    mean_stress: 79.4815791326517
+    peak_stress_w5_p50: 100.0
+    long_end_p50: 97.42537323635506
+    long_end_40: 0.9995
+    parents_or_poor: 0.0135
+    skip_rate: 0.48797196112792735
+    conversion_days: 4.511
+    s30_w5_3days: 0.9975
+    urgent_taken: 0.36
+    days_at_100_p50: 15.0
+    pay_gap_le_10: 0.9275
+    tense_count: 3.501
+    long_d14_p50: 32.0
+    long_d21_p50: 37.0
+    moved_in: 0.0005
+    moved_in_of_good: .nan
+    move_open: 0.0005
+    support_she: 0.357
+    support_creature: 0.309
+    warning: 0.9995
+    conversion_cap_hits: 8.6625
+    stress_goal_missed: 0.9995
+    best: 0.0
+    stress_goal: 0.0005
+    pet_goal: 0.0
+    relationship_goal: 0.0005
+    warning_day_p50: 18.0
+    picked_count: 3.214
+    shop_count: 5.0
+    good_day: 0.0905
+    s30_w5_2days: 0.999
+  careless:
+    parents: 0.7435
+    good_or_better: 0.0
+    book_finished: 0.0
+    end_value_p50: -518.3698309437744
+    low_day_28_35: 0.3935
+    effects_count: 7.4375
+    avg_effect_boost: 0.04305078253194095
+    end_effect_boost: 0.08077560226740957
+    story_job_taken: 0.692
+    paid_hours: 150.51828481584602
+    finance_good: 0.039
+    high_stress_days: 11.123
+    stress_end_avg: 97.56316745031639
+    rel_weeks_missed: 4.087
+    pet_deficit_days: 18.351
+    crisis: 0.934
+    loan_taken: 0.888
+    mean_stress: 52.042691454077826
+    peak_stress_w5_p50: 100.0
+    long_end_p50: 94.0
+    long_end_40: 1.0
+    parents_or_poor: 0.8705
+    skip_rate: 0.0
+    conversion_days: 0.033
+    s30_w5_3days: 0.336
+    urgent_taken: 0.7005
+    days_at_100_p50: 6.0
+    pay_gap_le_10: 0.724
+    tense_count: 1.758
+    long_d14_p50: 30.0
+    long_d21_p50: 31.0
+    moved_in: 0.0
+    moved_in_of_good: .nan
+    move_open: 0.0
+    support_she: 0.135
+    support_creature: 0.005
+    warning: 1.0
+    conversion_cap_hits: 0.041
+    stress_goal_missed: 1.0
+    best: 0.0
+    stress_goal: 0.0
+    pet_goal: 0.0005
+    relationship_goal: 0.0055
+    warning_day_p50: 23.0
+    picked_count: 5.5685
+    shop_count: 1.869
+    good_day: 0.0245
+    s30_w5_2days: 0.5805
+  greedy_optimal:
+    parents: 0.0105
+    good_or_better: 0.0
+    book_finished: 0.0
+    end_value_p50: 3362.2904869589083
+    low_day_28_35: 0.1665
+    effects_count: 7.401
+    avg_effect_boost: 0.15047562657008964
+    end_effect_boost: 0.20027108517554557
+    story_job_taken: 0.6155
+    paid_hours: 338.12159019547795
+    finance_good: 0.983
+    high_stress_days: 21.654
+    stress_end_avg: 99.43718722787342
+    rel_weeks_missed: 5.981
+    pet_deficit_days: 45.8775
+    crisis: 0.167
+    loan_taken: 0.0265
+    mean_stress: 72.35047918036284
+    peak_stress_w5_p50: 100.0
+    long_end_p50: 97.5
+    long_end_40: 1.0
+    parents_or_poor: 0.012
+    skip_rate: 0.31180609851446445
+    conversion_days: 1.045
+    s30_w5_3days: 0.94
+    urgent_taken: 0.888
+    days_at_100_p50: 13.0
+    pay_gap_le_10: 0.973
+    tense_count: 0.0
+    long_d14_p50: 38.5
+    long_d21_p50: 43.5
+    moved_in: 0.0
+    moved_in_of_good: .nan
+    move_open: 0.0
+    support_she: 0.205
+    support_creature: 0.0005
+    warning: 1.0
+    conversion_cap_hits: 1.9895
+    stress_goal_missed: 1.0
+    best: 0.0
+    stress_goal: 0.0
+    pet_goal: 0.0
+    relationship_goal: 0.001
+    warning_day_p50: 12.0
+    picked_count: 4.401
+    shop_count: 3.0
+    good_day: 0.0
+    s30_w5_2days: 0.981
+tuned_stress:
+  week5.urgent_commission.words: 6000.0
+  week5.illness.extra_care_hours: 3.0
+  week5.illness.broken_night_hours: 4.0
+  stress.short.busy_day_threshold: 12.0
+  stress.short.busy_day_hour: 2.0
+  stress.conversion.threshold: 60.0
+  stress.conversion.share: 0.35
+  stress.conversion.daily_cap: 1.5
+  stress.short.sleep_recovery_full: 0.3
+  stress.short.sleep_recovery_short: 0.25
+  stress.short.exhausted_sleep_extra: 0.3
+  stress.long.runway_low: 1.0
+  stress.long.runway_very_low: 2.0
+  stress.long.rent_due: 4.0
+  stress.long.her_crunch_day: 4.0
+  stress.long.payment_arrives: -1.5
+  stress.long.book_milestone: -4.0
+  stress.long.good_day: -3.0
+  stress.long.her_good_week: -0.75
+  stress.long.calm_day: -1.0
+  stress.long.relief_evening: -4.5
+  stress.floor.drift_per_day: 1.0
+  support.she_notices.long_relief: 12.0
+  support.she_notices.short_relief: 5.0
+  support.creature_comforts.long_relief: 16.0
+  support.creature_comforts.short_relief: 2.5
+  strain.tiers.0.tense_chance: 0.5
+  strain.tiers.1.tense_chance: 0.7
+  strain.tiers.0.pet_extra_hours: 0.25
+  strain.tiers.1.pet_extra_hours: 0.25
+l_effects:
+  imperfect_careful:
+    pick_rate:
+      morning_pages: 0.4540094339622642
+      long_walk: 0.027486256871564217
+      sunday_brunch: 0.08658658658658659
+    buy_rate:
+      reading_nook: 0.0
+    skip_rate: 0.16462869072472414
+  careful:
+    pick_rate:
+      morning_pages: 0.43909348441926344
+      long_walk: 0.02857142857142857
+      sunday_brunch: 0.08948655256723716
+    buy_rate:
+      reading_nook: 0.0
+    skip_rate: 0.1670905097676569
+  book_heavy:
+    pick_rate:
+      morning_pages: 0.7736220472440944
+      long_walk: 0.23279352226720648
+      sunday_brunch: 0.04664855072463768
+    buy_rate:
+      reading_nook: 0.0075
+    skip_rate: 0.1808103545301069
+  grinder:
+    pick_rate:
+      morning_pages: 0.0
+      long_walk: 0.0
+      sunday_brunch: 0.0
+    buy_rate:
+      reading_nook: 0.0
+    skip_rate: 0.48797196112792735
+  careless:
+    pick_rate:
+      morning_pages: 0.32897033158813266
+      long_walk: 0.33166666666666667
+      sunday_brunch: 0.34438775510204084
+    buy_rate:
+      reading_nook: 0.3235
+    skip_rate: 0.0

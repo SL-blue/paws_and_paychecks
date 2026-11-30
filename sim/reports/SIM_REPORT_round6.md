@@ -1,5 +1,7 @@
 # Paws & Paychecks: economy simulation report — round 6 (spec v0.7)
 
+> Archived in round 7 (spec v0.8). The overlay this report mentions, `data/economy.recommended.yaml`, was deleted in round 7: v0.8 fixes the conversion threshold at 40 (§10.1). Charts are the `_round6` files.
+
 This report covers round 6 of the economy simulation, specified in `design/SIM_BASELINE.md` §10 (v0.7).
 - **What ran:** six policies × {with effects, no effects} × {story job declinable, always taken}, plus client C's
   urgent commission always taken. Also:
@@ -440,7 +442,7 @@ Money tiers (with effects, story job always taken): good = no debt and end value
 
 S = short-term, L = long-term, T = min(100, S + L), all at the end of the day before the night's sleep. "Peak T d29-35" = each run's highest T in the convergence week; the table shows the median over runs. "Conversion days" = days on which S above the threshold moved into L.
 
-![Stress over time](charts/stress_over_time.png)
+![Stress over time](charts/stress_over_time_round6.png)
 
 ### Per policy (with effects, story job declinable)
 
@@ -527,7 +529,7 @@ Borrowing's +10 S is applied directly and not listed.
 
 L starts at 25. The v0.7 floor (§7.3): until day 35, everyday reliefs stop at 25 and event reliefs at 15, and L below 25 drifts back up by 1 a day; from day 36, everyday reliefs stop at 10 and event reliefs at 0. The design arc (§7.6): hold at or a little above 25, rise in week 5, resolve in week 6. The chart shows L at the end of each day (median, 10th–90th percentile), the floors as step lines, and on the imperfect-careful panel the §7.6 checkpoints as dark bars.
 
-![L over time](charts/long_arc.png)
+![L over time](charts/long_arc_round6.png)
 
 ### L at the end of selected days: median (10th–90th percentile)
 
@@ -975,9 +977,9 @@ brunch, the reading nook, and the two urgent-commission rows (cost 13.1 points; 
 
 ## 10. Cash charts
 
-![Cash over time](charts/cash_over_time.png)
+![Cash over time](charts/cash_over_time_round6.png)
 
-![Day of lowest cash](charts/lowest_cash_day.png)
+![Day of lowest cash](charts/lowest_cash_day_round6.png)
 
 ## 11. Effects
 
@@ -1547,9 +1549,9 @@ Money tiers (with effects, story job always taken): good = no debt and end value
 | Grinder | 79.9 | 100 | 98 | 100% | 26.7 | 16 | 99 | 16.8 | 12.9 | 22.3 | 2.80 | 0% |
 | Careless | 52.1 | 100 | 94 | 100% | 11.1 | 6 | 98 | 0.7 | 0.4 | 0.8 | 1.18 | 0% |
 
-![Stress over time, recommended](charts/stress_over_time_recommended.png)
+![Stress over time, recommended](charts/stress_over_time_recommended_round6.png)
 
-![Cash over time, recommended](charts/cash_over_time_recommended.png)
+![Cash over time, recommended](charts/cash_over_time_recommended_round6.png)
 
 **Considered and not included:**
 - **Commission words 5,500** (−1.5 h): its cost to best falls to 9.2 points (met), but its move-in gain falls to +3.5
