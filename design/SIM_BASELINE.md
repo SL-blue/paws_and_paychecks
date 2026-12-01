@@ -1,10 +1,20 @@
-# Paws & Paychecks — Economy baseline & simulation spec (v0.8)
+# Paws & Paychecks — Economy baseline & simulation spec (v0.9, frozen economy)
 
 > Purpose: the starting numbers for the v2 financial system (money, time, stress, effects), the ending rules the economy is balanced toward, and the spec for the simulation that tests them. Written so a coding agent can build and run the simulation and write a report without further input. Companion to `STORY_CONCEPT_V2.md` and `DECISIONS.md`.
 >
 > All numbers are **placeholders anchored in real-world data** (US dollars, US national averages, since the city is unspecified). They are meant to be tuned by the simulation, not treated as final. Anything marked **(tune)** is expected to move.
 >
-> **v0.8 is the final economy tuning round.** After round 7, the economy numbers are frozen. The report ends with a freeze summary (§10.8), and work moves on to the remaining systems questions.
+> **v0.9: the frozen economy.** Round 7 (spec v0.8) was the last tuning round. v0.9 adds the owner's final changes (below). **Round 8 is a verification run, not a tuning round** (§10.9): it applies the changes, re-runs the main tables and checks the targets. After it, the economy is frozen. Its numbers change only by owner decision, normally after playtesting. Work moves on to the remaining systems questions.
+>
+> **Changes in v0.9** (after round 7; see `DECISIONS.md`, 2026-11-30):
+> - **Support is earned more strictly** (§7.9): "she notices" needs no missed relationship week in the last **3** weeks and no tense evening in the last **5** days. The creature's comfort needs **≤ 1** weighted deficit day. **Both need at least 2 completed weeks** (not before day 15): in round 7 the grinder got "she notices" on day 4 because no week had closed yet.
+> - **Reading nook: $125** (round 7: a sure buy at $100, never bought at $150) (§8.4).
+> - **Accepted within noise:** the urgent commission's moving-in gain (+4.6 vs. ≥ 5), the stress-goal misses (9.7% vs. 10–15%) and tense evenings (0.2975 vs. 0.3) (§10.5).
+> - **Accepted as designed:**
+>   - the creature's comfort at −4 L (comfort, not a fix);
+>   - money worry as the strongest daily load (runway-low +4; the game must show the runway);
+>   - the early warning as information, not a rescue lever.
+> - Round-7 tuned values in `data/economy.yaml` are the frozen values, plus these changes. See `SIM_REPORT_round7.md` §18 for the full table.
 >
 > **Changes in v0.8** (after round 6, `sim/reports/SIM_REPORT.md`; see `DECISIONS.md`, 2026-11-29):
 > - **Support shouldn't carry week 5:**
@@ -352,9 +362,11 @@ When the character is stressed, relationships get harder to maintain:
 
 | Event | Triggers when | Condition (earned) | Effect |
 |---|---|---|---|
-| **She notices** | At the end of a day with L ≥ 40 or T ≥ 70 | No missed relationship week in the last 2 weeks, and no tense evening in the last 3 days | The next evening is spent together (counts as an evening with her). Then **−12 L, −10 S** (tune) |
-| **The creature comforts him** | At the end of a day with L ≥ 40 or T ≥ 70 | ≤ 2 weighted pet deficit days so far | **−8 L, −5 S** (tune); no time cost |
+| **She notices** | At the end of a day with L ≥ 40 or T ≥ 70, **from day 15** (at least 2 completed weeks) | No missed relationship week in the last **3** completed weeks (or all completed weeks, if fewer), and no tense evening in the last **5** days | The next evening is spent together (counts as an evening with her). Then **−12 L, −10 S** (tune) |
+| **The creature comforts him** | At the end of a day with L ≥ 40 or T ≥ 70, **from day 15** | **≤ 1** weighted pet deficit day so far | **−8 L, −5 S** (tune); no time cost |
 
+- Support must be earned through consistent care over time, so neither event can fire before two weeks have been completed (v0.9).
+- The frozen sizes are round 7's (`data/economy.yaml`): "she notices" −12 L / −5 S; the creature −4 L / −2.5 S. The creature's comfort is deliberately smaller: it comforts him; it doesn't change his situation.
 - Both can happen in the same run, but each only once. In the game, these are scenes: she brings dinner and makes him stop; the creature curls up next to him while he works.
 - Report how often each fires, per policy, and its effect on recovery from L ≥ 40.
 
@@ -402,6 +414,12 @@ Synergies (may exceed caps), unchanged: **The quiet house** (deep focus + headph
 ### 8.4 The pool (36 effects = 30 offered + 6 shop)
 
 As in v0.4 (`data/economy.yaml`), with the round-3 overlay applied (two effects) and three effects reworked.
+
+**v0.9 changes**
+
+| Id | Change | Why (round 7) |
+|---|---|---|
+| reading_nook (shop) | Price $100 → **$125** | Bought in 100% of value-based runs at $100, and 0–1% at $150; a sure buy is not a choice |
 
 **v0.8 changes**
 
@@ -532,6 +550,8 @@ Planned difficulty spread (not simulated yet): imperfect careful's best rate ~50
 ## 10. Simulation spec (for the coding agent)
 
 
+> **Note (v0.9):** §10.1–§10.8 describe the tuning process used in rounds 1–7 and stay for reference. Round 8 follows **§10.9** only.
+
 ### 10.1 Build
 - Extend the existing simulator. Keep it seeded and deterministic; all numbers stay in `data/economy.yaml` and `data/policies.yaml`.
 - **New or changed in v0.8:**
@@ -607,6 +627,8 @@ Everything from round 3, plus:
 
 ### 10.5 Acceptance targets (Normal, with effects, story job declinable)
 
+(v0.9: three rows are accepted within noise; see §10.9.)
+
 | Area | Target |
 |---|---|
 | Endings | The §9.3 table |
@@ -670,6 +692,47 @@ End the report with a section the owner can use as the frozen economy:
 5. **Risks to watch in playtesting:** the parameters the sensitivity sweep shows are most fragile.
 
 After round 7, apply only the changes the owner approves. Don't start another tuning round unless asked.
+
+### 10.9 Round 8: the verification run (v0.9; not a tuning round)
+
+**Apply:**
+- **Support conditions:**
+  - she notices: 3 closed weeks and 5 days;
+  - the creature: ≤ 1 deficit day;
+  - both from day 15 only (at least 2 completed weeks).
+- **The reading nook at $125.**
+- Delete round 7's `data/economy.recommended.yaml`; its support change is covered here.
+- Change nothing else in `data/economy.yaml`.
+
+**No searches:** starting cash, H, the moving-in cost, the CAT price and every stress number stay at their round-7 values.
+
+**Run** (2,000 seeds each):
+- the six policies × {with effects, no effects} × {story job declinable, always taken};
+- client C's urgent commission always taken;
+- imperfect careful with the support events off;
+- the trap analysis (§10.7) for imperfect careful only.
+
+No sensitivity sweep.
+
+**Check:**
+- **Every acceptance target** (§9.3, §7.6, §10.5).
+- **Accepted within noise:**
+  - the commission's moving-in gain at ≥ +4 points;
+  - the stress-goal misses at 9–15%;
+  - tense evenings at ≥ 0.28 per run.
+- **If any other target moves outside its band by more than seed noise,** report it with its likely cause and the smallest fix. **Don't tune:** the owner decides.
+
+**Report:**
+- Rename the round-7 report to `sim/reports/SIM_REPORT_round7.md` (with its charts).
+- Write a short `SIM_REPORT.md` containing:
+  1. the changes applied;
+  2. the endings and money tables;
+  3. the stress table and the L arc checkpoints;
+  4. the support section (fire rates, firing day, support-off result);
+  5. the full target table;
+  6. a comparison with round 7;
+  7. **the final freeze summary**: round 7's §18 updated with the v0.9 changes (the final config table, accepted misses, what the game must make visible, the risks for playtesting).
+- End with any owner questions. Then stop: no further economy rounds unless the owner asks.
 
 ## 11. Open items this spec does not settle
 

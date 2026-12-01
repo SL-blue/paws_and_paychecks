@@ -171,8 +171,25 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
   - **Stress strains relationships:** when the character is very stressed, evenings with her can turn tense (short replies, a small argument) and count for less, and the creature gets unsettled and needs more care. People under stress don't get on with others as well.
   - **Week 5 is stressful for everyone,** and the stress built up there carries into the ending (through long-term stress, her and the creature).
   - **The stress arc:** he starts with real long-term stress (just moved, tight money, a new creature, unsure about all of it). **Ordinary good things don't bring it below that level before the end of week 5**: a payment, a calm day or a nice week with her keep it from growing, but his situation doesn't really get easier than the day he arrived. **Real accomplishments are felt**: a book milestone, the good day around day 21, or support can bring it lower for a while, before the situation reasserts itself. Problems push it higher, and week 5 adds the most. Week 6 is when it can finally resolve.
-  - **Warning and support:** a warning sign shows when long-term stress is rising fast (not at a fixed level), so planning ahead is the main defense. Support is earned: once per run she notices and makes him stop (dinner, an evening together), and once the creature curls up next to him while he works. Each happens only if he looked after them before. Her support should matter a lot in week 5, but a careful player can sometimes get through without it. (A "held together" period, where she helps him hold together for a few days, was tested and not adopted.)
+  - **Warning and support:** a warning sign shows when long-term stress is rising fast (not at a fixed level), so planning ahead is the main defense. Support is earned: once per run she notices and makes him stop (dinner, an evening together), and once the creature curls up next to him while he works. Each happens only if he looked after them consistently (she needs no missed week with him in the last three and no recent tense evening; the creature needs almost no neglect), and never in the first two weeks. Her support should matter a lot in week 5, but a careful player can sometimes get through without it. (A "held together" period, where she helps him hold together for a few days, was tested and not adopted.)
   - Stress may be visible so the player can plan; how visible could depend on the **difficulty setting** (idea: Gentle shows both layers, Normal one total level, Hard only body language). (Open.)
+
+### What the player must be able to see
+
+The economy only balances if the player can see these coming (from the simulation's freeze summary); how each is shown is part of the stress-visibility and UI design:
+- the bill calendar, above all the day-31 rent (with the day-26 reminder);
+- the cash runway (how many days of costs are left);
+- the money-owed list: who owes what, and when it should arrive;
+- her crunch weeks, announced in advance;
+- the warning sign when long-term stress rises fast;
+- a day's planned hours, and when a plan tips into a "busy day";
+- how the relationship and the creature's care have been going (they decide whether support is earned);
+- how much of the book is left;
+- what moving in together will cost, so it can be planned from week 5.
+
+### Playtesting notes
+- The tuned stress reliefs for good moments are small. If accomplishments (a book milestone, the good day) feel weak in play, strengthen how they're presented (the scene, music, the creature's reaction) before changing the numbers.
+- Playtest the book's pacing, the first month's cash and the rent first: they're the most sensitive numbers.
 
 ## Event system
 
