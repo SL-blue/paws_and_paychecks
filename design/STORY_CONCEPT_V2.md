@@ -25,14 +25,20 @@
 - **Payment timing is compressed to game time** (roughly 2–14 days after delivery, sometimes late), with **one realistic long delay as a fixed story event** landing in the convergence week. Feedback on finished work comes **at delivery** (client reply, reputation, a visible "money owed" list); cash comes later.
 - **The book starts with progress already made** (the character has been translating it for months); what remains are the hard parts. Its size is set by the ending targets and varies only a little between runs; it pays **no advance** during the run.
 - **Clients:** most are types; **three regular clients** have their own habits, slightly better terms, and fixed story commissions. A **fixed small job on day 1** opens the run, and the **week-2 story job** is a choice that is hard to refuse.
+- **Why they live apart** (decided 2026-11-30): her lease, and she's still deciding whether to move in. Her doubts are her own, not his fault (see "Living situation").
+- **Normal difficulty is designed first** (decided 2026-11-29); Gentle and Hard follow. On Normal, both stress layers are shown as **bars with short text descriptions**, taxes are shown as **net pay**, the early warning is a **text reminder**, the daily cycle's unit is **the hour**, and the simulation's **cost of cutting sleep** is the game rule (see "Daily cycle" and "Meters and visibility").
 
 ## Premise
 
-The player character has just moved to the partner's city, and money is tight because of the move. On the night they celebrate moving in, the character sends an application to adopt the creature, partly because they really want it and partly because they're not quite sober. They don't expect to be approved. They are, and the creature arrives at their home.
+The player character has just moved to the partner's city, and money is tight because of the move. On the night they celebrate his move, the character sends an application to adopt the creature, partly because they really want it and partly because they're not quite sober. They don't expect to be approved. They are, and the creature arrives at their home.
 
 ### Living situation
 - The partner (she) **does not live with the character** and commutes to her company's office every workday.
-- The reason they live apart still needs a short in-story explanation.
+- **Why they live apart** (decided 2026-11-30): two reasons. The visible one is **her lease**, which is coming to an end; she is choosing between renewing it and moving in with him. The other she doesn't say directly: **she is still deciding.**
+- **His apartment has room for two.** He thought about living with her before he moved and chose a place that fits two people. They already spend some weekends there, without her name on his lease; her own place is too small for two.
+- **Her doubts are about her, not about anything he did wrong.** They are about meaning: the kind of life she would have and what she would give up, social expectations, his expectations, and her own expectations of herself. Risk management and financial forecasting are part of her thinking, but not the core: what can be quantified isn't what she's really worried about. Her habit of quantifying things meets a question that numbers can't settle, and whether her doubts show up as numbers in the game depends on how clearly she sees them herself.
+- **Day 40, the lease decision, is her decision point** (see "42-day structure").
+- **A reading to be aware of** (noted, not changed): some players may read his renting a larger place as pressure, or her not moving in at once as testing him. The story stays as written; it's worth keeping in mind when writing those scenes (e.g. he never pushes, and it's she who raises it on day 40).
 
 ### Opening scene
 - The game opens with the character **confessing to the partner** that the adoption was half impulsive.
@@ -63,13 +69,14 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
 - **Week 5's fixed pressure** (besides rent, the vet booster and the late story-job payment): an **urgent commission** from the slow publisher-side client (hard to refuse; refusing loses that client), the **creature's illness** (a vet visit, extra care, a broken night), and **her deadline evening** on **day 32, the same day the commission is due**, when she asks him to be there. Together they overflow even a careful schedule; players who plan ahead can finish the commission early.
 - **Day 33:** both deadlines are done, the story-job payment arrives, and a quiet evening together brings some relief.
 - **Day 26:** a rent reminder (the landlord's note, or her asking), so the day-31 rent doesn't come as a surprise.
-- **Week 6, the lease decision (day 40):** she suggests moving in together. It costs about $1,000 (his share of a deposit and the move), so it needs savings and a good relationship. Moving in gives the ending a "moved in together" variant; otherwise, they'll wait.
+- **Week 6, the lease decision (day 40):** her lease is ending, and she suggests moving in together. She would move into his apartment, which already has room for two. It takes about $1,000, described as **the savings they set aside for living together** (a cushion for the unexpected), not a deposit or moving costs; so it needs savings and a good relationship. Moving in gives the ending a "moved in together" variant; otherwise, they'll wait.
 
 ## Daily cycle
 
 - **Default workday:** working hours 9 am to 5 or 6 pm; the time after is for rest, entertainment or time together (accompaniment); **8 hours of sleep by default**. The default should match common sense.
 - **Free arrangement:** as a freelancer, the player can rearrange the day, e.g. go out in the afternoon and work in the evening.
-- **Sleep can be cut into**, with a cost.
+- **Time unit: the hour** (decided 2026-11-29). Whether the player arranges the day in larger blocks is still open.
+- **Sleep can be cut into**, with a cost: the simulation's rule is the game rule (+4 short-term stress per hour cut, +3 more for each consecutive short night, −5% efficiency the next day per hour cut), unless the full systems design shows a problem.
 - **Interruptions** happen during the working hours the player has arranged. **Not all of them are bad or important**: some are pleasant, some neutral, some matter.
 - **Auto-arrangement:** the game proposes the day's plan (when to work and which project to work on), which the player can adjust easily. It is **deliberately imperfect**, so that the player always has something to work on and decide.
 
@@ -134,7 +141,7 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
 - **Day 1:** a fixed small job from the regular direct client opens the run and doubles as the tutorial; it pays around day 4.
 - **The week-2 story job** comes from the regular agency and is a choice that is hard to refuse; declining is allowed but hurts that client relationship.
 - **Rush jobs** pay more but have short deadlines and a higher stress cost.
-- **Taxes** are a fixed 22% of payments; how they are shown (net pay, a tax jar or a tax bill) is still open.
+- **Taxes** are a fixed 22% of payments, shown as **net pay** on Normal (decided 2026-11-29): the player never has to do the arithmetic, and it matches how the simulation applied tax.
 - **Feedback comes at delivery:** the client's reply, a reputation change, and the invoice appearing in a visible "money owed" list with its expected date. Cash comes later.
 - The player has to manage how long each job is expected to take against when bills are due.
 - Small paid jobs (hours to a few days) keep money moving; the character's own book project mostly doesn't pay (see above).
@@ -146,7 +153,7 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
 2. **A good relationship with her** (not ignoring her too much; any loan from her repaid on time).
 3. **The book finished.**
 4. **Low or medium stress.**
-5. **A good financial situation:** not in the parents' ending, no debt left, and about two weeks of living costs as a cushion. "Okay" = no debt but less cushion. "Poor" = still owing her (or late rent) when the game ends. Savings beyond the cushion can pay for **moving in together** (a variant of the best and good endings).
+5. **A good financial situation:** not in the parents' ending, no debt left, and about two weeks of living costs as a cushion. "Okay" = no debt but less cushion. "Poor" = still owing her (or late rent) when the game ends. Savings beyond the cushion can become their **savings for living together** when they move in (a variant of the best and good endings).
 
 ### Tiers
 - **Best:** all five goals.
@@ -171,8 +178,8 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
   - **Stress strains relationships:** when the character is very stressed, evenings with her can turn tense (short replies, a small argument) and count for less, and the creature gets unsettled and needs more care. People under stress don't get on with others as well.
   - **Week 5 is stressful for everyone,** and the stress built up there carries into the ending (through long-term stress, her and the creature).
   - **The stress arc:** he starts with real long-term stress (just moved, tight money, a new creature, unsure about all of it). **Ordinary good things don't bring it below that level before the end of week 5**: a payment, a calm day or a nice week with her keep it from growing, but his situation doesn't really get easier than the day he arrived. **Real accomplishments are felt**: a book milestone, the good day around day 21, or support can bring it lower for a while, before the situation reasserts itself. Problems push it higher, and week 5 adds the most. Week 6 is when it can finally resolve.
-  - **Warning and support:** a warning sign shows when long-term stress is rising fast (not at a fixed level), so planning ahead is the main defense. Support is earned: once per run she notices and makes him stop (dinner, an evening together), and once the creature curls up next to him while he works. Each happens only if he looked after them consistently (she needs no missed week with him in the last three and no recent tense evening; the creature needs almost no neglect), and never in the first two weeks. Her support should matter a lot in week 5, but a careful player can sometimes get through without it. (A "held together" period, where she helps him hold together for a few days, was tested and not adopted.)
-  - Stress may be visible so the player can plan; how visible could depend on the **difficulty setting** (idea: Gentle shows both layers, Normal one total level, Hard only body language). (Open.)
+  - **Warning and support:** a warning sign shows when long-term stress is rising fast (not at a fixed level), so planning ahead is the main defense. On Normal it's a **text reminder** that he doesn't feel so well right now (or similar); the wording is a writing task. Support is earned: once per run she notices and makes him stop (dinner, an evening together), and once the creature curls up next to him while he works. Each happens only if he looked after them consistently (she needs no missed week with him in the last three and no recent tense evening; the creature needs almost no neglect), and never in the first two weeks. Her support should matter a lot in week 5, but a careful player can sometimes get through without it. (A "held together" period, where she helps him hold together for a few days, was tested and not adopted.)
+  - **Shown on Normal** (decided 2026-11-30): short-term and long-term stress are each a **bar with a short text description** (e.g. "tired", "worn down"), not exact numbers. Players can plan without optimizing exact values, and a long-term bar resting at its floor for weeks reads as a state rather than a stuck number. How visible stress is on Gentle and Hard is still open.
 
 ### What the player must be able to see
 
@@ -204,11 +211,12 @@ The economy only balances if the player can see these coming (from the simulatio
 
 - **Overwork and a way back:** a player who overworks now stays at maximum stress for weeks. Should there be an earned way back, e.g. a forced rest day after several days at maximum stress (he sleeps through it and loses the day's work)? To decide in the systems phase, without reopening the economy.
 
-- How taxes are shown (net pay, a tax jar or a tax bill).
 - Regular clients' individual habits and further fixed story commissions.
-- Why the character and partner live apart.
-- How stress visibility maps to difficulty levels.
+- Gentle and Hard: their presets, and how visible stress is on each (Normal shows both layers as bars with text).
+- How taxes are shown on Gentle and Hard, if different from Normal's net pay.
 - Remaining event system details (see above).
-- Daily cycle details: time unit (hour vs. larger blocks), the exact cost of cutting sleep, how interruptions are answered, what the auto-arrangement prioritizes.
-- Exact effect sizes, offer rates and starting cash (to be set by the simulation; see `SIM_BASELINE.md`).
+- Daily cycle details: whether the day is arranged in hours or larger blocks, how interruptions are answered, what the auto-arrangement prioritizes.
+- How each item in "What the player must be able to see" is shown.
 - Platform/engine.
+
+(Effect sizes, offer rates and starting cash were set by the simulation and are frozen after round 8; see `SIM_BASELINE.md`.)
