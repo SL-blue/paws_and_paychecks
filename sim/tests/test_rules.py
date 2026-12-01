@@ -687,8 +687,7 @@ def test_v08_config_fixes_and_resets_and_overlay_deleted(cfg):
     values with no tuned note; brunch, the reading nook and the trend-based warning are as specified; the §7.10
     experiment block is gone."""
     root = Path(__file__).resolve().parents[2]
-    assert not (root / "data" / "economy.recommended.yaml").exists() or "round 7" in \
-        (root / "data" / "economy.recommended.yaml").read_text()
+    assert not (root / "data" / "economy.recommended.yaml").exists()      # v0.9 (§10.9): round 7's overlay deleted too
     text = (root / "data" / "economy.yaml").read_text()
     for (section, key), value in SPEC_STRESS.items():
         line = next(l for l in text.splitlines() if l.strip().startswith(f"{key}:"))
@@ -711,7 +710,7 @@ def test_v08_config_fixes_and_resets_and_overlay_deleted(cfg):
     pool = cfg["effects"]["pool"]
     assert pool["sunday_brunch"]["price_per_use"] == 10 and pool["sunday_brunch"]["long_relief"] == 3
     assert pool["sunday_brunch"]["short_relief"] == 3
-    assert pool["reading_nook"]["price"] == 100 and pool["reading_nook"]["leisure_day_short_relief"] == 2
+    assert pool["reading_nook"]["price"] == 125 and pool["reading_nook"]["leisure_day_short_relief"] == 2   # v0.9: $125
     assert pool["specialist_niche"]["standard_rate_bonus"] == 0.10
     w = cfg["early_warning"]
     assert (w["rise"], w["over_days"], w["min_gap_days"]) == (8, 5, 7) and "long_above" not in w
@@ -1055,7 +1054,10 @@ def test_support_events_fire_once_when_earned(cfg):
     tense = supported_state(cfg, tense_day=14)                                 # a tense evening 2 days back
     engine.support_check(cfg, tense, 15)
     assert "she" not in tense.log["support"] and "creature" in tense.log["support"]
-    old_tense = supported_state(cfg, tense_day=12)                             # 4 days back: earned again
+    recent_tense = supported_state(cfg, tense_day=11)                          # 4 days back: still within 5 (v0.9)
+    engine.support_check(cfg, recent_tense, 15)
+    assert "she" not in recent_tense.log["support"]
+    old_tense = supported_state(cfg, tense_day=10)                             # 5 days back: earned again
     engine.support_check(cfg, old_tense, 15)
     assert "she" in old_tense.log["support"]
     last = supported_state(cfg)
@@ -1064,6 +1066,33 @@ def test_support_events_fire_once_when_earned(cfg):
     off = supported_state(with_overrides(cfg, {"support.enabled": False}))
     engine.support_check(with_overrides(cfg, {"support.enabled": False}), off, 15)
     assert off.log["support"] == {}
+
+
+def test_support_v09_stricter_conditions_and_earliest_day(cfg):
+    """v0.9 (§7.9): she notices needs no missed week in the last 3 closed weeks and no tense evening in the last
+    5 days; the creature needs <= 1 weighted deficit day; neither fires before day 15."""
+    s, c = cfg["support"]["she_notices"], cfg["support"]["creature_comforts"]
+    assert (s["no_missed_weeks"], s["no_tense_days"], c["max_deficit_days"], cfg["support"]["earliest_day"]) == (3, 5, 1, 15)
+    early = supported_state(cfg)                                               # earned and high, but day 14
+    engine.support_check(cfg, early, 14)
+    assert early.log["support"] == {}
+    engine.support_check(cfg, early, 15)
+    assert early.log["support"] == {"she": 15, "creature": 15}
+    st = supported_state(cfg)                                                  # week 1 missed, weeks 2-3 met
+    st.log["rel_weeks"] = [{"week": 1, "met": False, "streak": 1, "tense": 0},
+                           {"week": 2, "met": True, "streak": 0, "tense": 0},
+                           {"week": 3, "met": True, "streak": 0, "tense": 0}]
+    engine.support_check(cfg, st, 22)
+    assert "she" not in st.log["support"]                                     # within the last 3 weeks
+    st.log["rel_weeks"].append({"week": 4, "met": True, "streak": 0, "tense": 0})
+    engine.support_check(cfg, st, 29)
+    assert "she" in st.log["support"]                                         # week 1 has dropped out
+    one = supported_state(cfg, deficits=1.0)
+    engine.support_check(cfg, one, 15)
+    assert "creature" in one.log["support"]
+    more = supported_state(cfg, deficits=1.5)
+    engine.support_check(cfg, more, 15)
+    assert "creature" not in more.log["support"]
 
 
 def test_her_support_evening_counts_is_never_tense_and_relieves(cfg):
@@ -1087,7 +1116,7 @@ def test_her_support_evening_counts_is_never_tense_and_relieves(cfg):
 
 def test_support_in_a_run_queues_reliefs_for_the_next_day(cfg):
     pcfg = load_policies()
-    hot = with_overrides(cfg, {"start.stress_long": 45})                       # L >= 40 at the end of day 1
+    hot = with_overrides(cfg, {"start.stress_long": 45, "support.earliest_day": 1})   # L >= 40 at the end of day 1
     r = engine.run(hot, policies.make("careful", pcfg), seed=5)
     assert r["support"].get("she") == 1 and r["support"].get("creature") == 1
     assert r["long_events"]["support_she"] == -cfg["support"]["she_notices"]["long_relief"]
@@ -1180,7 +1209,7 @@ def test_long_walk_and_reading_nook(cfg):
     assert effects.daily_long_relief(cfg, ["long_walk"], 7, 0) == walk["long_relief"]
     assert effects.daily_relief(cfg, ["long_walk"], 0, 7) == walk["short_relief"] and effects.daily_relief(cfg, ["long_walk"], 0, 5) == 0
     nook = cfg["effects"]["pool"]["reading_nook"]
-    assert nook["shop"] and nook["price"] == 100 and walk["time_sunday"] == 1          # v0.8: $100 (was 150)
+    assert nook["shop"] and nook["price"] == 125 and walk["time_sunday"] == 1          # v0.9: $125 (v0.8 100, v0.7 150)
     assert effects.daily_long_relief(cfg, ["reading_nook"], 3, 1.0) == 0.5 and effects.daily_long_relief(cfg, ["reading_nook"], 3, 0.5) == 0
     assert effects.daily_relief(cfg, ["reading_nook"], 0, 3, 1.0) == 2                   # v0.8: -2 S on leisure days...
     assert effects.daily_relief(cfg, ["reading_nook"], 0, 3, 0.5) == 0                   # ...not on others

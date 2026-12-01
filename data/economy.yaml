@@ -309,13 +309,14 @@ support:                      # v0.6 (spec §7.9): earned support, each at most 
   enabled: true
   trigger_long: 40            # checked at the end of a day with L >= this...
   trigger_total: 70           # ...or T >= this (before the night's sleep)
+  earliest_day: 15            # v0.9: neither fires before this day (at least 2 completed weeks; round 7: from day 1)
   she_notices:                # she steps in: the next evening is spent together (counts as an evening with her)
-    no_missed_weeks: 2        # earned: no missed relationship week among the last this many closed weeks...
-    no_tense_days: 3          # ...and no tense evening in the last this many days (today included)
+    no_missed_weeks: 3        # earned: no missed relationship week among the last this many closed weeks... (v0.9: 3, was 2)
+    no_tense_days: 5          # ...and no tense evening in the last this many days (today included) (v0.9: 5, was 3)
     long_relief: 12           # then -L (event relief; tune)
     short_relief: 5           # and -S (tune) [tuned round 6; spec 10]
   creature_comforts:          # the creature curls up next to him; no time cost
-    max_deficit_days: 2       # earned: at most this many weighted pet-care deficit days so far
+    max_deficit_days: 1       # earned: at most this many weighted pet-care deficit days so far (v0.9: 1, was 2)
     long_relief: 4            # -L (event relief; tune; round 6 tuned 16) [tuned round 7; spec 8]
     short_relief: 2.5         # -S (tune) [tuned round 6; spec 5]
 
@@ -394,7 +395,7 @@ effects:
     morning_pages:    {category: stress, daily_relief: 1, daily_long_relief: 0.5, book_hour_relief: 3, time_daily: 0.5}
     long_walk:        {category: stress, time_sunday: 1, long_relief: 3, short_relief: 2}   # v0.6: replaces the nap habit; v0.7: a 1 h walk alone each Sunday (was 2 h)
     boundaries:       {category: stress, leisure_relief_multiplier: 1.2, daily_relief: 1, max_paid_hours: 8}
-    reading_nook:     {category: stress, shop: true, first_leisure_hour_long_relief: 0.5, leisure_day_short_relief: 2, price: 100}   # v0.6: replaces the standing desk; on days with >= 1 h of leisure -0.5 L and (v0.8) -2 S; v0.8: $100 (was 150)
+    reading_nook:     {category: stress, shop: true, first_leisure_hour_long_relief: 0.5, leisure_day_short_relief: 2, price: 125}   # v0.6: replaces the standing desk; on days with >= 1 h of leisure -0.5 L and (v0.8) -2 S; v0.9: $125 (v0.8 $100, v0.7 $150)
     # her
     shared_calendar:  {category: her, crunch_evenings: [2, 4, 5]}   # (sim choice) adds Friday
     sunday_brunch:    {category: her, half_day_hours: 2, price_per_use: 10, long_relief: 3, short_relief: 3}   # 2 h counts as a half-day; per brunch -3 L (round-4 overlay) and (v0.8) -3 S that day

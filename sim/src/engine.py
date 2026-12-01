@@ -649,12 +649,13 @@ def creature_earned(cfg, st):
 
 
 def support_check(cfg, st, day):
-    """§7.9: at the end of a day with L or T high, each support event fires once per run if earned.
+    """§7.9: at the end of a day with L or T high, each support event fires once per run if earned, and
+    (v0.9) not before `earliest_day` (day 15: at least 2 completed weeks).
     Their reliefs are queued for tomorrow, so the day's levels stay as recorded; nothing fires on the
     last day (no tomorrow)."""
     s, fired = cfg["support"], st.log["support"]
     high = st.levels.long >= s["trigger_long"] - 1e-9 or st.stress_today >= s["trigger_total"] - 1e-9
-    if not s["enabled"] or not high or day >= cfg["calendar"]["days"]:
+    if not s["enabled"] or not high or day < s["earliest_day"] or day >= cfg["calendar"]["days"]:
         return
     if "she" not in fired and she_earned(cfg, st, day):
         fired["she"] = day
