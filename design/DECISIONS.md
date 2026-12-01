@@ -59,7 +59,7 @@ To change a decision, don't delete the old line. Add a new one and mark the old 
 - 2026-11-27 — The week-2 story job is a story choice that is hard to refuse (it comes from the regular client); declining is allowed but hurts that client relationship — keeps the week-5 squeeze likely while leaving the choice to the player.
 - 2026-11-27 — A fixed small direct-client job on day 1–2, paid around day 4, opens the run — fixes the empty first week (feedback and the day-5 cash low) and doubles as a tutorial.
 - 2026-11-27 — The feedback target counts job payments only (the day-1 job included), not pre-move invoices — feedback should come from work the player actually played.
-- 2026-11-27 — The tax share is fixed at 22% and is no longer a tuning lever; how it is shown (net pay, a tax jar or a tax bill) is still open — it was the strongest lever in the economy and would hide other problems.
+- 2026-11-27 — The tax share is fixed at 22% and is no longer a tuning lever; how it is shown (net pay, a tax jar or a tax bill) is still open — it was the strongest lever in the economy and would hide other problems. **(presentation superseded by 2026-11-29: net pay on Normal)**
 - 2026-11-27 — Most clients are modeled as types; a few regular clients are a special kind with a slightly better pay-to-time ratio or faster payment, each with its own habits, from a shared simulation baseline — named clients carry the story without a full client system.
 - 2026-11-27 — Regular clients' work is mixed: one or two fixed story commissions on set days, plus random work that follows each client's habit — fixed beats serve the story; learnable habits reward planning.
 - 2026-11-27 — Rush jobs: about 15% of offers, half the deadline, 1.25× pay, and a higher stress cost — confirmed from the simulator's interpretation, with stress added.
@@ -143,6 +143,18 @@ To change a decision, don't delete the old line. Add a new one and mark the old 
 - 2026-11-30 — The creature's comfort keeps its strict condition (at most one day of neglect) — it rewards consistent care, and its relief is small anyway.
 - 2026-11-30 — Later, not now: whether overwork should have an earned way back, e.g. a forced rest day after several days at maximum stress (he sleeps through it, loses the day's work, gets some relief) — four weeks at maximum stress may read as a dead end rather than a consequence; it belongs to the systems phase (stress visibility, no dead ends) and must not reopen the economy.
 - 2026-11-30 — With support earned over several weeks, the player must be able to see their own record (missed weeks with her, tense evenings, days the creature was neglected) — otherwise support will feel random.
+
+### Systems on Normal difficulty — first M1 decisions (2026-11-29)
+- 2026-11-29 — Normal difficulty is designed first; Gentle and Hard are worked out after it — one baseline to get right before deriving the others.
+- 2026-11-29 — On Normal, both stress layers (short-term and long-term) are shown, for now — a simple baseline that is easy to change later.
+- 2026-11-30 — On Normal, short-term and long-term stress are each shown as a bar with a short text description (e.g. "tired", "worn down"), not as exact numbers — players can plan without optimizing exact values, and a bar sitting at the long-term floor for weeks reads as a state rather than a stuck number.
+- 2026-11-29 — Taxes are shown as net pay, at least on Normal; the 22% share stays fixed — saves the player unnecessary arithmetic, and it matches how the simulation applied tax (on each payment).
+- 2026-11-29 — The trend-based early warning is a text reminder that the character doesn't feel so well right now (or similar) — a gentle, readable cue; the exact wording is a writing task.
+- 2026-11-29 — The daily cycle's time unit is the hour; whether the player arranges the day in larger blocks is still open — matches the simulation; blocks may still be easier to plan with.
+- 2026-11-29 — The simulation's cost of cutting sleep is the game rule (+4 S per hour cut, +3 S more per consecutive short night, −5% efficiency the next day per hour cut), unless the full systems design shows a problem — it is already balanced in the economy runs.
+
+### Project management (2026-11-29)
+- 2026-11-29 — The project is managed through the dashboard in the Claude project, not the GitHub board or issues; probably not GitHub afterwards either — the agent's GitHub account is restricted and the appeal is unanswered.
 
 ## Implementation (agent choices)
 
