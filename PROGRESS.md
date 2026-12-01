@@ -1,28 +1,29 @@
 # Progress
 
-The GitHub board (https://github.com/users/SL-blue/projects/2) and the wiki are **paused** since 2026-11-27 and frozen as of that date (see `.claude/PROJECT_OPS.md` §0). Until they're back, this file is where progress and new to-dos are recorded. Existing issues keep their numbers; the board's Roadmap page shows how things stood at the pause.
+This file is the place for work status, progress and to-dos (Claude Code keeps it up to date). The GitHub Project board is **retired** (2026-11-29) and the wiki is **frozen** as of 2026-11-27: neither is maintained. Nancy's dashboard in her Claude project is built from this file and `design/`. Old issue numbers (#12, #36–#47 and so on) stay in the text as references only; new to-dos get no numbers. See `.claude/PROJECT_OPS.md`.
 
 Format:
-- **Now**: tasks in progress, with branch and issue
+- **Now**: tasks in progress, with branch
 - **Waiting on Nancy**: PRs to open or review, and questions only Nancy can answer
-- **To-dos**: new since the pause (no issue numbers yet)
+- **To-dos**: open and done to-dos (no issue numbers)
 - **Log**: one heading per task (newest first) with one dated update per session; the heading ends in the task's status (`In progress` · `In review` · `Done`)
 
 ## Now
 
-- (nothing yet; round 8 is in review)
+- M1, systems spec (Normal difficulty first): design decisions; no code yet.
 
 ## Waiting on Nancy
 
-- Open decisions from before the pause are on the board: M0 #13–#21, M1 #30–#34, M2 #43, M3 #45.
-- **Open the PR for `feat/econ-sim-round8`** (round 8, spec v0.9, the verification run) and review it.
-- **Round 8 decisions** (`sim/reports/SIM_REPORT.md` §8):
-  - the grinder's three rows (parents ≤ 5%, average T 60–85, ≤ 16 days at T = 100) now miss beyond noise
-    (9.4%, 91.6, 29 days): they were met in round 7 only because support fired on day 4. Restate them
-    (≤ 10%, 60–95, ≤ 30 days), add an earned relief for overwork (design change), or accept them as misses?
-  - the reading nook at $125 is still a sure buy for careful players (100%): accept, or revisit at playtest?
-  - the creature's comfort now fires in 60% of imperfect careful's runs (was 74%): fine, or ≤ 2 deficit days again?
-- **The economy is frozen** after these answers; no further economy rounds unless asked.
+Round 8's questions are answered (`design/DECISIONS.md` → "The economy is frozen — after round 8"). Open decisions:
+- M1 · Design: how each must-see item is shown (the full list is in To-dos).
+- M1 · Decide: arrange the day in hours or larger blocks (the unit is the hour).
+- M1 · Decide: an earned way back from overwork (e.g. a forced rest day); must not reopen the economy.
+- M1 · Decide: how interruptions are answered.
+- M1 · Decide: what the auto-arrangement puts first.
+- M1 · Decide: the remaining event-system details.
+- M1 · Decide: Gentle and Hard presets, including stress visibility (after Normal).
+- M2 · Story: why she and the character live apart.
+- M3 · Decide: platform and engine (old #45).
 
 ## To-dos
 
@@ -31,11 +32,35 @@ Format:
 - [x] Test the weekly trap states (tense two weeks, spiral) with a day-36 cut-off, if Nancy agrees · sim · ? · added 2026-11-28 (done in round 5)
 - [x] Let the stress search also score the ending targets, if Nancy agrees · sim · ? · added 2026-11-28 (done in round 5)
 
-<!-- Format: - [ ] <short imperative title> · <label> · <milestone or "?"> · added YYYY-MM-DD -->
+- [ ] Design: how each must-see item is shown: the bill calendar and rent reminder, cash runway, money owed with expected dates, her crunch weeks, the warning sign, planned hours against the busy-day line, the book's remaining work, the moving-in threshold, and his own care record (missed weeks with her, tense evenings, days the creature was neglected) · design · M1 (Nancy) · added 2026-11-30
+- [ ] Decide: arrange the day in hours or larger blocks (the unit is the hour) · design · M1 (Nancy) · added 2026-11-30
+- [ ] Decide: an earned way back from overwork (e.g. a forced rest day); must not reopen the economy · design · M1 (Nancy) · added 2026-11-30
+- [ ] Decide: how interruptions are answered · design · M1 (Nancy) · added 2026-11-30
+- [ ] Decide: what the auto-arrangement puts first · design · M1 (Nancy) · added 2026-11-30
+- [ ] Decide: the remaining event-system details · design · M1 (Nancy) · added 2026-11-30
+- [ ] Decide: Gentle and Hard presets, including stress visibility (after Normal) · design · M1 (Nancy) · added 2026-11-30
+- [ ] Design: the regular clients' habits and further story commissions · design · M1 · added 2026-11-30
+- [ ] Story: why she and the character live apart · story · M2 (Nancy) · added 2026-11-30
+- [ ] Story: the 42-day beat sheet (old #36, #37–#42); characters; first random-event pools by stage · story · M2 · added 2026-11-30
+- [ ] Write: the text descriptions for the stress bars, and the early-warning lines · story · M2 · added 2026-11-30
+- [ ] Decide: platform and engine (old #45) · code · M3 (Nancy) · added 2026-11-30
+- [ ] Calibrate event weights (old #46); build a playable week-1 prototype (old #47); playtest first the book pacing, first-month cash and rent · code · M3 · added 2026-11-30
+
+<!-- Format: - [ ] <short imperative title> · <label> · <milestone or "?">[ (Nancy)] · added YYYY-MM-DD; "(Nancy)" marks a decision only Nancy can make -->
 
 ## Log
 
-### Economy simulation round 8 (spec v0.9, verification run) · issue none · In review
+### Tooling: retire the board, update PROGRESS.md for the frozen economy · issue none · In review
+- **2026-11-30:** PROGRESS.md now records the frozen economy and M1 (Now, Waiting on Nancy, the M1–M3 to-dos). Retired
+  the GitHub board from the repo setup: `.claude/PROJECT_OPS.md` rewritten as a short page; `project-scribe` and
+  `/board-setup` removed; `/sync` and `/todo` write only PROGRESS.md; `.claude/settings.json` drops the board and wiki
+  allow rules and denies GitHub issue, project and label writes; `CLAUDE.md` updated (current phase M1, progress
+  tracking, PR template). No GitHub calls were made.
+
+### Economy simulation round 8 (spec v0.9, verification run) · issue none · Done
+- **2026-11-30:** PR #53 merged. Nancy restated the grinder's targets (parents ≤ 10%, average T 60–95, about ≤ 30 days
+  at T = 100), kept the nook at $125 and kept the creature's comfort condition (≤ 1 deficit day). The economy is
+  frozen (`design/DECISIONS.md` → "The economy is frozen — after round 8").
 - **2026-11-30:** Applied v0.9 only:
   - support: she notices 3 weeks / 5 days, the creature ≤ 1 deficit day, both from day 15;
   - the reading nook $125;
@@ -121,7 +146,7 @@ Format:
   round 2 as `SIM_REPORT_round2.md`. Ran 2,000 seeds: 23/39 targets met (25/39 with the recommended overlay). Money
   targets now mostly met; the stress targets conflict because careful players' short-term stress stays at 0.
 
-### Tooling: pause the board and wiki, ready-made PR links, PROGRESS.md · issue none · In review
+### Tooling: pause the board and wiki, ready-made PR links, PROGRESS.md · issue none · Done
 - **2026-11-27:** Paused `project-scribe` (the GitHub account it uses was restricted). The main session now pushes the branch and gives a ready-made PR link instead of opening the PR, and tracks progress here. Added rate limits and a `catch-up` mode for when the board comes back.
 
-Everything finished before the pause (PRs #1–#5) is in the wiki's Dev-Log.
+Everything finished before 2026-11-27 (PRs #1–#5) is in the frozen wiki's Dev-Log.

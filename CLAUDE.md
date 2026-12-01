@@ -10,9 +10,9 @@ This is the **v2** project, in its own repo. An earlier class-assignment version
 
 ## Current phase
 
-**Economy design and simulation.** There is no game code yet, and the engine/platform is **not decided**.
-- Do not scaffold a game client, pick an engine, or add game-runtime code unless the owner asks.
-- Current task: build and run the economy simulation described in `design/SIM_BASELINE.md` §9, and write the report.
+**M1, the systems spec (Normal difficulty first).** The economy is **frozen** after round 8 (`design/DECISIONS.md` → "The economy is frozen — after round 8"); its numbers change only by Nancy's decision. There is no game code yet, and the engine/platform is **not decided**.
+- Design work only: no game client, engine choice or game-runtime code unless Nancy asks.
+- Current work: the open M1 systems questions listed in `PROGRESS.md`.
 
 ## Repo layout
 
@@ -30,11 +30,10 @@ sim/                      # economy simulator
   tests/
   reports/                # SIM_REPORT.md and charts (committed); raw run data is gitignored
 .claude/
-  PROJECT_OPS.md          # how the GitHub Project board and the wiki are run
-  agents/project-scribe.md
-  skills/                 # /sync, /todo, /board-setup
-.wiki/                    # local clone of the GitHub wiki (gitignored; only project-scribe writes here)
-PROGRESS.md               # progress log and to-dos while the board and wiki are paused
+  PROJECT_OPS.md          # project ops: board retired, wiki frozen, end-of-task routine
+  skills/                 # /sync, /todo (both edit PROGRESS.md only)
+.wiki/                    # old local clone of the frozen GitHub wiki, if present (gitignored; don't edit)
+PROGRESS.md               # work status, to-dos and log (source of truth for progress)
 ```
 
 Create `data/`, `sim/src/`, `sim/tests/` and `sim/reports/` when you first need them.
@@ -103,7 +102,6 @@ PR ready: <link>
 Title: <type>: <short summary>
 Body:
 <what changed, how it was tested, anything Nancy should decide>
-Closes #<n>   (only if there is an issue)
 ```
 
 Build the link with the title and body filled in:
@@ -121,11 +119,11 @@ PY
 
 Keep the body under about 1,500 characters so the link doesn't get too long. The full body is in the block anyway, in case the link drops it.
 
-## Progress tracking (board and wiki paused)
+## Progress tracking
 
-The GitHub account the agent uses is restricted, so **the board and the wiki are paused** (`.claude/PROJECT_OPS.md` §0). Don't delegate to `project-scribe`, and don't call `gh` for issues, projects or the wiki. Track progress in **`PROGRESS.md`** (repo root) instead:
+The GitHub Project board is **retired** (2026-11-29) and the wiki is **frozen** as of 2026-11-27 (`.claude/PROJECT_OPS.md`). Don't call `gh` for issues, projects, labels or the wiki, and don't edit `.wiki/`. **`PROGRESS.md`** (repo root) is the source of truth for work status; Nancy's dashboard in her Claude project is built from it and `design/`, and isn't edited from here.
 - At the end of each task, before pushing, update `PROGRESS.md` on the task branch: add a dated update under the task's heading in "Log", move the task between "Now" and "Done", and add new to-dos and questions for Nancy. Commit it with the task.
-- Existing issues keep their numbers (`#12` and so on); refer to them when a task belongs to one. New to-dos get no issue number until the board is back.
+- Old issue numbers (`#12` and so on) stay in the text as references only. New to-dos get no numbers.
 - Nancy runs `/sync` to log a session in `PROGRESS.md` and `/todo <idea>` to add a to-do there. Both work locally and make no GitHub calls.
 
 ## Terms used in the docs
