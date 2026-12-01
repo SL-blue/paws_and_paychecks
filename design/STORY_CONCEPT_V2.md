@@ -183,7 +183,7 @@ The economy only balances if the player can see these coming (from the simulatio
 - her crunch weeks, announced in advance;
 - the warning sign when long-term stress rises fast;
 - a day's planned hours, and when a plan tips into a "busy day";
-- how the relationship and the creature's care have been going (they decide whether support is earned);
+- how the relationship and the creature's care have been going: missed weeks, tense evenings, neglected days (they decide whether support is earned, so without this record support would feel random);
 - how much of the book is left;
 - what moving in together will cost, so it can be planned from week 5.
 
@@ -201,6 +201,8 @@ The economy only balances if the player can see these coming (from the simulatio
 - Still open: whether there are state-triggered events (fired by conditions such as long high stress or low savings), how stages are defined, and how events are tagged/weighted.
 
 ## Open questions
+
+- **Overwork and a way back:** a player who overworks now stays at maximum stress for weeks. Should there be an earned way back, e.g. a forced rest day after several days at maximum stress (he sleeps through it and loses the day's work)? To decide in the systems phase, without reopening the economy.
 
 - How taxes are shown (net pay, a tax jar or a tax bill).
 - Regular clients' individual habits and further fixed story commissions.

@@ -136,6 +136,14 @@ To change a decision, don't delete the old line. Add a new one and mark the old 
 - 2026-11-30 — Playtesting risk to watch: the tuned stress reliefs are small (e.g. a book milestone, the good day), so accomplishments may feel weak; if so, strengthen how those moments are presented (scene, music, the creature's reaction) before changing the numbers — the targets only held with small reliefs.
 - 2026-11-30 — Playtest first: the book's remaining work, the first month's cash and the rent — the most sensitive numbers in the economy; and simulated players never learn, so careful outcomes are a lower bound and difficulty levels matter more.
 
+### The economy is frozen — after round 8 (2026-11-30)
+- 2026-11-30 — Round 8 verified the v0.9 changes; the economy is frozen as it stands (`data/economy.yaml`), and the final freeze summary is `sim/reports/SIM_REPORT.md` §7 — careful players' results barely moved, support now fires in week 5 for about 70% of careful runs, and careful players still reach a good ending in 58% of runs without it.
+- 2026-11-30 — The grinder's targets are restated (parents' ending at most 10%, average stress 60–95, at most about 30 days at maximum stress) — they had been met only because of the unearned week-1 support that v0.9 removed; the grinder is meant to end badly.
+- 2026-11-30 — The reading nook stays at $125 even though careful players still always buy it; revisit in playtesting — the simulated players value it the same at any reasonable price, and real players will judge it by feel.
+- 2026-11-30 — The creature's comfort keeps its strict condition (at most one day of neglect) — it rewards consistent care, and its relief is small anyway.
+- 2026-11-30 — Later, not now: whether overwork should have an earned way back, e.g. a forced rest day after several days at maximum stress (he sleeps through it, loses the day's work, gets some relief) — four weeks at maximum stress may read as a dead end rather than a consequence; it belongs to the systems phase (stress visibility, no dead ends) and must not reopen the economy.
+- 2026-11-30 — With support earned over several weeks, the player must be able to see their own record (missed weeks with her, tense evenings, days the creature was neglected) — otherwise support will feel random.
+
 ## Implementation (agent choices)
 
 <!-- Coding agents may append technical choices here, one line each, with a reason. -->
@@ -206,4 +214,8 @@ To change a decision, don't delete the old line. Add a new one and mark the old 
 - 2026-11-30 — Round 8 runs as `python -m sim.run --verify` (no searches, no sweep, no overlay) and writes a separate short report (`sim/src/verify_report.py`); `--report` picks the generator from the saved results. Round 7's raw results are kept as `raw/results_round7.pkl`, and its headline numbers (every target row, the freeze-table config, the top sensitivity rows, the overlay's imperfect-careful numbers) are extracted once into `sim/reports/round7_headline.yaml` with `verify_report.headline()` — the round-7 full report and its generator stay as they were; the comparison doesn't need the 400 MB pickle.
 - 2026-11-30 — "Beyond seed noise" (§10.9) = outside the band by more than 2 standard deviations of the row's value over 200 paired bootstrap resamples of the 2,000 seeds (the main, support-off and urgent-forced runs resampled with the same seed indices, so the urgent trade-off is a paired difference); computed only for rows outside their band; the two effect-summary rows (top-decile share, CAT pick rate) and the trap check are not resampled — a per-row noise for medians and paired differences alike, at the size the targets are checked; 2 sd ≈ a 95% band.
 - 2026-11-30 — The three §10.9 rows (urgent moving-in gain ≥ +4, stress-goal misses 9–15%, tense evenings ≥ 0.28) are reported as "accepted within noise" when inside those bands; `analysis.check_targets` keeps the spec bands, so the report shows both — the spec's targets aren't edited, only the owner's acceptance is applied.
+<<<<<<< HEAD
 - 2026-11-30 — Round 8 runs client C's urgent commission always taken for all six policies (as round 7's main policy table), and the trap analysis (all rescue actions, support off, warning off) for imperfect careful only — §10.9.
+=======
+- 2026-11-30 — Round 8 runs client C's urgent commission always taken for all six policies (as round 7's main policy table), and the trap analysis (all rescue actions, support off, warning off) for imperfect careful only — §10.9.
+>>>>>>> 1ca0e3d (Eco sim docs update; economy system freeze for now)

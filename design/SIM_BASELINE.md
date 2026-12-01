@@ -1,4 +1,4 @@
-# Paws & Paychecks — Economy baseline & simulation spec (v0.9, frozen economy)
+# Paws & Paychecks — Economy baseline & simulation spec (v0.9, frozen economy; targets restated after round 8)
 
 > Purpose: the starting numbers for the v2 financial system (money, time, stress, effects), the ending rules the economy is balanced toward, and the spec for the simulation that tests them. Written so a coding agent can build and run the simulation and write a report without further input. Companion to `STORY_CONCEPT_V2.md` and `DECISIONS.md`.
 >
@@ -15,6 +15,8 @@
 >   - money worry as the strongest daily load (runway-low +4; the game must show the runway);
 >   - the early warning as information, not a rescue lever.
 > - Round-7 tuned values in `data/economy.yaml` are the frozen values, plus these changes. See `SIM_REPORT_round7.md` §18 for the full table.
+>
+> **After round 8 (the verification run, 2026-11-30): the economy is frozen.** No numbers changed. The grinder's three targets are restated: they had been met only because of the week-1 support that v0.9 removed (§7.6, §9.3). The final freeze summary is `sim/reports/SIM_REPORT.md` §7.
 >
 > **Changes in v0.8** (after round 6, `sim/reports/SIM_REPORT.md`; see `DECISIONS.md`, 2026-11-29):
 > - **Support shouldn't carry week 5:**
@@ -319,7 +321,7 @@ With the floor, L can't ease below 25 in weeks 1–5. The arc is now: **hold at 
 | Imperfect careful | **L arc:** median L on day 14 between 25 and 32; on day 21 between **18 and 28** (the good day can dip below the floor); median peak T in days 29–35 between **55 and 75**; median L on day 42 between 12 and 28 (resolution). **Average T over the run 28–40.** S above 30 on at least **2** days of week 5 in ≥ 60% of runs (was 3; the peak and tense evenings already show week 5 is felt). Misses the stress goal in **10–15%** of runs. **Tense evenings: 0.3–1.5 per run** (stress should start to strain her and the creature in week 5) |
 | Ideal careful (reference) | Meets the stress goal in ≥ 90% of runs; median peak T in days 29–35 between 50 and **75**; average T: report |
 | Book-heavy | Meets the stress goal in ≥ 60% of runs |
-| Grinder | Average T 60–85; L ≥ 40 on day 42 in ≥ 80% of runs; fails the stress goal in ≥ 80% of runs; median days at T = 100 **≤ 16** (about 15; the grinder is meant to end badly) |
+| Grinder | Average T **60–95** (was 60–85); L ≥ 40 on day 42 in ≥ 80% of runs; fails the stress goal in ≥ 80% of runs; median days at T = 100 **≤ 30** (was ≤ 16). Restated after round 8: the old bands were met only through the unearned week-1 support that v0.9 removed. The grinder is meant to end badly; whether overwork should have an earned way back is a systems-phase question (§11) |
 | **Support** (new) | "She notices" fires in **50–75%** of imperfect careful's runs. With the support events switched off, imperfect careful still reaches good or better in **≥ 45%** of runs. Support matters a lot, but it isn't the only way through week 5. Report the creature's comfort rate too |
 | Trap check | L ≥ 40 entered before day 36: with the best rescue **or** the early-warning response, ≥ 25% of imperfect careful's runs recover within 7 days (§10.7). With the floor at 25, "recover" means L back below 40 |
 
@@ -541,7 +543,7 @@ Only "good" meets the finance goal.
 | **Imperfect careful** | ~40–50% | ~35–45% | ~70–80% (round 4: 55%; check after the week-5 fixes) | ≤ 8% | Moves in together in **40–60%** of its good-or-better runs |
 | Ideal careful (reference) | report | report | report | ≤ 2% | Upper bound for a balanced player |
 | Book-heavy | ≥ 95% | ~45–55% | = best | — | Parents' ending or poor finances: 15–30%; moves in: report (expected low) |
-| Grinder | ~0% | 0% | ≤ 10% | ≤ 5% (6% in round 3; accept if ≤ 7%) | — |
+| Grinder | ~0% | 0% | ≤ 10% | **≤ 10%** (restated after round 8; was ≤ 5%, met only through the unearned week-1 support) | — |
 | Careless | ~0–5% | ~0% | ≤ 10% | — | Parents' ending or poor finances: ≥ 60% |
 | Greedy-optimal | — | 0% | 0% | — | — |
 
@@ -735,6 +737,8 @@ No sensitivity sweep.
 - End with any owner questions. Then stop: no further economy rounds unless the owner asks.
 
 ## 11. Open items this spec does not settle
+
+- **Overwork and a way back (systems phase, not the economy):** a grinder now sits at maximum stress for about four weeks. One idea is a forced rest day after several days at maximum stress: he sleeps through it, loses the day's work and gets some short-term relief. That would be a visible consequence and a way back, not a reward. If adopted, it needs its own check against the frozen economy.
 
 - How taxes are shown (net pay, a tax jar or a tax bill).
 - How visible S and L are at each difficulty (idea: Gentle shows both layers, Normal one total level, Hard only body language).
