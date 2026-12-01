@@ -10,24 +10,19 @@ Format:
 
 ## Now
 
-- (nothing yet; round 7 is in review)
+- (nothing yet; round 8 is in review)
 
 ## Waiting on Nancy
 
 - Open decisions from before the pause are on the board: M0 #13–#21, M1 #30–#34, M2 #43, M3 #45.
-- **Open the PR for `feat/econ-sim-round7`** (round 7, spec v0.8, the last economy tuning round) and review it.
-- **Round 7 decisions** (`sim/reports/SIM_REPORT.md` §17; the frozen economy is §18):
-  - adopt the overlay? Stricter *earned* support conditions (3 weeks / 5 days / ≤ 1 deficit day instead of
-    2 / 3 / ≤ 2; a §7.9 design value): 49 of 50 comparable targets instead of 46. Or freeze economy.yaml as is;
-  - the urgent commission's move-in gain is +4.6 (target ≥ 5; round 6 +5.0): accept as within noise, or let the
-    commission pay more?
-  - the creature's comfort went to its lower edge (−4 L, a third of "she notices"): fine, or keep a floor (−8)?
-  - the early warning now separates players but its lighter-day response changes no ending: a sign, not a lever?
-  - the reading nook at $100 is a sure buy (100% of value-based runs): fine, or back toward $150?
-  - support can fire in week 1 (the grinder, day 4) because "no missed week in the last 2 closed weeks" holds before
-    any week closes: require at least one closed week?
-- **Freeze the economy:** after these decisions, only approved changes are applied (§10.8); no new tuning round
-  unless asked.
+- **Open the PR for `feat/econ-sim-round8`** (round 8, spec v0.9, the verification run) and review it.
+- **Round 8 decisions** (`sim/reports/SIM_REPORT.md` §8):
+  - the grinder's three rows (parents ≤ 5%, average T 60–85, ≤ 16 days at T = 100) now miss beyond noise
+    (9.4%, 91.6, 29 days): they were met in round 7 only because support fired on day 4. Restate them
+    (≤ 10%, 60–95, ≤ 30 days), add an earned relief for overwork (design change), or accept them as misses?
+  - the reading nook at $125 is still a sure buy for careful players (100%): accept, or revisit at playtest?
+  - the creature's comfort now fires in 60% of imperfect careful's runs (was 74%): fine, or ≤ 2 deficit days again?
+- **The economy is frozen** after these answers; no further economy rounds unless asked.
 
 ## To-dos
 
@@ -40,7 +35,20 @@ Format:
 
 ## Log
 
-### Economy simulation round 7 (spec v0.8) · issue none · In review
+### Economy simulation round 8 (spec v0.9, verification run) · issue none · In review
+- **2026-11-30:** Applied v0.9 only:
+  - support: she notices 3 weeks / 5 days, the creature ≤ 1 deficit day, both from day 15;
+  - the reading nook $125;
+  - round 7's overlay deleted.
+
+  Ran `python -m sim.run --verify` at 2,000 seeds (~5 min, no searches, no sweep). Archived round 7 as
+  `SIM_REPORT_round7.md` (with `round7_headline.yaml`); wrote the short `SIM_REPORT.md` with the updated freeze summary.
+  - **47/51 met, 1 accepted within noise** (urgent move-in gain +4.4). "She notices" 71% (now in band); stress-goal
+    misses 11.6% and tense evenings 0.36 are back in their bands.
+  - **3 grinder rows missed beyond noise:** parents 9.4%, average T 91.6, 29 days at T = 100. Cause: the day-15 start
+    removed its day-4 support. Not tuned; owner decides.
+
+### Economy simulation round 7 (spec v0.8) · issue none · Done
 - **2026-11-29:** Built the v0.8 rules:
   - her crunch +3 L (searched within 2–3); the conversion threshold (40) and the commission (6,000 words) fixed;
   - the noise rule (a move needs a gain > max(2 × noise, 0.05)); the trend-based early warning;

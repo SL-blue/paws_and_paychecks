@@ -1,7 +1,8 @@
-"""Run the economy simulation (SIM_BASELINE.md §10, v0.8: the final economy tuning round) and write the report.
+"""Run the economy simulation (SIM_BASELINE.md §10) and write the report.
 
-    python -m sim.run --all          # everything: searches, matrix, sensitivity, trap rescues, recommended overlay, report
-    python -m sim.run --report       # rebuild the report from saved results only
+    python -m sim.run --verify       # round 8 (v0.9, §10.9): the verification run at the frozen config, short report
+    python -m sim.run --report       # rebuild the report from saved results only (verification or full)
+    python -m sim.run --all          # round 7's full tuning round: searches, matrix, sensitivity, trap rescues, overlay
     python -m sim.run --recommended  # re-run only the recommended overlay on saved results, then report
     python -m sim.run --all --seeds 200   # quicker, smaller run (not the committed report)
 
@@ -367,12 +368,12 @@ def simulate(n_seeds):
 SWITCHED_OFF = {"support_off": SUPPORT_OFF_OVERRIDES, "warning_off": {"early_warning.enabled": False}}
 
 
-def trap_analysis(cfg, pcfg, matrix, t0):
-    """§10.7 step 3: per player policy and trap state, natural recovery on the main runs, then the same
+def trap_analysis(cfg, pcfg, matrix, t0, policies=experiments.TRAP_POLICIES):
+    """§10.7 step 3: per player policy (default: all but greedy-optimal) and trap state, natural recovery on the main runs, then the same
     seeds (those entering before day 36, at most RESCUE_SEEDS) re-run once per rescue action, and once each
     with the support events and the early warning switched off (v0.6)."""
     out = {}
-    for pol in experiments.TRAP_POLICIES:
+    for pol in policies:
         runs = matrix[(pol, True, False)]
         for state in failure.TRAP_STATES:
             base = analysis.trap_baseline(runs, state)
@@ -392,6 +393,26 @@ def trap_analysis(cfg, pcfg, matrix, t0):
             out[(pol, state)] = {"base": base, "rescue": rescue, "off": off, "n": len(seeds)}
         log(f"trap rescues: {pol}", t0)
     return out
+
+
+def verify(n_seeds):
+    """§10.9 (v0.9): round 8, the verification run. No searches: data/economy.yaml as it stands (the frozen round-7
+    values plus the v0.9 changes). Runs the matrix (six policies x {effects, none} x {story declinable, always
+    taken}), client C's urgent commission always taken, imperfect careful with support off, and the trap analysis
+    for imperfect careful only. No sensitivity sweep, no overlay."""
+    t0 = time.time()
+    cfg, pcfg = load_economy(), load_policies()
+    seeds = range(n_seeds)
+    matrix = experiments.run_matrix(cfg, pcfg, seeds)
+    log("main matrix", t0)
+    urgent = experiments.run_urgent_forced(cfg, pcfg, seeds)
+    support_off = run_named(main_variant(cfg), pcfg, analysis.SUPPORT_OFF, seeds, keep=True)
+    log("urgent commission forced, support off", t0)
+    traps = trap_analysis(cfg, pcfg, matrix, t0, policies=[analysis.MAIN_PLAYER])
+    results = {"verification": True, "round": 8, "seeds": n_seeds, "config": cfg, "config_file": cfg,
+               "matrix": matrix, "urgent_forced": urgent, "support_off": support_off, "traps": traps}
+    save(results)
+    return results
 
 
 def add_recommended(results, pcfg, t0):
@@ -422,20 +443,23 @@ def load():
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--verify", action="store_true", help="round 8 (§10.9): verification run, no searches")
     ap.add_argument("--all", action="store_true", help="run everything and write the report")
     ap.add_argument("--report", action="store_true", help="rebuild the report from saved results")
     ap.add_argument("--recommended", action="store_true", help="re-run the recommended overlay on saved results")
     ap.add_argument("--seeds", type=int, default=2000)
     args = ap.parse_args()
-    if args.all:
+    if args.verify:
+        results = verify(args.seeds)
+    elif args.all:
         results = simulate(args.seeds)
     else:
         results = load()
         if args.recommended:
             add_recommended(results, load_policies(), time.time())
             save(results)
-    from sim.src import report
-    report.write(results, REPORTS)
+    from sim.src import report, verify_report
+    (verify_report if results.get("verification") else report).write(results, REPORTS)
     print(f"wrote {REPORTS / 'SIM_REPORT.md'}")
 
 
