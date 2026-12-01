@@ -27,6 +27,7 @@
 - **Clients:** most are types; **three regular clients** have their own habits, slightly better terms, and fixed story commissions. A **fixed small job on day 1** opens the run, and the **week-2 story job** is a choice that is hard to refuse.
 - **Why they live apart** (decided 2026-11-30): her lease, and she's still deciding whether to move in. Her doubts are her own, not his fault (see "Living situation").
 - **Normal difficulty is designed first** (decided 2026-11-29); Gentle and Hard follow. On Normal, both stress layers are shown as **bars with short text descriptions**, taxes are shown as **net pay**, the early warning is a **text reminder**, the daily cycle's unit is **the hour**, and the simulation's **cost of cutting sleep** is the game rule (see "Daily cycle" and "Meters and visibility").
+- **The daily loop** (decided 2026-11-30): a **drag-and-drop timeline** that snaps to half hours; fixed, resizable and minimum-length blocks; **time with her as a kind of event**; a short-sighted **auto-arrangement** with a "repeat yesterday" button; interruptions split by **time cost**; and **her messages** as a channel of their own, where long silence has a cost (see "Daily cycle" and "Her messages").
 
 ## Premise
 
@@ -75,10 +76,41 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
 
 - **Default workday:** working hours 9 am to 5 or 6 pm; the time after is for rest, entertainment or time together (accompaniment); **8 hours of sleep by default**. The default should match common sense.
 - **Free arrangement:** as a freelancer, the player can rearrange the day, e.g. go out in the afternoon and work in the evening.
-- **Time unit: the hour** (decided 2026-11-29). Whether the player arranges the day in larger blocks is still open.
+- **Time unit: the hour** (decided 2026-11-29); the planner snaps to half hours (decided 2026-11-30).
 - **Sleep can be cut into**, with a cost: the simulation's rule is the game rule (+4 short-term stress per hour cut, +3 more for each consecutive short night, −5% efficiency the next day per hour cut), unless the full systems design shows a problem.
 - **Interruptions** happen during the working hours the player has arranged. **Not all of them are bad or important**: some are pleasant, some neutral, some matter.
 - **Auto-arrangement:** the game proposes the day's plan (when to work and which project to work on), which the player can adjust easily. It is **deliberately imperfect**, so that the player always has something to work on and decide.
+
+### The planner (decided 2026-11-30)
+- **A drag-and-drop timeline of the day**, like a calendar's day view. Beside it, a list of what's possible today: each job with its remaining hours and deadline, the book with what's left, time with her when she's free, and the creature's care need. The player drags activities onto the day; the day's shape shows how much each takes up.
+- **Snaps to half hours**; the hour is the display unit.
+- **Three kinds of block:**
+  - **Fixed length:** e.g. the vet visit, the long walk, brunch, a class. Drag only.
+  - **Resizable:** paid work (one block per job), the book, leisure. Drag and stretch freely.
+  - **Resizable with a minimum:** the creature's care (the day's need, which can be split), sleep (no less than 4 hours). A marker shows where the block starts to count.
+- **Time with her is a kind of event**, not one block. Specific plans (a dinner out, cooking together, a film) have their own fixed length; **open time together** is resizable with a 2-hour minimum: she decides what they do, and it ends at the next block. All the with-her time in an evening adds up and counts once it reaches 2 hours (4 hours for a weekend half-day), so most specific plans should be 2 hours or more, or pair naturally with open time.
+- **A summary under the day:** hours per kind (paid, care, her, book, sleep, free) and the **13-hour busy-day line**.
+- **The auto-arrangement is short-sighted, not wrong.** It places the essentials first (the creature's care, fixed events, her deadline evening, time with her when she's free); plans **only today** (it doesn't see rent, her crunch or the week-5 overflow coming); does paid work in **deadline order**; gives the **book only leftover time**; **never cuts sleep or extends working hours** (it says what won't fit instead); and **fills the rest of the day with leisure**. Its blind spots are learnable, so planning ahead, overwork and protecting the book stay the player's decisions.
+- **"Repeat yesterday"** copies the previous day's plan as a starting point.
+- Later UI detail: a tap-and-step alternative to dragging, for touch screens and players who find dragging hard.
+
+### Interruptions (decided 2026-11-30)
+- **Split by time cost.** Any interruption can offer a choice; what differs is the time it takes.
+  - **Under 30 minutes** (shorter than the planner's step): not scheduled, and it changes **story state only** (a bond, a callback, how someone talks to him), never time, money or stress. Example: the creature knocks over a cup. He can try to teach it not to; it won't work, and it will do it again, but it likes him for trying.
+  - **30 minutes or more:** takes its time from the 0–25% of work time the simulation already reserves, so choices decide *how* that time is lost and what it plants, not whether more time is lost.
+- Still open: whether minute-level interruptions pause the day or appear as a small card the player can act on or let pass (to avoid choice fatigue over 42 days).
+
+## Her messages (decided 2026-11-30)
+
+- **A channel of their own, not interruptions.** Her messages arrive through the day (her commute, her lunch break, late at night in her crunch weeks) and wait with an unread marker. The day doesn't stop.
+- **The character chooses what to share and how to reply.** Through her messages the player should feel she is someone with her own life and character.
+- **Replying takes minutes:** it isn't scheduled and changes story state only (her tone, what she shares next, callbacks). A call during his working hours counts as an interruption by its length.
+- **What messages carry:** her own life and work; her crunch weeks, announced in advance (a must-see item, told in her voice); half-said hints of her doubts about moving in, as she sees them more clearly; and her invitations, which become fixed blocks in the planner.
+- **Late replies are fine, silence isn't.** A late or short reply ("busy, talk later") is understandable. But silence makes people worry, or feel they don't matter:
+  - after **about 3 days with no reply at all**, she calls to check that he's okay (care, not blame);
+  - a **second silent stretch** in the same run leads to a conversation between them, and **the next evening with her is tense** (the existing rule: it counts half, adds stress, and blocks "she notices" for a few days).
+  - Recorded, not applied: a harsher consequence, the week counting as missed with her, in case playtesting shows the tense evening is too light.
+- These rules don't touch the frozen economy: the simulated players never went silent, so a player who replies, even briefly, is never affected.
 
 ## Roguelike effects
 
@@ -192,7 +224,8 @@ The economy only balances if the player can see these coming (from the simulatio
 - a day's planned hours, and when a plan tips into a "busy day";
 - how the relationship and the creature's care have been going: missed weeks, tense evenings, neglected days (they decide whether support is earned, so without this record support would feel random);
 - how much of the book is left;
-- what moving in together will cost, so it can be planned from week 5.
+- what moving in together will cost, so it can be planned from week 5;
+- unread messages from her, since a long silence has a cost.
 
 ### Playtesting notes
 - The tuned stress reliefs for good moments are small. If accomplishments (a book milestone, the good day) feel weak in play, strengthen how they're presented (the scene, music, the creature's reaction) before changing the numbers.
@@ -215,7 +248,7 @@ The economy only balances if the player can see these coming (from the simulatio
 - Gentle and Hard: their presets, and how visible stress is on each (Normal shows both layers as bars with text).
 - How taxes are shown on Gentle and Hard, if different from Normal's net pay.
 - Remaining event system details (see above).
-- Daily cycle details: whether the day is arranged in hours or larger blocks, how interruptions are answered, what the auto-arrangement prioritizes.
+- Whether minute-level interruptions pause the day or appear as a card (see "Interruptions").
 - How each item in "What the player must be able to see" is shown.
 - Platform/engine.
 
