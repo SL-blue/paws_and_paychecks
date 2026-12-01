@@ -1,5 +1,7 @@
 # Paws & Paychecks: economy simulation report — round 7 (spec v0.8, final economy tuning round)
 
+> Archived in round 8 (spec v0.9, the verification run). The owner adopted §16's stricter support conditions, plus "not before day 15" and the reading nook at $125, as v0.9; the overlay `data/economy.recommended.yaml` was deleted in round 8 (§10.9). Charts are the `_round7` files. Rebuilding this report needs the round-7 code (commit 8394864) and `sim/reports/raw/results_round7.pkl`.
+
 This report covers round 7 of the economy simulation, the last tuning round, specified in
 `design/SIM_BASELINE.md` §10 (v0.8).
 - **What ran:**
@@ -443,7 +445,7 @@ Money tiers (with effects, story job always taken): good = no debt and end value
 
 S = short-term, L = long-term, T = min(100, S + L), all at the end of the day before the night's sleep. "Peak T d29-35" = each run's highest T in the convergence week; the table shows the median over runs. "Conversion days" = days on which S above the threshold moved into L.
 
-![Stress over time](charts/stress_over_time.png)
+![Stress over time](charts/stress_over_time_round7.png)
 
 ### Per policy (with effects, story job declinable)
 
@@ -535,7 +537,7 @@ Borrowing's +10 S is applied directly and not listed.
 
 L starts at 25. The v0.7 floor (§7.3): until day 35, everyday reliefs stop at 25 and event reliefs at 15, and L below 25 drifts back up by 1 a day; from day 36, everyday reliefs stop at 10 and event reliefs at 0. The design arc (§7.6): hold at or a little above 25, rise in week 5, resolve in week 6. The chart shows L at the end of each day (median, 10th–90th percentile), the floors as step lines, and on the imperfect-careful panel the §7.6 checkpoints as dark bars.
 
-![L over time](charts/long_arc.png)
+![L over time](charts/long_arc_round7.png)
 
 ### L at the end of selected days: median (10th–90th percentile)
 
@@ -944,9 +946,9 @@ Main variant (with effects, story job declinable): **47 of 51 met.** The right-h
 
 ## 10. Cash charts
 
-![Cash over time](charts/cash_over_time.png)
+![Cash over time](charts/cash_over_time_round7.png)
 
-![Day of lowest cash](charts/lowest_cash_day.png)
+![Day of lowest cash](charts/lowest_cash_day_round7.png)
 
 ## 11. Effects
 
@@ -1538,9 +1540,9 @@ Money tiers (with effects, story job always taken): good = no debt and end value
 | Grinder | 80.7 | 100 | 92 | 100% | 27.7 | 15 | 97 | 16.4 | 13.1 | 22.0 | 2.86 | 0% |
 | Careless | 51.6 | 100 | 94 | 100% | 11.1 | 4 | 95 | 0.8 | 0.4 | 0.9 | 1.02 | 0% |
 
-![Stress over time, recommended](charts/stress_over_time_recommended.png)
+![Stress over time, recommended](charts/stress_over_time_recommended_round7.png)
 
-![Cash over time, recommended](charts/cash_over_time_recommended.png)
+![Cash over time, recommended](charts/cash_over_time_recommended_round7.png)
 
 - **Result:** 49 of 50 comparable targets (tuned config: 46). The rows now inside their bands:
   - "she notices" 71.8%;

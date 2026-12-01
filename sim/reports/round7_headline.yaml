@@ -1,0 +1,606 @@
+# Round-7 headline numbers (spec v0.8; tuned config, with effects, story job declinable, 2,000 seeds), extracted once
+# from the round-7 raw results (sim/reports/raw/results_round7.pkl) with sim.src.verify_report.headline(), so the
+# round-8 report can compare against them. Source: SIM_REPORT_round7.md. `targets` = every §10.5 row; `config` / `how_set`
+# = the freeze table's values and how round 7 set them; `sensitivity_top` = round 7's most fragile sweep rows;
+# `overlay_imperfect_careful` = round 7's recommended overlay (stricter support conditions, from day 1, nook $100).
+seeds: 2000
+policies:
+  imperfect_careful:
+    parents: 0.0005
+    good_or_better: 0.7855
+    book_finished: 0.445
+    finance_good: 0.9865
+    mean_stress: 31.54113668825679
+    long_d14_p50: 25.0
+    long_d21_p50: 22.0
+    peak_stress_w5_p50: 73.83125
+    long_end_p50: 14.5
+    long_end_40: 0.0935
+    days_at_100_p50: 0.0
+    stress_goal_missed: 0.097
+    tense_count: 0.2975
+    support_she: 0.774
+    support_she_day_p50: 30.0
+    support_creature: 0.7405
+    support_creature_day_p50: 30.0
+    end_value_p50: 1919.3211987520249
+    urgent_taken: 0.6455
+    picked_count: 7.0725
+    shop_count: 3.3965
+    moved_in_of_good: 0.426479949077021
+    rel_weeks_missed: 0.776
+    pet_deficit_days: 1.6735
+    low_day_28_35: 0.633
+    best: 0.412
+    pet_goal: 0.918
+    relationship_goal: 0.874
+    stress_goal: 0.903
+  careful:
+    parents: 0.0
+    good_or_better: 0.954
+    book_finished: 0.6105
+    finance_good: 0.992
+    mean_stress: 29.69285050168032
+    long_d14_p50: 25.0
+    long_d21_p50: 22.0
+    peak_stress_w5_p50: 72.75
+    long_end_p50: 10.0
+    long_end_40: 0.041
+    days_at_100_p50: 0.0
+    stress_goal_missed: 0.041
+    tense_count: 0.1945
+    support_she: 0.7835
+    support_she_day_p50: 30.0
+    support_creature: 0.817
+    support_creature_day_p50: 30.0
+    end_value_p50: 1868.3547386873743
+    urgent_taken: 0.66
+    picked_count: 7.2635
+    shop_count: 3.3705
+    moved_in_of_good: 0.42872117400419285
+    rel_weeks_missed: 0.3295
+    pet_deficit_days: 0.0
+    low_day_28_35: 0.619
+    best: 0.5925
+    pet_goal: 1.0
+    relationship_goal: 0.9915
+    stress_goal: 0.959
+  book_heavy:
+    parents: 0.042
+    good_or_better: 0.483
+    book_finished: 1.0
+    finance_good: 0.514
+    mean_stress: 29.38469622735784
+    long_d14_p50: 25.0
+    long_d21_p50: 22.0
+    peak_stress_w5_p50: 66.75
+    long_end_p50: 26.75
+    long_end_40: 0.1985
+    days_at_100_p50: 0.0
+    stress_goal_missed: 0.196
+    tense_count: 0.1535
+    support_she: 0.7815
+    support_she_day_p50: 30.0
+    support_creature: 0.784
+    support_creature_day_p50: 30.0
+    end_value_p50: 781.455840560958
+    urgent_taken: 0.4645
+    picked_count: 7.4135
+    shop_count: 3.0
+    moved_in_of_good: 0.014492753623188406
+    rel_weeks_missed: 0.047
+    pet_deficit_days: 0.0
+    low_day_28_35: 0.9385
+    best: 0.483
+    pet_goal: 1.0
+    relationship_goal: 0.9905
+    stress_goal: 0.804
+  grinder:
+    parents: 0.016
+    good_or_better: 0.0
+    book_finished: 0.0
+    finance_good: 0.9165
+    mean_stress: 80.35237810922439
+    long_d14_p50: 39.28573364257812
+    long_d21_p50: 44.863873217944054
+    peak_stress_w5_p50: 100.0
+    long_end_p50: 91.06840934532515
+    long_end_40: 0.9985
+    days_at_100_p50: 15.0
+    stress_goal_missed: 0.9995
+    tense_count: 3.5915
+    support_she: 0.6605
+    support_she_day_p50: 4.0
+    support_creature: 0.561
+    support_creature_day_p50: 4.0
+    end_value_p50: 2463.945236466472
+    urgent_taken: 0.419
+    picked_count: 3.2015
+    shop_count: 6.0
+    moved_in_of_good: .nan
+    rel_weeks_missed: 5.561
+    pet_deficit_days: 18.441
+    low_day_28_35: 0.2805
+    best: 0.0
+    pet_goal: 0.0
+    relationship_goal: 0.0005
+    stress_goal: 0.0005
+  careless:
+    parents: 0.6495
+    good_or_better: 0.0
+    book_finished: 0.0
+    finance_good: 0.0555
+    mean_stress: 51.44924987907196
+    long_d14_p50: 30.5
+    long_d21_p50: 31.0
+    peak_stress_w5_p50: 100.0
+    long_end_p50: 94.0
+    long_end_40: 1.0
+    days_at_100_p50: 4.0
+    stress_goal_missed: 1.0
+    tense_count: 1.7615
+    support_she: 0.0905
+    support_she_day_p50: 27.0
+    support_creature: 0.0085
+    support_creature_day_p50: 10.0
+    end_value_p50: -416.6163573977485
+    urgent_taken: 0.7005
+    picked_count: 5.6185
+    shop_count: 1.886
+    moved_in_of_good: .nan
+    rel_weeks_missed: 4.1955
+    pet_deficit_days: 18.575
+    low_day_28_35: 0.4035
+    best: 0.0
+    pet_goal: 0.0005
+    relationship_goal: 0.0035
+    stress_goal: 0.0
+  greedy_optimal:
+    parents: 0.013
+    good_or_better: 0.0
+    book_finished: 0.0
+    finance_good: 0.977
+    mean_stress: 76.21105447404966
+    long_d14_p50: 46.08274133722775
+    long_d21_p50: 52.5
+    peak_stress_w5_p50: 100.0
+    long_end_p50: 98.5
+    long_end_40: 1.0
+    days_at_100_p50: 13.0
+    stress_goal_missed: 1.0
+    tense_count: 0.0
+    support_she: 0.6795
+    support_she_day_p50: 4.0
+    support_creature: 0.005
+    support_creature_day_p50: 2.0
+    end_value_p50: 3157.545890688145
+    urgent_taken: 0.8735
+    picked_count: 4.296
+    shop_count: 3.0
+    moved_in_of_good: .nan
+    rel_weeks_missed: 5.983
+    pet_deficit_days: 45.9075
+    low_day_28_35: 0.2235
+    best: 0.0
+    pet_goal: 0.0
+    relationship_goal: 0.0
+    stress_goal: 0.0
+support_off:
+  parents: 0.001
+  good_or_better: 0.5975
+  book_finished: 0.3975
+  finance_good: 0.979
+  mean_stress: 35.49646776791845
+  long_d14_p50: 25.0
+  long_d21_p50: 22.0
+  peak_stress_w5_p50: 80.334375
+  long_end_p50: 29.0
+  long_end_40: 0.2835
+  days_at_100_p50: 0.0
+  stress_goal_missed: 0.287
+  tense_count: 0.843
+  support_she: 0.0
+  support_she_day_p50: .nan
+  support_creature: 0.0
+  support_creature_day_p50: .nan
+  end_value_p50: 1868.441201087368
+  urgent_taken: 0.6455
+  picked_count: 7.0235
+  shop_count: 3.3965
+  moved_in_of_good: 0.4619246861924686
+  rel_weeks_missed: 1.192
+  pet_deficit_days: 1.978
+  low_day_28_35: 0.634
+  best: 0.324
+  pet_goal: 0.893
+  relationship_goal: 0.7615
+  stress_goal: 0.713
+targets:
+- policy: imperfect_careful
+  target: Finishes book ~40-50%
+  text: 44.5%
+  met: true
+  value: 0.445
+- policy: imperfect_careful
+  target: Best ~35-45%
+  text: 41.2%
+  met: true
+  value: 0.412
+- policy: imperfect_careful
+  target: Good or better ~70-80%
+  text: 78.5%
+  met: true
+  value: 0.7855
+- policy: imperfect_careful
+  target: Parents' ending <= 8%
+  text: 0.1%
+  met: true
+  value: 0.0005
+- policy: imperfect_careful
+  target: Moves in together in 40-60% of its good-or-better runs
+  text: 42.6%
+  met: true
+  value: 0.426479949077021
+- policy: careful
+  target: Parents' ending <= 2%
+  text: 0.0%
+  met: true
+  value: 0.0
+- policy: book_heavy
+  target: Finishes book >= 95%
+  text: 100.0%
+  met: true
+  value: 1.0
+- policy: book_heavy
+  target: Best ~45-55%
+  text: 48.3%
+  met: true
+  value: 0.483
+- policy: book_heavy
+  target: Good or better = best (good ending <= 2%)
+  text: 0.0%
+  met: true
+  value: 0.0
+- policy: book_heavy
+  target: Parents' ending or poor finances 15-30%
+  text: 17.1%
+  met: true
+  value: 0.1705
+- policy: grinder
+  target: Finishes book ~0% (<= 2%)
+  text: 0.0%
+  met: true
+  value: 0.0
+- policy: grinder
+  target: Best 0%
+  text: 0.0%
+  met: true
+  value: 0.0
+- policy: grinder
+  target: Good or better <= 10%
+  text: 0.0%
+  met: true
+  value: 0.0
+- policy: grinder
+  target: Parents' ending <= 5%
+  text: 1.6%
+  met: true
+  value: 0.016
+- policy: careless
+  target: Finishes book ~0-5%
+  text: 0.0%
+  met: true
+  value: 0.0
+- policy: careless
+  target: Best ~0% (<= 2%)
+  text: 0.0%
+  met: true
+  value: 0.0
+- policy: careless
+  target: Good or better <= 10%
+  text: 0.0%
+  met: true
+  value: 0.0
+- policy: careless
+  target: Parents' ending or poor finances >= 60%
+  text: 81.2%
+  met: true
+  value: 0.8115
+- policy: greedy_optimal
+  target: Best 0%
+  text: 0.0%
+  met: true
+  value: 0.0
+- policy: greedy_optimal
+  target: Good or better 0%
+  text: 0.0%
+  met: true
+  value: 0.0
+- policy: imperfect_careful
+  target: 'L arc: median L on day 14 25-32 (holding at the floor)'
+  text: '25.0'
+  met: true
+  value: 25.0
+- policy: imperfect_careful
+  target: 'L arc: median L on day 21 18-28 (the good day)'
+  text: '22.0'
+  met: true
+  value: 22.0
+- policy: imperfect_careful
+  target: 'L arc: median peak T in days 29-35 55-75'
+  text: '73.8'
+  met: true
+  value: 73.83125
+- policy: imperfect_careful
+  target: 'L arc: median L on day 42 12-28'
+  text: '14.5'
+  met: true
+  value: 14.5
+- policy: imperfect_careful
+  target: Average T over the run 28-40
+  text: '31.5'
+  met: true
+  value: 31.54113668825679
+- policy: imperfect_careful
+  target: S above 30 on >= 2 days of week 5 in >= 60% of runs
+  text: 63.4%
+  met: true
+  value: 0.6345
+- policy: imperfect_careful
+  target: Misses the stress goal in 10-15% of runs
+  text: 9.7%
+  met: false
+  value: 0.097
+- policy: imperfect_careful
+  target: Tense evenings 0.3-1.5 per run
+  text: '0.30'
+  met: false
+  value: 0.2975
+- policy: careful
+  target: Meets the stress goal in >= 90% of runs
+  text: 95.9%
+  met: true
+  value: 0.959
+- policy: careful
+  target: Median peak T in days 29-35 50-75
+  text: '72.8'
+  met: true
+  value: 72.75
+- policy: book_heavy
+  target: Meets the stress goal in >= 60% of runs
+  text: 80.4%
+  met: true
+  value: 0.804
+- policy: grinder
+  target: Average T 60-85
+  text: '80.4'
+  met: true
+  value: 80.35237810922439
+- policy: grinder
+  target: L >= 40 on day 42 in >= 80% of runs
+  text: 99.9%
+  met: true
+  value: 0.9985
+- policy: grinder
+  target: Fails the stress goal in >= 80% of runs
+  text: 100.0%
+  met: true
+  value: 0.9995
+- policy: grinder
+  target: Median days at T = 100 <= 16
+  text: 15 days
+  met: true
+  value: 15.0
+- policy: imperfect_careful
+  target: 'Support: "she notices" fires in 50-75% of runs'
+  text: 77.4%
+  met: false
+  value: 0.774
+- policy: imperfect_careful_support_off
+  target: 'Support off: good or better in >= 45% of runs'
+  text: 59.8%
+  met: true
+  value: 0.5975
+- policy: imperfect_careful
+  target: 'Trap check: L >= 40 entered before day 36, >= 25% recover within 7 days (best rescue or the early-warning response)'
+  text: plain 90%, best rescue 91%
+  met: true
+  value: null
+- policy: imperfect_careful
+  target: Lowest cash in days 28-35 in >= 60% of runs
+  text: 63.3%
+  met: true
+  value: 0.633
+- policy: imperfect_careful
+  target: Holds 7-9 picked effects at the end (shop items separate)
+  text: 7.1 picked (+ 3.4 bought)
+  met: true
+  value: 7.0725
+- policy: effects
+  target: No single offered effect in > 70% of top-decile runs (value-based policies)
+  text: 'highest: boundaries for book_heavy, 63%'
+  met: true
+  value: 0.63
+- policy: imperfect_careful
+  target: CAT tool picked 40-60% of the time when offered
+  text: 49%
+  met: true
+  value: 0.49337490257209665
+- policy: effects
+  target: No dead effects
+  text: none
+  met: true
+  value: null
+- policy: effects
+  target: Every shop item bought by a value-based policy in >= 10% of runs
+  text: all
+  met: true
+  value: null
+- policy: imperfect_careful
+  target: 'Effect boost: average +5-12%'
+  text: +6.5%
+  met: true
+  value: 0.06478188061021048
+- policy: imperfect_careful
+  target: 'Effect boost: last 5 workdays +7-15%'
+  text: +7.0%
+  met: true
+  value: 0.07042755763705477
+- policy: imperfect_careful
+  target: 'Feedback: longest gap without a job payment <= 10 days in >= 80% of runs'
+  text: 81%
+  met: true
+  value: 0.8135
+- policy: imperfect_careful
+  target: Story job accepted in >= 70% of runs (declinable)
+  text: 90%
+  met: true
+  value: 0.8975
+- policy: imperfect_careful
+  target: Accepts client C's urgent commission in 50-80% of runs
+  text: 65%
+  met: true
+  value: 0.6455
+- policy: imperfect_careful
+  target: Urgent commission always taken costs best <= 15 points
+  text: 11.6 points
+  met: true
+  value: 0.11649999999999999
+- policy: imperfect_careful
+  target: Urgent commission always taken raises the moving-in share (of good+) by >= 5 points
+  text: +4.6 points
+  met: false
+  value: 0.04563418840676625
+targets_met: 47/51
+nook_bought:
+  imperfect_careful: 1.0
+  careful: 1.0
+  book_heavy: 1.0
+  grinder: 1.0
+  careless: 0.322
+config:
+  stress.long.her_crunch_day: 3
+  week5.illness.extra_care_hours: 3
+  week5.illness.broken_night_hours: 4
+  stress.short.busy_day_threshold: 11
+  stress.short.busy_day_hour: 2
+  stress.conversion.share: 0.35
+  stress.conversion.daily_cap: 1.5
+  stress.short.sleep_recovery_full: 0.3
+  stress.short.sleep_recovery_short: 0.25
+  stress.short.exhausted_sleep_extra: 0.3
+  stress.long.runway_low: 4
+  stress.long.runway_very_low: 2
+  stress.long.rent_due: 4
+  stress.long.payment_arrives: -1.5
+  stress.long.book_milestone: -4
+  stress.long.good_day: -3
+  stress.long.her_good_week: -0.75
+  stress.long.calm_day: -1
+  stress.long.relief_evening: -4.5
+  stress.floor.drift_per_day: 1
+  support.she_notices.long_relief: 12
+  support.she_notices.short_relief: 5
+  support.creature_comforts.long_relief: 4
+  support.creature_comforts.short_relief: 2.5
+  strain.tiers.0.tense_chance: 0.5
+  strain.tiers.1.tense_chance: 0.7
+  strain.tiers.0.pet_extra_hours: 0.25
+  strain.tiers.1.pet_extra_hours: 0.25
+  start.cash: 1400
+  book.remaining_hours: 57.5
+  moving_in.cost: 1000
+  effects.pool.cat_tool.price_per_week: 50
+  stress.conversion.threshold: 40
+  week5.urgent_commission.words: 6000
+  effects.pool.sunday_brunch.short_relief: 3
+  effects.pool.reading_nook.leisure_day_short_relief: 2
+  early_warning.rise: 8
+  early_warning.over_days: 5
+  early_warning.min_gap_days: 7
+  support.she_notices.no_missed_weeks: 2
+  support.she_notices.no_tense_days: 3
+  support.creature_comforts.max_deficit_days: 2
+  support.earliest_day: null
+  effects.pool.reading_nook.price: 100
+how_set:
+  stress.long.her_crunch_day: 'searched: kept'
+  week5.illness.extra_care_hours: 'searched: kept'
+  week5.illness.broken_night_hours: 'searched: kept'
+  stress.short.busy_day_threshold: 'searched: moved'
+  stress.short.busy_day_hour: 'searched: kept'
+  stress.conversion.share: 'searched: kept'
+  stress.conversion.daily_cap: 'searched: kept'
+  stress.short.sleep_recovery_full: 'searched: kept'
+  stress.short.sleep_recovery_short: 'searched: kept'
+  stress.short.exhausted_sleep_extra: 'searched: kept'
+  stress.long.runway_low: 'searched: moved'
+  stress.long.runway_very_low: 'searched: kept'
+  stress.long.rent_due: 'searched: kept'
+  stress.long.payment_arrives: 'searched: kept'
+  stress.long.book_milestone: 'searched: kept'
+  stress.long.good_day: 'searched: kept'
+  stress.long.her_good_week: 'searched: kept'
+  stress.long.calm_day: 'searched: kept'
+  stress.long.relief_evening: 'searched: kept'
+  stress.floor.drift_per_day: 'searched: kept'
+  support.she_notices.long_relief: 'searched: kept'
+  support.she_notices.short_relief: 'searched: kept'
+  support.creature_comforts.long_relief: 'searched: moved'
+  support.creature_comforts.short_relief: 'searched: kept'
+  strain.tiers.0.tense_chance: 'searched: kept'
+  strain.tiers.1.tense_chance: 'searched: kept'
+  strain.tiers.0.pet_extra_hours: 'searched: kept'
+  strain.tiers.1.pet_extra_hours: 'searched: kept'
+  start.cash: 'searched: moved'
+  book.remaining_hours: 'searched: kept'
+  moving_in.cost: 'searched: kept'
+  effects.pool.cat_tool.price_per_week: 'searched: kept'
+sensitivity_top:
+- - book remaining hours H
+  - 0.553
+- - starting cash
+  - 0.36400000000000005
+- - rent
+  - 0.301
+- - 'support: triggers (L 40, T 70)'
+  - 0.288
+- - 'week 5: commission words'
+  - 0.14349999999999996
+- - effect sizes
+  - 0.13849999999999996
+- - finance-good bar
+  - 0.1375
+- - 'L load: her crunch'
+  - 0.1365
+overlay_imperfect_careful:
+  parents: 0.0005
+  good_or_better: 0.7629999999999999
+  book_finished: 0.4415
+  finance_good: 0.9865
+  mean_stress: 31.910392133881622
+  long_d14_p50: 25.0
+  long_d21_p50: 22.0
+  peak_stress_w5_p50: 74.0
+  long_end_p50: 15.5
+  long_end_40: 0.111
+  days_at_100_p50: 0.0
+  stress_goal_missed: 0.115
+  tense_count: 0.3555
+  support_she: 0.718
+  support_she_day_p50: 30.0
+  support_creature: 0.601
+  support_creature_day_p50: 30.0
+  end_value_p50: 1917.9272686348754
+  urgent_taken: 0.6455
+  picked_count: 7.0635
+  shop_count: 3.3965
+  moved_in_of_good: 0.4305373525557012
+  rel_weeks_missed: 0.811
+  pet_deficit_days: 1.707
+  low_day_28_35: 0.633
+  best: 0.407
+  pet_goal: 0.912
+  relationship_goal: 0.852
+  stress_goal: 0.885
+  support_off_good_or_better: 0.5975
