@@ -28,6 +28,7 @@
 - **Why they live apart** (decided 2026-11-30): her lease, and she's still deciding whether to move in. Her doubts are her own, not his fault (see "Living situation").
 - **Normal difficulty is designed first** (decided 2026-11-29); Gentle and Hard follow. On Normal, both stress layers are shown as **bars with short text descriptions**, taxes are shown as **net pay**, the early warning is a **text reminder**, the daily cycle's unit is **the hour**, and the simulation's **cost of cutting sleep** is the game rule (see "Daily cycle" and "Meters and visibility").
 - **The daily loop** (decided 2026-11-30): a **drag-and-drop timeline** that snaps to half hours; fixed, resizable and minimum-length blocks; **time with her as a kind of event**; a short-sighted **auto-arrangement** with a "repeat yesterday" button; interruptions split by **time cost**; and **her messages** as a channel of their own, where long silence has a cost (see "Daily cycle" and "Her messages").
+- **Seeing ahead and looking back** (decided 2026-12-15): a **money app** on his phone (cash, runway, money owed, spending that tells a story), a **personal calendar** of important days, **invitations** for time with her, and a **journal** with an end-of-day review. Every must-see item now has a home (see "Calendar, journal and the phone").
 
 ## Premise
 
@@ -98,7 +99,8 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
 - **Split by time cost.** Any interruption can offer a choice; what differs is the time it takes.
   - **Under 30 minutes** (shorter than the planner's step): not scheduled, and it changes **story state only** (a bond, a callback, how someone talks to him), never time, money or stress. Example: the creature knocks over a cup. He can try to teach it not to; it won't work, and it will do it again, but it likes him for trying.
   - **30 minutes or more:** takes its time from the 0–25% of work time the simulation already reserves, so choices decide *how* that time is lost and what it plants, not whether more time is lost.
-- Still open: whether minute-level interruptions pause the day or appear as a small card the player can act on or let pass (to avoid choice fatigue over 42 days).
+- **How minute-level interruptions appear** depends on their function (and the art available). **Most are a small card** the player can act on or let pass while the day goes on. One **pauses the day** when it happens for the first time, is interesting, and involves the creature, so first moments with it get a beat of their own.
+  - Detail to settle when building: whether "first time" means the first time in this run or the first time ever (across runs). Counting across runs would let returning players skip pauses they've already seen.
 
 ## Her messages (decided 2026-11-30)
 
@@ -111,6 +113,34 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
   - a **second silent stretch** in the same run leads to a conversation between them, and **the next evening with her is tense** (the existing rule: it counts half, adds stress, and blocks "she notices" for a few days).
   - Recorded, not applied: a harsher consequence, the week counting as missed with her, in case playtesting shows the tense evening is too light.
 - These rules don't touch the frozen economy: the simulated players never went silent, so a player who replies, even briefly, is never affected.
+
+## Calendar, journal and the phone (decided 2026-12-15)
+
+### The money app
+- An app on his phone, next to her messages: **cash, the runway** (days of costs left) and **money owed** with expected dates.
+- **Spending tells a story:** records are itemized and specific ("the creature chewed the charger, $35"), and they add up to the frozen totals. The random small costs that already exist ($20–150, about one every four days) become these stories; shop items, vet bills and rent are itemized already. The records only describe: they don't add new spending choices.
+- **Living costs are written as purchases that cover a period** (a weekly grocery run, the monthly phone bill), whose average is the frozen $48 a day. Whether the game takes them daily or in those lumps is decided when building; lumps need a quick check in the frozen simulator first.
+- A **savings goal** can appear here from week 4 (see "His savings thoughts").
+
+### The calendar
+- **Personal, not a schedule:** only important days, each with a mark and a short line, and only once he knows about them. Rent is there from day 1; her crunch appears once she mentions it; the week-5 illness never appears in advance.
+- **Expected payments live in the money app;** only story-sized ones (the week-2 job paid on day 33) go on the calendar.
+- **The player's own reminders** look different from the system's and can be edited or removed. Still open: what players would actually want to pin (see "Open questions").
+
+### Time with her
+- Comes from **invitations, hers and his**, as it would in life. There must be enough each week to meet the relationship need, including her crunch weeks with only 2 free evenings, so a player who accepts never misses a week for lack of chances.
+
+### The journal and the end-of-day review
+- Each day ends with a journal entry: **an objective description** of what happened, then **his own review**.
+- **His review is skipped when stress is too high** (and in some other situations). A missing review is itself a sign of stress.
+- **The warning sign and the care record** (time with her, tense evenings, the creature's care) **always appear in the objective part**, so they never disappear when they're needed most.
+- Over 42 days, the journal becomes a record of how the player lived, which the ending can draw on alongside the finished book and the creature's personality.
+
+### His savings thoughts
+- Savings come up as **side thoughts** during the run, and **at least once, clearly, in week 4** (before day 29) he thinks seriously about life afterwards and about saving. Client C's urgent commission on day 29 is a trade-off with savings for moving in, so the player must know savings matter before it arrives.
+
+### Her spreadsheet
+- Shows **levels of his state** that can be read at a glance, unlike the descriptive journal. It matters most on Hard, where stress is only body language. If it ever shows the relationship or the creature as levels, that's a deliberate exception to "never numbers": her quantifying lens, earned through an evening with her.
 
 ## Roguelike effects
 
@@ -215,17 +245,17 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
 
 ### What the player must be able to see
 
-The economy only balances if the player can see these coming (from the simulation's freeze summary); how each is shown is part of the stress-visibility and UI design:
-- the bill calendar, above all the day-31 rent (with the day-26 reminder);
-- the cash runway (how many days of costs are left);
-- the money-owed list: who owes what, and when it should arrive;
-- her crunch weeks, announced in advance;
-- the warning sign when long-term stress rises fast;
-- a day's planned hours, and when a plan tips into a "busy day";
-- how the relationship and the creature's care have been going: missed weeks, tense evenings, neglected days (they decide whether support is earned, so without this record support would feel random);
-- how much of the book is left;
-- what moving in together will cost, so it can be planned from week 5;
-- unread messages from her, since a long silence has a cost.
+The economy only balances if the player can see these coming (from the simulation's freeze summary). Where each lives (decided 2026-12-15):
+- the bill calendar, above all the day-31 rent (with the day-26 reminder) → **the calendar**;
+- the cash runway (how many days of costs are left) → **the money app**;
+- the money-owed list: who owes what, and when it should arrive → **the money app**;
+- her crunch weeks, announced in advance → **her messages**, then **the calendar**;
+- the warning sign when long-term stress rises fast → **the journal's objective part**;
+- a day's planned hours, and when a plan tips into a "busy day" → **the planner's summary**;
+- how the relationship and the creature's care have been going: missed weeks, tense evenings, neglected days (they decide whether support is earned, so without this record support would feel random) → **the journal's objective part**;
+- how much of the book is left → **the planner's list**;
+- what moving in together will cost, so it can be planned from week 5 → **his savings moment in week 4** and **the money app's goal**;
+- unread messages from her, since a long silence has a cost → **the phone**.
 
 ### Playtesting notes
 - The tuned stress reliefs for good moments are small. If accomplishments (a book milestone, the good day) feel weak in play, strengthen how they're presented (the scene, music, the creature's reaction) before changing the numbers.
@@ -248,8 +278,8 @@ The economy only balances if the player can see these coming (from the simulatio
 - Gentle and Hard: their presets, and how visible stress is on each (Normal shows both layers as bars with text).
 - How taxes are shown on Gentle and Hard, if different from Normal's net pay.
 - Remaining event system details (see above).
-- Whether minute-level interruptions pause the day or appear as a card (see "Interruptions").
-- How each item in "What the player must be able to see" is shown.
+- What players would actually want to pin as their own calendar reminders (see "The calendar").
+- Whether living costs are taken from cash daily or as period purchases (see "The money app").
 - Platform/engine.
 
 (Effect sizes, offer rates and starting cash were set by the simulation and are frozen after round 8; see `SIM_BASELINE.md`.)
