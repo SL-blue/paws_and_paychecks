@@ -15,11 +15,9 @@ Format:
 ## Waiting on Nancy
 
 Round 8's questions are answered (`design/DECISIONS.md` → "The economy is frozen — after round 8"). Open decisions:
-- PR to review: `sim/living-cost-schedule` (schedule A adopted in `data/economy.yaml`, the Sunday variant checked, the agent opens PRs itself).
-- M1 · Optional: the grocery run on Sunday instead of Saturday. Results differ only slightly (no row more than 1.4 points; 24 of 120 rows beyond the tight paired noise), so the default stays Saturday.
-- M1 · Design: how each must-see item is shown (the full list is in To-dos).
-- M1 · Decide: an earned way back from overwork (e.g. a forced rest day); must not reopen the economy.
-- M1 · Decide: the remaining event-system details.
+- PR to review: `design/regular-clients-draft` (`design/REGULAR_CLIENTS_DRAFT.md`, a draft to react to; its open questions are at the end).
+- M1 · Decide: the regular clients' draft (people, habits as written, which story commissions to keep, the four open questions).
+- M1 · Optional: the grocery run on Sunday instead of Saturday (to confirm, per the 2026-12-17 decision). Results differ only slightly (no row more than 1.4 points; 24 of 120 rows beyond the tight paired noise), so the default stays Saturday.
 - M1 · Prototype: one week of her messages with topics (the direction to try, 2026-12-16).
 - M1 · Decide: Gentle and Hard presets, including stress visibility (after Normal).
 - M3 · Decide: platform and engine (old #45).
@@ -31,31 +29,46 @@ Round 8's questions are answered (`design/DECISIONS.md` → "The economy is froz
 - [x] Test the weekly trap states (tense two weeks, spiral) with a day-36 cut-off, if Nancy agrees · sim · ? · added 2026-11-28 (done in round 5)
 - [x] Let the stress search also score the ending targets, if Nancy agrees · sim · ? · added 2026-11-28 (done in round 5)
 
-- [ ] Design: how each must-see item is shown: the bill calendar and rent reminder, cash runway, money owed with expected dates, her crunch weeks, the warning sign, planned hours against the busy-day line, the book's remaining work, the moving-in threshold, and his own care record (missed weeks with her, tense evenings, days the creature was neglected) · design · M1 (Nancy) · added 2026-11-30
+- [x] Design: how each must-see item is shown: the bill calendar and rent reminder, cash runway, money owed with expected dates, her crunch weeks, the warning sign, planned hours against the busy-day line, the book's remaining work, the moving-in threshold, and his own care record (missed weeks with her, tense evenings, days the creature was neglected) · design · M1 (Nancy) · added 2026-11-30 (decided 2026-12-15: calendar, money app, her messages, journal, planner, his savings moment, the phone)
 - [x] Decide: arrange the day in hours or larger blocks (the unit is the hour) · design · M1 (Nancy) · added 2026-11-30 (decided)
-- [ ] Decide: an earned way back from overwork (e.g. a forced rest day); must not reopen the economy · design · M1 (Nancy) · added 2026-11-30
+- [x] Decide: an earned way back from overwork (e.g. a forced rest day); must not reopen the economy · design · M1 (Nancy) · added 2026-11-30 (decided 2026-12-16: no new mechanic; the illness day is presented as the forced stop)
 - [x] Decide: how interruptions are answered · design · M1 (Nancy) · added 2026-11-30 (decided)
 - [x] Decide: what the auto-arrangement puts first · design · M1 (Nancy) · added 2026-11-30 (decided)
-- [ ] Decide: the remaining event-system details · design · M1 (Nancy) · added 2026-11-30
+- [x] Decide: the remaining event-system details · design · M1 (Nancy) · added 2026-11-30 (decided 2026-12-16: events dress the existing rolls; state-triggered events story-only; stages = the five phases; tags and weights)
 - [ ] Decide: Gentle and Hard presets, including stress visibility (after Normal) · design · M1 (Nancy) · added 2026-11-30
-- [ ] Design: the regular clients' habits and further story commissions (Nancy wants a draft to react to) · design · M1 · added 2026-11-30
+- [x] Design: the regular clients' habits and further story commissions · design · M1 · added 2026-11-30 (draft: `design/REGULAR_CLIENTS_DRAFT.md`)
+- [ ] Decide: the regular clients' draft (people, habits as written, which story commissions to keep, the four open questions) · design · M1 (Nancy) · added 2026-12-16
 - [ ] Prototype: one week of her messages with topics (rough text prototype) · design · M1 · added 2026-12-16
 - [x] Check: living costs as period purchases (lumps) vs daily, in the frozen simulator · sim · M1 · added 2026-12-16 (done: `sim/reports/LIVING_COSTS_CHECK.md`)
 - [x] Decide: living costs taken daily or as purchases, and how the money app reads the runway · design · M1 (Nancy) · added 2026-12-16 (decided 2026-12-17: weekly purchases, schedule A; runway at the daily average)
 - [x] Adopt schedule A in `data/economy.yaml`, update SIM_BASELINE §4, check a Sunday grocery run · sim · M1 · added 2026-12-17 (done; default stays Saturday)
 - [ ] Decide (optional): grocery run on Saturday (default) or Sunday · design · M1 (Nancy) · added 2026-12-17
+- [ ] Idea for later: going grocery shopping with her on the weekend (from the 2026-12-17 decision) · story · M2 · added 2026-12-17
 - [ ] Re-run schedule A with week 5's Thursday bill share moved to days 33–35 (optional: fewer day-32 crises) · sim · M1 · added 2026-12-16
 - [x] Story: why she and the character live apart · story · M2 (Nancy) · added 2026-11-30 (decided)
 - [ ] Story: the 42-day beat sheet (old #36, #37–#42); characters; first random-event pools by stage · story · M2 · added 2026-11-30
 - [ ] Write: the text descriptions for the stress bars, and the early-warning lines · story · M2 · added 2026-11-30
 - [ ] Decide: platform and engine (old #45) · code · M3 (Nancy) · added 2026-11-30
+- [ ] Playtest: do players forget things without their own plans or reminders, especially in week 5 (left out for now, 2026-12-16) · code · M3 · added 2026-12-17
 - [ ] Calibrate event weights (old #46); build a playable week-1 prototype (old #47); playtest first the book pacing, first-month cash and rent · code · M3 · added 2026-11-30
 
 <!-- Format: - [ ] <short imperative title> · <label> · <milestone or "?">[ (Nancy)] · added YYYY-MM-DD; "(Nancy)" marks a decision only Nancy can make -->
 
 ## Log
 
-### Living costs as period purchases (M1 check) · issue none · In review
+### Regular clients: a draft to react to (M1) · issue none · In review
+- **2026-12-17:** Rebased onto main after the living-cost PR (#55) was merged; PROGRESS.md keeps both sides and is
+  refreshed with the 2026-12-15 to 12-17 decisions: the must-see items, the way back from overwork and the event-system
+  details are decided (off "Waiting on Nancy"); living costs are weekly purchases (schedule A); new to-dos for the
+  week-5 forgetting playtest and the grocery-shopping-with-her idea.
+- **2026-12-16:** Wrote `design/REGULAR_CLIENTS_DRAFT.md` (design only, no code or runs): for A (Marit, the agency
+  PM), B (Teodor, a small shop owner) and C (Ines, a publishing coordinator), who they are, their voice with sample
+  messages, their habits expressed inside the frozen numbers and how a player learns them, their existing story
+  beats as scenes, and 1–2 further story commissions each (habit-job replacements or story only). Ideas that need a
+  number change or a sim check are listed separately; a story-only note on his book from C's side is marked as an
+  idea. Everything is a proposal.
+
+### Living costs as period purchases (M1 check) · issue none · Done
 - **2026-12-17:** Nancy adopted schedule A. `data/economy.yaml`: `living_schedule.enabled: true`, `variant: weekly`
   (groceries on Saturday), `runway: average` (cash ÷ $50 a day); SIM_BASELINE §4 describes it. Added the Sunday variant
   `weekly_sunday` (groceries Sunday, household Saturday) and re-ran the check (2,000 seeds, ~8 min; the earlier variants
@@ -64,7 +77,7 @@ Round 8's questions are answered (`design/DECISIONS.md` → "The economy is froz
   Saturday. Tests: daily-mode rule tests use a `daily_cfg` fixture; new tests for the adopted default and the Sunday swap
   (129 pass). `--verify` now runs with schedule A (not re-run). Repo rules: the agent opens PRs itself with
   `gh pr create` (CLAUDE.md, PROJECT_OPS.md; `gh pr create`/`gh pr edit` allowed in `.claude/settings.json`, every deny
-  rule kept); Nancy merges.
+  rule kept); Nancy merges. Merged as #55.
 - **2026-12-16:** Added an optional `costs.living_schedule` to `data/economy.yaml` (off by default; no default number
   changed) with three named variants, each totalling exactly $2,016: A "weekly" (every week $336), B "weekly +
   monthly" with the run's $588 of bills on day 15 or on day 30. When on, the day's costs, `scheduled_costs`, the
