@@ -207,7 +207,8 @@ class Policy:
 
     def shop(self, cfg, st):
         """Buy a shop item when its value exceeds its price (§8.5), if cash stays above a reserve."""
-        reserve = self.p["shop_reserve_days"] * costs.daily_running_cost(cfg, st.day, effects.living_saving(cfg, st.held))
+        reserve = costs.cost_ahead(cfg, st.day, self.p["shop_reserve_days"], effects.living_saving(cfg, st.held),
+                                   include_today=True)   # the shop opens in the morning, before today's costs
         buys, cash = [], st.cash
         for eid in effects.shop_items(cfg):
             if eid in st.held:
@@ -231,7 +232,7 @@ class Policy:
         deadline day, pay whatever cash there is."""
         if st.day >= st.loan["due_day"]:
             return max(0.0, st.cash)
-        reserve = cfg["lifelines"]["repay_reserve_days"] * costs.daily_running_cost(cfg, st.day, effects.living_saving(cfg, st.held))
+        reserve = costs.cost_ahead(cfg, st.day, cfg["lifelines"]["repay_reserve_days"], effects.living_saving(cfg, st.held))
         return max(0.0, st.cash - reserve)
 
 

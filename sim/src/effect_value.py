@@ -152,7 +152,7 @@ def estimate(cfg, st, eid, p, c):
         v["hours"] -= par("time_saturday") * c["saturdays"]
         v["stress"] -= 0 if c["has_weekend_work"] else -cfg["stress"]["short"]["no_paid_work_day"] * c["saturdays"]
     elif eid == "frugal_cooking":
-        v["money"] += par("living_saving") * D
+        v["money"] += costs.living_saved(cfg, st.day + 1, cfg["calendar"]["days"], par("living_saving"))
         v["hours"] -= par("time_daily") * D
     elif eid == "morning_pages":
         relief = effects.book_relief_per_hour(cfg, [eid])[0] + cfg["stress"]["short"]["book_hour"]
@@ -269,7 +269,7 @@ def expected_bill(cfg, st):
 
 
 def cash_outflows(cfg, st, day):
-    out = costs.daily_running_cost(cfg, day, effects.living_saving(cfg, st.held))
+    out = costs.running_cost(cfg, day, effects.living_saving(cfg, st.held))
     out += sum(f["amount"] for f in cfg["costs"]["fixed"] if f["day"] == day) + costs.rent_due(cfg, day)
     if day == cfg["costs"]["transformation_day"]:
         out += expected_bill(cfg, st)
@@ -337,7 +337,7 @@ def cash_lift(cfg, st, eid, p, c, days_to_low):
     if eid == "side_class":
         return par("saturday_income") * sum(1 for d in range(st.day + 1, st.day + days_to_low + 1) if cal.weekday(d) == 6)
     if eid == "frugal_cooking":
-        return par("living_saving") * days_to_low
+        return costs.living_saved(cfg, st.day + 1, st.day + days_to_low, par("living_saving"))
     return 0.0
 
 

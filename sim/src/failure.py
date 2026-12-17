@@ -59,7 +59,7 @@ def crisis_causes(cfg, st, day):
 # --- trap states -----------------------------------------------------------------------------------
 
 def runway(cfg, st, day):
-    return st.cash / costs.daily_running_cost(cfg, day, effects.living_saving(cfg, st.held))
+    return costs.runway_days(cfg, st.cash, day, effects.living_saving(cfg, st.held))
 
 
 def weekly_flags(cfg, st):

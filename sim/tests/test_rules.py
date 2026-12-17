@@ -192,6 +192,74 @@ def test_rent_and_fixed_bills(cfg):
     assert dict(costs.scheduled_costs(cfg, 5, living_saving=6))["living"] == 42
 
 
+VARIANTS = ("weekly", "weekly_monthly_day15", "weekly_monthly_day30")
+
+
+def scheduled(cfg, variant="weekly"):
+    return with_overrides(cfg, {"costs.living_schedule.enabled": True, "costs.living_schedule.variant": variant})
+
+
+def test_living_schedule_is_off_by_default(cfg):
+    assert costs.schedule(cfg) is None
+    assert costs.living_items(cfg, 6) == [("living", 48)]
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_living_schedule_totals_48_a_day_over_the_run(cfg, variant):
+    days, per_day = cfg["calendar"]["days"], cfg["costs"]["living_per_day"]
+    items = cfg["costs"]["living_schedule"]["variants"][variant]
+    assert costs.schedule_total(items) == per_day * days == 2016
+    assert all(1 <= d <= days for d, *_ in costs.purchases(items))
+    on = scheduled(cfg, variant)
+    assert sum(a for d in range(1, days + 1) for _, a in costs.living_items(on, d)) == pytest.approx(2016)
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_frugal_saving_takes_the_same_total_from_groceries_only(cfg, variant):
+    on, days = scheduled(cfg, variant), cfg["calendar"]["days"]
+    taken = lambda saving: sum(a for d in range(1, days + 1) for _, a in costs.living_items(on, d, saving))  # noqa: E731
+    assert taken(0) - taken(6) == pytest.approx(6 * days)
+    assert costs.living_items(on, 1, 6) == costs.living_items(on, 1, 0)        # no grocery run on day 1
+    assert dict(costs.living_items(on, 6, 6))["weekly groceries"] == pytest.approx(130 - 42)
+    assert costs.living_saved(on, 1, days, 6) == pytest.approx(6 * days)
+    assert costs.living_saved(cfg, 10, 19, 6) == 60                              # daily: 6 a day
+
+
+def test_scheduled_costs_follow_the_schedule(cfg):
+    on = scheduled(cfg, "weekly_monthly_day30")
+    day30 = dict(costs.scheduled_costs(on, 30))
+    assert day30["monthly bills (phone, internet, utilities, insurance)"] == 588 and "living" not in day30
+    assert costs.running_cost(on, 6) == 130 + 2 and costs.running_cost(on, 7) == 28 + 2
+
+
+def test_runway_walks_the_purchases_due(cfg):
+    on = scheduled(cfg)
+    # end of day 4 (Thursday): Fri 16 + 2, Sat 130 + 2, Sun 28 + 2 -> $180 covers exactly 3 days
+    assert costs.runway_days(on, 180, 4) == pytest.approx(3.0)
+    assert costs.runway_days(on, 18 + 66, 4) == pytest.approx(1.5)       # Friday, then half of Saturday
+    assert costs.runway_days(cfg, 500, 4) == pytest.approx(10.0)        # daily: cash / $50
+    assert costs.runway_days(on, -100, 4) == costs.runway_days(cfg, -100, 4)
+    assert costs.runway_days(on, 1000, 41) == pytest.approx(1 + (1000 - 31) / 51)   # day 42, then the daily average
+
+
+def test_reserves_count_the_days_ahead(cfg):
+    on = scheduled(cfg)
+    assert costs.cost_ahead(cfg, 4, 3) == 3 * 50
+    assert costs.cost_ahead(on, 4, 3) == 18 + 132 + 30                   # from tomorrow
+    assert costs.cost_ahead(on, 4, 3, include_today=True) == (98 + 18) + 18 + 132
+    assert costs.cost_ahead(on, 4, 1.5) == pytest.approx(18 + 66)
+
+
+def test_daily_mode_runs_are_unchanged_by_the_schedule_code(cfg):
+    pcfg = load_policies()
+    off = engine.run(cfg, policies.make("imperfect_careful", pcfg), 7)
+    explicit = engine.run(with_overrides(cfg, {"costs.living_schedule.enabled": False}),
+                          policies.make("imperfect_careful", pcfg), 7)
+    assert off["cash_series"] == explicit["cash_series"]
+    lumps = engine.run(scheduled(cfg), policies.make("imperfect_careful", pcfg), 7)
+    assert lumps["costs"]["weekly groceries"] > 0 and "living" not in lumps["costs"]
+
+
 def test_transformation_tier_depends_on_care_and_odds_scale(cfg):
     good = [costs.transformation_bill(cfg, s, 0) for s in range(3000)]
     bad = [costs.transformation_bill(cfg, s, 10) for s in range(3000)]
