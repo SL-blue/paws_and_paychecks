@@ -283,9 +283,10 @@ def write(results, out_dir, commentary_path):
           "(a partial day counts its share), instead of cash ÷ $50. See Open issues.",
           f"- Δ = variant − daily on the same seeds. Noise = ±{NOISE_Z} standard deviations of Δ over {BOOT} paired bootstrap "
           "resamples of the seeds (round 8's method, applied to the difference). **⚑** = beyond noise.",
-          f"- With ~{sum(len(t) for t in comparison.values()) * (len(results['variants']) - 1)} row × variant comparisons, "
-          "a few ⚑ are expected by chance alone (about 1 in 20 at 2 sd). A flag on a row whose size doesn't matter to "
-          "any target is reported but not treated as a finding.",
+          f"- {sum(len(t) for t in comparison.values()) * (len(results['variants']) - 1)} row × variant comparisons: about "
+          "1 in 20 would be flagged by chance alone, and because both arms share their seeds, even very small real "
+          "changes are flagged. Read the flags by size; a flag on a row whose size doesn't matter to any target is "
+          "reported but not treated as a finding.",
           "- Daily mode reproduces round 8 bit for bit (checked against the saved round-8 runs), so the daily column is "
           "round 8's result.", ""]
     L += ["## Rows beyond noise", ""]

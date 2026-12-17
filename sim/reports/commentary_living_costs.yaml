@@ -1,0 +1,79 @@
+# Hand-written commentary for sim/reports/LIVING_COSTS_CHECK.md (read by sim/src/living_check.py).
+# Written after the 2,000-seed run of 2026-12-16; numbers quoted here come from the tables the generator writes.
+
+summary: |
+  **Question:** does taking the frozen $48/day of living costs as period purchases (lumps) instead of daily change any
+  result beyond seed noise? **Answer: yes, and how much depends on where the big lumps land.**
+
+  - **A "weekly"** (groceries on Saturday, small purchases on weekdays, one ~$98 bill share each Thursday, every week
+    $336) is **safe**. No ending row moves for any policy: best, good or better, good finances, parents' ending and
+    the moving-in share all stay within noise. What moves is small and in the player's favour: for imperfect careful,
+    the day-31 rent crisis drops (crisis 32.5% → 30.6%, rent paid late 28.1% → 23.5%), the median lowest cash rises by
+    $30, and the lowest cash still falls in days 28–35 (62.6% → 65.7%). Some crises move from day 31 to day 32, where
+    week 5's Thursday bill share lands. Imperfect careful's frozen targets all still hold (stress-goal misses 11.4%).
+  - **B "weekly + monthly"** (the run's $588 of monthly bills on one day) is **not safe** on either day tested:
+    - **day 15:** the bills leave in week 3 instead of being spread out, so cash is lower through days 15–30.
+      Imperfect careful's good-or-better falls 76.1% → 70.0% and its stress-goal misses rise 11.6% → 19.8% (above its
+      9–15% band); careful's good or better drops 4.8 points; the grinder's parents' ending rises 9.4% → 15.1%.
+    - **day 30** (the pet bill's day, the day before rent): endings hold for the careful players, but day-31 crises rise
+      (imperfect careful's crisis 32.5% → 38.0%, rent paid late 28.1% → 35.6%), and the grinder's results swing by a lot
+      (parents' ending 9.4% → 2.4%, good finances +25 points). Most of that swing comes from how the runway is read, not
+      from the money itself (see the diagnostic).
+  - **Most of the stress and ending changes come from the runway reading, not from the cash.** With a schedule, the
+    simulator reads the runway as "how many days the cash covers, walking through the purchases actually due". One big
+    bill shortens that runway sharply in the days before it lands (day 15: more "runway low" stress), and makes it look
+    long while the bill is still weeks away (day 30: less stress, so the grinder works better). With the same lumps but
+    the runway read at the daily average (cash ÷ $50), B day 15's stress-goal misses rise only +2.4 points (not +8.2)
+    and good or better falls only 1.5 points (not 6.1). The extra crises on rent day stay: that part is the money. For
+    A, the two readings give the same results, because A spends about the same each week.
+
+flags: |
+  The paired noise is tight (both arms use the same seeds, so the world is identical and only the timing differs), so
+  many small changes are flagged ⚑: 197 of 360 row × variant comparisons (A 50, B day 15 78, B day 30 69). Read them by size. The flags that matter for the
+  frozen targets are the ending, stress-goal and crisis rows of **B day 15** and **B day 30**, discussed in the Summary.
+  For **A weekly**, the flagged rows are small changes in crisis and lifeline use (fewer crises, slightly more early
+  payments) and the average T (−0.3), none of them on an ending row.
+
+recommendation: |
+  **Proposal; Nancy decides. No schedule is adopted, and `living_schedule.enabled` stays false.**
+
+  1. **Lumps are safe if every week costs about the same (schedule A).** If the game takes living costs as purchases,
+     use A's shape: a weekly grocery run, small purchases on most days, and the monthly bills split into weekly-sized
+     shares (about $100 each) on different weeks. Endings, finances and the moving-in share stay as frozen.
+  2. **Don't put the monthly bills on one day.** A single ~$600 bill moves results beyond noise wherever it was tested:
+     on day 15 it breaks imperfect careful's stress band and lowers good or better; on day 30 it adds rent-day crises.
+     If the story wants "the monthly phone bill", show it as one of the weekly-sized shares, not as the whole month.
+  3. **Days to avoid for any lump above ~$100:** days 29–32 (the pet bill on day 30, rent and the vet booster on day 31,
+     the urgent commission's deadline on day 32) and the days just before them. In A, the one lump in that window is
+     week 5's Thursday bill share ($98 on day 32), which moves some first crises from day 31 to day 32; moving it to
+     day 33–35 (after the story-job payment on day 33) would probably remove those. **Not run**; it needs a quick
+     re-run before adoption.
+  4. **The runway shown in the money app** (and used for the "runway low" stress): with lumps, keep reading it at the
+     daily average (cash ÷ the day's average cost), as the frozen economy did. Walking through the purchases due makes
+     the runway jump around single bills, and that alone moved the stress results. With schedule A the two readings
+     give the same results, so this only matters if bigger lumps are ever used. This is a game-rule choice (owner
+     decision).
+  5. **Frugal cooking** works the same in both modes over a full run (the same $252 off the grocery runs). If it's
+     picked mid-week, the saving starts at the next grocery run, not the next day; that difference is too small to
+     show in the results.
+
+open_issues: |
+  Interpretation choices made for this check (also one line in `design/DECISIONS.md` → Implementation):
+  - **What the schedules contain.** A and B are my own drafts of plausible purchases (labels and amounts), built so each
+    totals exactly $2,016. In B, the "monthly" lump is the run's whole $588 of bills (4 bills over 1.4 months), not
+    one month's share, so it's the worst case for a single day.
+  - **Runway with a schedule** = days the end-of-day cash covers, walking forward from tomorrow through the purchases
+    due plus pet food (a partial day counts its share; days after day 42 cost the daily average). Cash ≤ 0 keeps the
+    old cash ÷ cost reading. The same reading feeds the "runway low" L load and the trap states (`cash_low`,
+    `broke_with_loan`). The diagnostic `runway: average` keeps cash ÷ $50 while the costs are taken in lumps.
+  - **The policies' cash reserves** (the shop's and loan repayment's "N days of costs") count the purchases due in the
+    next N days: from today for the shop (it opens in the morning, before the day's costs), from tomorrow for loan
+    repayment (after the day's costs). The task listed the day's costs, `scheduled_costs`, the projections and the
+    runway; the reserves also use living costs, so they follow the schedule too.
+  - **Frugal cooking with a schedule:** the run's total saving (6 × 42 = $252) is spread over the purchases marked
+    `groceries: true`, by size ($42 off each $130 grocery run). Its value to the policies counts the grocery runs
+    still ahead.
+  - **Noise:** round 8's method (2 sd over 200 paired bootstrap resamples), applied to the difference variant − daily
+    with both arms resampled on the same seed indices. With 360 comparisons, some flags are chance.
+  - **Policies:** the five player policies in the main variant (effects on, story job declinable), 2,000 seeds;
+    greedy-optimal is left out (it's a search), as are the trap rescues and the urgent-forced runs.

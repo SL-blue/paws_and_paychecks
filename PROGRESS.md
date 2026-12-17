@@ -11,11 +11,12 @@ Format:
 ## Now
 
 - M1, systems spec (Normal difficulty first): design decisions; no game code yet.
-- M1 · Check: living costs taken daily or as period purchases (lumps), in the frozen simulator · branch `sim/living-cost-schedule`
 
 ## Waiting on Nancy
 
 Round 8's questions are answered (`design/DECISIONS.md` → "The economy is frozen — after round 8"). Open decisions:
+- PR to open and review: `sim/living-cost-schedule` (living costs as period purchases; `sim/reports/LIVING_COSTS_CHECK.md`).
+- M1 · Decide: living costs daily or as purchases. Proposal: weekly-shaped purchases (schedule A) are safe; don't put the monthly bills on one day; keep the runway at the daily average.
 - M1 · Design: how each must-see item is shown (the full list is in To-dos).
 - M1 · Decide: an earned way back from overwork (e.g. a forced rest day); must not reopen the economy.
 - M1 · Decide: the remaining event-system details.
@@ -39,7 +40,9 @@ Round 8's questions are answered (`design/DECISIONS.md` → "The economy is froz
 - [ ] Decide: Gentle and Hard presets, including stress visibility (after Normal) · design · M1 (Nancy) · added 2026-11-30
 - [ ] Design: the regular clients' habits and further story commissions (Nancy wants a draft to react to) · design · M1 · added 2026-11-30
 - [ ] Prototype: one week of her messages with topics (rough text prototype) · design · M1 · added 2026-12-16
-- [ ] Check: living costs as period purchases (lumps) vs daily, in the frozen simulator · sim · M1 · added 2026-12-16
+- [x] Check: living costs as period purchases (lumps) vs daily, in the frozen simulator · sim · M1 · added 2026-12-16 (done: `sim/reports/LIVING_COSTS_CHECK.md`)
+- [ ] Decide: living costs taken daily or as purchases, and how the money app reads the runway · design · M1 (Nancy) · added 2026-12-16
+- [ ] Re-run schedule A with week 5's Thursday bill share moved to days 33–35, if Nancy picks lumps · sim · M1 · added 2026-12-16
 - [x] Story: why she and the character live apart · story · M2 (Nancy) · added 2026-11-30 (decided)
 - [ ] Story: the 42-day beat sheet (old #36, #37–#42); characters; first random-event pools by stage · story · M2 · added 2026-11-30
 - [ ] Write: the text descriptions for the stress bars, and the early-warning lines · story · M2 · added 2026-11-30
@@ -49,6 +52,20 @@ Round 8's questions are answered (`design/DECISIONS.md` → "The economy is froz
 <!-- Format: - [ ] <short imperative title> · <label> · <milestone or "?">[ (Nancy)] · added YYYY-MM-DD; "(Nancy)" marks a decision only Nancy can make -->
 
 ## Log
+
+### Living costs as period purchases (M1 check) · issue none · In review
+- **2026-12-16:** Added an optional `costs.living_schedule` to `data/economy.yaml` (off by default; no default number
+  changed) with three named variants, each totalling exactly $2,016: A "weekly" (every week $336), B "weekly +
+  monthly" with the run's $588 of bills on day 15 or on day 30. When on, the day's costs, `scheduled_costs`, the
+  policies' projections and reserves, and the runway (L load and trap states) follow it; frugal cooking takes its
+  $252 off the grocery runs. Daily mode reproduces round 8 bit for bit. Ran the five player policies at 2,000 seeds
+  (`python -m sim.run --living-costs`, ~6 min), compared with round 8's paired-bootstrap noise, plus a diagnostic with
+  the runway read at the daily average. Wrote `sim/reports/LIVING_COSTS_CHECK.md`.
+  - **A is safe:** no ending row moves; fewer rent-day crises (imperfect careful 32.5% → 30.6%).
+  - **B is not:** day 15 lowers imperfect careful's good or better (76.1% → 70.0%) and pushes its stress-goal misses
+    to 19.8%; day 30 adds rent-day crises (32.5% → 38.0%) and swings the grinder.
+  - Most of the stress change comes from walking the runway through single big bills; with the runway at the daily
+    average, the changes shrink. No schedule adopted: Nancy decides.
 
 ### Tooling: retire the board, update PROGRESS.md for the frozen economy · issue none · In review
 - **2026-11-30:** PROGRESS.md now records the frozen economy and M1 (Now, Waiting on Nancy, the M1–M3 to-dos). Retired
