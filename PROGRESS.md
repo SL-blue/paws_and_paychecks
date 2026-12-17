@@ -10,19 +10,17 @@ Format:
 
 ## Now
 
-- M1, systems spec (Normal difficulty first): design decisions; no code yet.
+- M1, systems spec (Normal difficulty first): design decisions; no game code yet.
+- M1 · Check: living costs taken daily or as period purchases (lumps), in the frozen simulator · branch `sim/living-cost-schedule`
 
 ## Waiting on Nancy
 
 Round 8's questions are answered (`design/DECISIONS.md` → "The economy is frozen — after round 8"). Open decisions:
 - M1 · Design: how each must-see item is shown (the full list is in To-dos).
-- M1 · Decide: arrange the day in hours or larger blocks (the unit is the hour).
 - M1 · Decide: an earned way back from overwork (e.g. a forced rest day); must not reopen the economy.
-- M1 · Decide: how interruptions are answered.
-- M1 · Decide: what the auto-arrangement puts first.
 - M1 · Decide: the remaining event-system details.
+- M1 · Prototype: one week of her messages with topics (the direction to try, 2026-12-16).
 - M1 · Decide: Gentle and Hard presets, including stress visibility (after Normal).
-- M2 · Story: why she and the character live apart.
 - M3 · Decide: platform and engine (old #45).
 
 ## To-dos
@@ -33,14 +31,16 @@ Round 8's questions are answered (`design/DECISIONS.md` → "The economy is froz
 - [x] Let the stress search also score the ending targets, if Nancy agrees · sim · ? · added 2026-11-28 (done in round 5)
 
 - [ ] Design: how each must-see item is shown: the bill calendar and rent reminder, cash runway, money owed with expected dates, her crunch weeks, the warning sign, planned hours against the busy-day line, the book's remaining work, the moving-in threshold, and his own care record (missed weeks with her, tense evenings, days the creature was neglected) · design · M1 (Nancy) · added 2026-11-30
-- [ ] Decide: arrange the day in hours or larger blocks (the unit is the hour) · design · M1 (Nancy) · added 2026-11-30
+- [x] Decide: arrange the day in hours or larger blocks (the unit is the hour) · design · M1 (Nancy) · added 2026-11-30 (decided)
 - [ ] Decide: an earned way back from overwork (e.g. a forced rest day); must not reopen the economy · design · M1 (Nancy) · added 2026-11-30
-- [ ] Decide: how interruptions are answered · design · M1 (Nancy) · added 2026-11-30
-- [ ] Decide: what the auto-arrangement puts first · design · M1 (Nancy) · added 2026-11-30
+- [x] Decide: how interruptions are answered · design · M1 (Nancy) · added 2026-11-30 (decided)
+- [x] Decide: what the auto-arrangement puts first · design · M1 (Nancy) · added 2026-11-30 (decided)
 - [ ] Decide: the remaining event-system details · design · M1 (Nancy) · added 2026-11-30
 - [ ] Decide: Gentle and Hard presets, including stress visibility (after Normal) · design · M1 (Nancy) · added 2026-11-30
-- [ ] Design: the regular clients' habits and further story commissions · design · M1 · added 2026-11-30
-- [ ] Story: why she and the character live apart · story · M2 (Nancy) · added 2026-11-30
+- [ ] Design: the regular clients' habits and further story commissions (Nancy wants a draft to react to) · design · M1 · added 2026-11-30
+- [ ] Prototype: one week of her messages with topics (rough text prototype) · design · M1 · added 2026-12-16
+- [ ] Check: living costs as period purchases (lumps) vs daily, in the frozen simulator · sim · M1 · added 2026-12-16
+- [x] Story: why she and the character live apart · story · M2 (Nancy) · added 2026-11-30 (decided)
 - [ ] Story: the 42-day beat sheet (old #36, #37–#42); characters; first random-event pools by stage · story · M2 · added 2026-11-30
 - [ ] Write: the text descriptions for the stress bars, and the early-warning lines · story · M2 · added 2026-11-30
 - [ ] Decide: platform and engine (old #45) · code · M3 (Nancy) · added 2026-11-30
