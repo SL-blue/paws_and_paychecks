@@ -114,6 +114,16 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
   - Recorded, not applied: a harsher consequence, the week counting as missed with her, in case playtesting shows the tense evening is too light.
 - These rules don't touch the frozen economy: the simulated players never went silent, so a player who replies, even briefly, is never affected.
 
+### Topics (direction to prototype, 2026-12-16)
+- **Quick replies stay the default**, so ordinary days stay light.
+- **Topics:** beside the quick replies, the player can mention topics gathered from his day (the creature knocked over a cup) and from what she said (her presentation on Wednesday). Choosing what to say is his craft as a translator.
+- **Actions on topics:** some actions can be used on a topic, e.g. inviting her to meet about something she mentioned (a film she wants to see).
+- **Remembering and forgetting:** topics fade after a few days. If he picks up what she mentioned while it's fresh, he remembers; if not, it's gone. No reminder system is needed, which keeps remembering meaningful.
+- **Promises:** telling her in advance that he can't make something is part of the same system, and gets a softer reaction than not showing up. Fixed events keep their time rule (a missed evening still counts as missed).
+- **No separate tone choice:** his stress and the relationship set the tone of what he writes.
+- **Her reactions** are written by kind of topic and context, plus specially written ones for the moments in her arc; consequences stay story-only.
+- **Try before committing:** a rough text prototype of one week of messages, to see whether it feels like care or like a puzzle, and how much writing it really takes.
+
 ## Calendar, journal and the phone (decided 2026-12-15)
 
 ### The money app
@@ -125,7 +135,7 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
 ### The calendar
 - **Personal, not a schedule:** only important days, each with a mark and a short line, and only once he knows about them. Rent is there from day 1; her crunch appears once she mentions it; the week-5 illness never appears in advance.
 - **Expected payments live in the money app;** only story-sized ones (the week-2 job paid on day 33) go on the calendar.
-- **The player's own reminders** look different from the system's and can be edited or removed. Still open: what players would actually want to pin (see "Open questions").
+- **No player reminders or planning feature for now** (decided 2026-12-16). The plans a good ending needs are few and large, and the calendar already holds their anchors (rent, day 32, day 40). The first playtest checks whether players forget things, especially in week 5. Small, personal things (what she mentions, promises he makes) are handled through topics in her messages instead (see "Topics").
 
 ### Time with her
 - Comes from **invitations, hers and his**, as it would in life. There must be enough each week to meet the relationship need, including her crunch weeks with only 2 free evenings, so a player who accepts never misses a week for lack of chances.
@@ -278,7 +288,7 @@ The economy only balances if the player can see these coming (from the simulatio
 - Gentle and Hard: their presets, and how visible stress is on each (Normal shows both layers as bars with text).
 - How taxes are shown on Gentle and Hard, if different from Normal's net pay.
 - Remaining event system details (see above).
-- What players would actually want to pin as their own calendar reminders (see "The calendar").
+- Whether topics in her messages work (see "Topics"): to be tried with a one-week text prototype.
 - Whether living costs are taken from cash daily or as period purchases (see "The money app").
 - Platform/engine.
 
