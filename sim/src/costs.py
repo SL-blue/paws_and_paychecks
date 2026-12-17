@@ -70,8 +70,10 @@ def cost_ahead(cfg, day, n_days, living_saving=0.0, include_today=False):
 def runway_days(cfg, cash, day, living_saving=0.0):
     """Days of costs the cash covers, at the end of `day`. Daily mode: cash / the cost of a day (unchanged). Schedule
     mode: walk forward from tomorrow through the purchases due until the cash runs out (a partial day counts its
-    share); after the run, days cost the daily average. Cash at or below 0 gives cash / the daily cost (<= 0)."""
-    if schedule(cfg) is None or cash <= 0:
+    share); after the run, days cost the daily average. Cash at or below 0 gives cash / the daily cost (<= 0).
+    `living_schedule.runway: average` (a diagnostic) keeps cash / the daily cost while costs are taken in lumps."""
+    average = cfg["costs"].get("living_schedule", {}).get("runway", "purchases") == "average"
+    if schedule(cfg) is None or average or cash <= 0:
         return cash / daily_running_cost(cfg, day, living_saving)
     left, d, days = cash, day + 1, 0.0
     while d <= cfg["calendar"]["days"]:

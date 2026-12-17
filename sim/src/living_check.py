@@ -27,7 +27,8 @@ BASE = "daily"
 ORDER_MIN_SHARE = 0.01          # lifeline orders shown when used in >= 1% of a policy's runs in any variant
 CASH_DAYS = (6, 14, 15, 16, 27, 29, 30, 31, 32, 35)
 NAMES = {"daily": "Daily (round 8)", "weekly": "A weekly", "weekly_monthly_day15": "B day 15",
-         "weekly_monthly_day30": "B day 30"}
+         "weekly_monthly_day30": "B day 30", "weekly@average": "A, avg runway",
+         "weekly_monthly_day15@average": "B15, avg runway", "weekly_monthly_day30@average": "B30, avg runway"}
 POLICY_NAMES = {"imperfect_careful": "Imperfect careful", "careful": "Careful (ideal)", "book_heavy": "Book-heavy",
                 "grinder": "Grinder", "careless": "Careless"}
 LIFELINE = {"rent_late": "rent late", "early_payment": "early payment", "borrow": "borrow"}
@@ -35,24 +36,33 @@ LIFELINE = {"rent_late": "rent late", "early_payment": "early payment", "borrow"
 
 # --- runs --------------------------------------------------------------------------------------------------
 
+AVG = "@average"               # diagnostic suffix: the same lumps, but the runway read as cash / the daily cost
+
+
 def variant_config(cfg, variant):
     main = experiments.variant_cfg(cfg, True, False)
     if variant == BASE:
         return with_overrides(main, {"costs.living_schedule.enabled": False})
-    return with_overrides(main, {"costs.living_schedule.enabled": True, "costs.living_schedule.variant": variant})
+    name, average = variant.removesuffix(AVG), variant.endswith(AVG)
+    return with_overrides(main, {"costs.living_schedule.enabled": True, "costs.living_schedule.variant": name,
+                                 "costs.living_schedule.runway": "average" if average else "purchases"})
 
 
 def variants(cfg):
     return [BASE] + list(cfg["costs"]["living_schedule"]["variants"])
 
 
+def diagnostics(cfg):
+    return [v + AVG for v in cfg["costs"]["living_schedule"]["variants"]]
+
+
 def run_all(cfg, pcfg, n_seeds, log=print):
     runs = {}
-    for v in variants(cfg):
+    for v in variants(cfg) + diagnostics(cfg):
         for pol in experiments.PLAYER_POLICIES:
             runs[(v, pol)] = experiments.run_batch(variant_config(cfg, v), pcfg, pol, range(n_seeds), keep=True)
         log(f"living costs: {v}")
-    return {"seeds": n_seeds, "config": cfg, "variants": variants(cfg), "runs": runs}
+    return {"seeds": n_seeds, "config": cfg, "variants": variants(cfg), "diagnostics": diagnostics(cfg), "runs": runs}
 
 
 # --- rows: per-run vectors, so the bootstrap is a resample of indices ----------------------------------------
@@ -111,20 +121,21 @@ def lifeline_orders(results, pol):
     return sorted(keep, key=lambda o: (-counts[BASE][o], o))
 
 
-def compare(results):
+def compare(results, names=None):
     """{policy: [row dicts with the value per variant, and per non-baseline variant: diff, sd, flag]}."""
+    names = names or results["variants"]
     n = results["seeds"]
     idx = np.random.default_rng(SEED).integers(0, n, (BOOT, n))
     full = np.arange(n)
     out = {}
     for pol in experiments.PLAYER_POLICIES:
         orders = lifeline_orders(results, pol)
-        per_variant = {v: rows_for(results["runs"][(v, pol)], orders) for v in results["variants"]}
+        per_variant = {v: rows_for(results["runs"][(v, pol)], orders) for v in names}
         table = []
         for i, (label, kind, _) in enumerate(per_variant[BASE]):
             base_fn = per_variant[BASE][i][2]
             row = {"label": label, "kind": kind, "values": {}, "diff": {}, "sd": {}, "flag": {}}
-            for v in results["variants"]:
+            for v in names:
                 fn = per_variant[v][i][2]
                 row["values"][v] = fn(full)
                 if v == BASE:
@@ -224,6 +235,28 @@ def flagged(results, comparison):
     return out
 
 
+def diagnostic_section(results, comparison):
+    """For the rows beyond noise: the same lumps with the runway read at the daily average (cash / $50), to split
+    'cash leaves in lumps' from 'the runway sees a lump coming'."""
+    diag = results.get("diagnostics") or []
+    if not diag:
+        return []
+    dcomp = compare(results, [BASE] + diag)
+    L = ["## Diagnostic: the same lumps, runway at the daily average", "",
+         "For each row beyond noise above: the variant as run (runway walks the purchases due) and the same purchases "
+         "with the runway read as cash ÷ the daily cost, as when costs are taken daily. Not a candidate rule; it shows "
+         "which part of a change comes from the runway reading.", "",
+         "| Policy | Row | Daily | Variant | Δ | Same lumps, avg runway | Δ (±noise) |", "|---|---|---|---|---|---|---|"]
+    for pol, v, row in flagged(results, comparison):
+        drow = next(r for r in dcomp[pol] if r["label"] == row["label"])
+        dv = v + AVG
+        d_text = fmt_diff(row["kind"], drow["diff"][dv], drow["sd"][dv]) + (" ⚑" if drow["flag"][dv] else "")
+        L.append(f"| {POLICY_NAMES[pol]} | {NAMES.get(v, v)}: {row['label']} | {fmt(row['kind'], row['values'][BASE])} | "
+                 f"{fmt(row['kind'], row['values'][v])} | {fmt_diff(row['kind'], row['diff'][v], row['sd'][v])} | "
+                 f"{fmt(row['kind'], drow['values'][dv])} | {d_text} |")
+    return L + [""]
+
+
 def write(results, out_dir, commentary_path):
     cfg = results["config"]
     note = yaml.safe_load(open(commentary_path)) if commentary_path.exists() else {}
@@ -264,6 +297,7 @@ def write(results, out_dir, commentary_path):
     else:
         L.append("None.")
     L += ["", note.get("flags", "").strip(), ""]
+    L += diagnostic_section(results, comparison)
     L += ["## Comparison by policy", ""]
     for pol, table in comparison.items():
         L += [f"### {POLICY_NAMES[pol]}", ""] + comparison_table(results, table) + [""]

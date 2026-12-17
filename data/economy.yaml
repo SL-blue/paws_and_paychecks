@@ -149,6 +149,7 @@ costs:
   living_schedule:
     enabled: false            # true = take living costs as the purchases below instead of $48 every day
     variant: weekly           # which variant below is used when enabled
+    runway: purchases         # runway (days of costs left): purchases = walk the purchases due; average = cash / $50 a day
     variants:
       # A: every week costs the same $336 (= 7 x 48); the monthly bills are spread, one share each Thursday
       weekly:

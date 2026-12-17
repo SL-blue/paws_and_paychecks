@@ -240,6 +240,8 @@ def test_runway_walks_the_purchases_due(cfg):
     assert costs.runway_days(cfg, 500, 4) == pytest.approx(10.0)        # daily: cash / $50
     assert costs.runway_days(on, -100, 4) == costs.runway_days(cfg, -100, 4)
     assert costs.runway_days(on, 1000, 41) == pytest.approx(1 + (1000 - 31) / 51)   # day 42, then the daily average
+    average = with_overrides(on, {"costs.living_schedule.runway": "average"})
+    assert costs.runway_days(average, 500, 4) == pytest.approx(10.0)    # diagnostic: lumps, runway at $50 a day
 
 
 def test_reserves_count_the_days_ahead(cfg):
