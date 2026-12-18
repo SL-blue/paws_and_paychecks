@@ -129,7 +129,9 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
 ### The money app
 - An app on his phone, next to her messages: **cash, the runway** (days of costs left) and **money owed** with expected dates.
 - **Spending tells a story:** records are itemized and specific ("the creature chewed the charger, $35"), and they add up to the frozen totals. The random small costs that already exist ($20–150, about one every four days) become these stories; shop items, vet bills and rent are itemized already. The records only describe: they don't add new spending choices.
-- **Living costs are written as purchases that cover a period** (a weekly grocery run, the monthly phone bill), whose average is the frozen $48 a day. Whether the game takes them daily or in those lumps is decided when building; lumps need a quick check in the frozen simulator first.
+- **Living costs are weekly purchases** (decided 2026-12-17): small purchases on weekdays, a weekly grocery run on Saturday or Sunday, household items on the weekend, and one share of the monthly bills each Thursday, so every week costs the same $336 (the frozen $48 a day). This is schedule A from the simulator check (`sim/reports/LIVING_COSTS_CHECK.md`): it changes no ending beyond noise. Putting all the monthly bills on one day was not safe.
+- **The runway is shown at the daily average** (cash ÷ $50 a day), not by walking through the coming purchases, so a bill a few days away doesn't make the runway jump.
+- Idea for later: going grocery shopping with her on the weekend.
 - A **savings goal** can appear here from week 4 (see "His savings thoughts").
 
 ### The calendar
@@ -250,6 +252,7 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
   - **Stress strains relationships:** when the character is very stressed, evenings with her can turn tense (short replies, a small argument) and count for less, and the creature gets unsettled and needs more care. People under stress don't get on with others as well.
   - **Week 5 is stressful for everyone,** and the stress built up there carries into the ending (through long-term stress, her and the creature).
   - **The stress arc:** he starts with real long-term stress (just moved, tight money, a new creature, unsure about all of it). **Ordinary good things don't bring it below that level before the end of week 5**: a payment, a calm day or a nice week with her keep it from growing, but his situation doesn't really get easier than the day he arrived. **Real accomplishments are felt**: a book milestone, the good day around day 21, or support can bring it lower for a while, before the situation reasserts itself. Problems push it higher, and week 5 adds the most. Week 6 is when it can finally resolve.
+  - **Overwork and the way back** (decided 2026-12-16): no new mechanic. A player who changes course already recovers; short-term stress falls fast, long-term stress takes a week or two of calmer days. The existing **illness day** (after 2 days of very high stress, a chance each day that he can't work) is presented as **his body forcing a stop**, with a journal scene as a turning point, and the journal makes the way back readable: what helped, and that the long-term part takes time. The weeks at maximum stress belong to a player who never rests.
   - **Warning and support:** a warning sign shows when long-term stress is rising fast (not at a fixed level), so planning ahead is the main defense. On Normal it's a **text reminder** that he doesn't feel so well right now (or similar); the wording is a writing task. Support is earned: once per run she notices and makes him stop (dinner, an evening together), and once the creature curls up next to him while he works. Each happens only if he looked after them consistently (she needs no missed week with him in the last three and no recent tense evening; the creature needs almost no neglect), and never in the first two weeks. Her support should matter a lot in week 5, but a careful player can sometimes get through without it. (A "held together" period, where she helps him hold together for a few days, was tested and not adopted.)
   - **Shown on Normal** (decided 2026-11-30): short-term and long-term stress are each a **bar with a short text description** (e.g. "tired", "worn down"), not exact numbers. Players can plan without optimizing exact values, and a long-term bar resting at its floor for weeks reads as a state rather than a stuck number. How visible stress is on Gentle and Hard is still open.
 
@@ -278,18 +281,20 @@ The economy only balances if the player can see these coming (from the simulatio
 - **Callbacks:** some choices schedule later events (e.g. a promise made now comes due days later). **Everyday moments can plant callbacks too**, as in real life (e.g. a neighbor chatted with early on turns out to matter later).
 - **Choices that depend on history:** the options offered in an event can change according to choices the player has already made.
 - **Ordinary-day events** don't need to touch two storylines. Their job is **immersion** (the texture of daily life with the creature, the city, her) and **small relief**, such as a little stress recovery.
-- Still open: whether there are state-triggered events (fired by conditions such as long high stress or low savings), how stages are defined, and how events are tagged/weighted.
+- **Events dress the simulation's rolls** (decided 2026-12-16): interruptions, the bad interruption, random small costs, late payments and the illness get their stories from events; anything beyond them is story-only, so the economy stays frozen however many events are written.
+- **State-triggered events** are allowed but story-only (low savings: he opens the money app twice; high stress: the creature hides). The existing state-triggered mechanics (support, the warning sign, tense evenings, the silence call) keep their rules.
+- **Stages** are the five phases of the 42-day structure (Arrival, Growing, Pressure builds, Convergence, Resolution). The creature's growth stage and her arc are tags.
+- **Tags:** storyline, phase, kind (ordinary, major, callback), when it can happen (working hours or evening), time cost (minutes, or 30 minutes and up), conditions on state, once-only or repeatable.
+- **Weights:** a base weight, adjusted by conditions, a penalty for anything seen recently, and a guarantee that each storyline appears every week. Callbacks are dated events scheduled by earlier choices.
 
 ## Open questions
 
-- **Overwork and a way back:** a player who overworks now stays at maximum stress for weeks. Should there be an earned way back, e.g. a forced rest day after several days at maximum stress (he sleeps through it and loses the day's work)? To decide in the systems phase, without reopening the economy.
 
 - Regular clients' individual habits and further fixed story commissions.
 - Gentle and Hard: their presets, and how visible stress is on each (Normal shows both layers as bars with text).
 - How taxes are shown on Gentle and Hard, if different from Normal's net pay.
 - Remaining event system details (see above).
 - Whether topics in her messages work (see "Topics"): to be tried with a one-week text prototype.
-- Whether living costs are taken from cash daily or as period purchases (see "The money app").
 - Platform/engine.
 
 (Effect sizes, offer rates and starting cash were set by the simulation and are frozen after round 8; see `SIM_BASELINE.md`.)
