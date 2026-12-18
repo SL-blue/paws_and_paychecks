@@ -589,10 +589,10 @@ def rent_due_soon_short(cfg, st, day):
 def long_day(cfg, st, day, deficit_weight, leisure):
     """The day's L drivers (§7.3): the situation at the end of the day, plus the collected events and the
     effects' everyday reliefs (labeled by effect id)."""
-    cost = costs.daily_running_cost(cfg, day, effects.living_saving(cfg, st.held))
+    runway = costs.runway_days(cfg, st.cash, day, effects.living_saving(cfg, st.held))
     effect_reliefs = [(eid, -v) for eid, v in effects.daily_long_reliefs(cfg, st.held, day, leisure)]
     return stress.LongDay(
-        runway_days=st.cash / cost, rent_due_soon_short=rent_due_soon_short(cfg, st, day),
+        runway_days=runway, rent_due_soon_short=rent_due_soon_short(cfg, st, day),
         loan_open=lifelines.loan_open(st), crunch_week=cal.week_of(day) in cfg["her"]["crunch_weeks"],
         pet_deficit=deficit_weight, events=st.long_events + effect_reliefs, day=day,
     )

@@ -22,6 +22,12 @@ def cfg():
     return load_economy()
 
 
+@pytest.fixture
+def daily_cfg(cfg):
+    """The economy with living costs taken daily ($48 every day), as in rounds 1-8."""
+    return with_overrides(cfg, {"costs.living_schedule.enabled": False})
+
+
 def make_offer(client="standard_agency", kind="standard", words=1000, regular=None, fixed=None, size="small",
                rush=False, job_id="j1", rate=0.10):
     return offers.Offer(id=job_id, day=1, client=client, kind=kind, rush=rush, words=words, rate=rate,
@@ -185,11 +191,93 @@ def test_regular_client_reputation_counts_double(cfg):
 
 # --- costs -------------------------------------------------------------------------------------
 
-def test_rent_and_fixed_bills(cfg):
+def test_rent_and_fixed_bills(cfg, daily_cfg):
     assert costs.rent_due(cfg, 31) == 1500 and costs.rent_due(cfg, 30) == 0
     assert dict(costs.scheduled_costs(cfg, 3))["vet first exam + vaccines"] == 150
     assert costs.pet_food(cfg, 14) == 2 and costs.pet_food(cfg, 15) == 3
-    assert dict(costs.scheduled_costs(cfg, 5, living_saving=6))["living"] == 42
+    assert dict(costs.scheduled_costs(daily_cfg, 5, living_saving=6))["living"] == 42
+
+
+VARIANTS = ("weekly", "weekly_sunday", "weekly_monthly_day15", "weekly_monthly_day30")
+
+
+def scheduled(cfg, variant="weekly", runway="purchases"):
+    return with_overrides(cfg, {"costs.living_schedule.enabled": True, "costs.living_schedule.variant": variant,
+                                "costs.living_schedule.runway": runway})
+
+
+def test_living_schedule_a_is_the_default(cfg, daily_cfg):
+    # Nancy, 2026-12-17: weekly purchases (schedule A, groceries on Saturday), runway at the daily average
+    ls = cfg["costs"]["living_schedule"]
+    assert ls["enabled"] and ls["variant"] == "weekly" and ls["runway"] == "average"
+    assert dict(costs.living_items(cfg, 6)) == {"weekly groceries": 130}
+    assert costs.runway_days(cfg, 500, 4) == pytest.approx(10.0)        # the money app: cash / $50 a day
+    assert costs.schedule(daily_cfg) is None
+    assert costs.living_items(daily_cfg, 6) == [("living", 48)]
+
+
+def test_sunday_variant_swaps_groceries_and_household(cfg):
+    sat, sun = scheduled(cfg), scheduled(cfg, "weekly_sunday")
+    for d in range(1, cfg["calendar"]["days"] + 1):
+        swap = d + 1 if d % 7 == 6 else d - 1 if d % 7 == 0 else d
+        assert dict(costs.living_items(sun, d)) == dict(costs.living_items(sat, swap))
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_living_schedule_totals_48_a_day_over_the_run(cfg, variant):
+    days, per_day = cfg["calendar"]["days"], cfg["costs"]["living_per_day"]
+    items = cfg["costs"]["living_schedule"]["variants"][variant]
+    assert costs.schedule_total(items) == per_day * days == 2016
+    assert all(1 <= d <= days for d, *_ in costs.purchases(items))
+    on = scheduled(cfg, variant)
+    assert sum(a for d in range(1, days + 1) for _, a in costs.living_items(on, d)) == pytest.approx(2016)
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_frugal_saving_takes_the_same_total_from_groceries_only(cfg, daily_cfg, variant):
+    on, days = scheduled(cfg, variant), cfg["calendar"]["days"]
+    taken = lambda saving: sum(a for d in range(1, days + 1) for _, a in costs.living_items(on, d, saving))  # noqa: E731
+    assert taken(0) - taken(6) == pytest.approx(6 * days)
+    assert costs.living_items(on, 1, 6) == costs.living_items(on, 1, 0)        # no grocery run on day 1
+    grocery_day = 7 if variant == "weekly_sunday" else 6
+    assert dict(costs.living_items(on, grocery_day, 6))["weekly groceries"] == pytest.approx(130 - 42)
+    assert costs.living_saved(on, 1, days, 6) == pytest.approx(6 * days)
+    assert costs.living_saved(daily_cfg, 10, 19, 6) == 60                        # daily: 6 a day
+
+
+def test_scheduled_costs_follow_the_schedule(cfg):
+    on = scheduled(cfg, "weekly_monthly_day30")
+    day30 = dict(costs.scheduled_costs(on, 30))
+    assert day30["monthly bills (phone, internet, utilities, insurance)"] == 588 and "living" not in day30
+    assert costs.running_cost(on, 6) == 130 + 2 and costs.running_cost(on, 7) == 28 + 2
+
+
+def test_runway_walks_the_purchases_due(cfg, daily_cfg):
+    on = scheduled(cfg)
+    # end of day 4 (Thursday): Fri 16 + 2, Sat 130 + 2, Sun 28 + 2 -> $180 covers exactly 3 days
+    assert costs.runway_days(on, 180, 4) == pytest.approx(3.0)
+    assert costs.runway_days(on, 18 + 66, 4) == pytest.approx(1.5)       # Friday, then half of Saturday
+    assert costs.runway_days(daily_cfg, 500, 4) == pytest.approx(10.0)  # daily: cash / $50
+    assert costs.runway_days(on, -100, 4) == costs.runway_days(daily_cfg, -100, 4)
+    assert costs.runway_days(on, 1000, 41) == pytest.approx(1 + (1000 - 31) / 51)   # day 42, then the daily average
+    average = scheduled(cfg, runway="average")
+    assert costs.runway_days(average, 500, 4) == pytest.approx(10.0)    # the adopted reading: lumps, runway at $50 a day
+
+
+def test_reserves_count_the_days_ahead(cfg, daily_cfg):
+    on = scheduled(cfg)
+    assert costs.cost_ahead(daily_cfg, 4, 3) == 3 * 50
+    assert costs.cost_ahead(on, 4, 3) == 18 + 132 + 30                   # from tomorrow
+    assert costs.cost_ahead(on, 4, 3, include_today=True) == (98 + 18) + 18 + 132
+    assert costs.cost_ahead(on, 4, 1.5) == pytest.approx(18 + 66)
+
+
+def test_daily_mode_and_the_default_run(cfg, daily_cfg):
+    pcfg = load_policies()
+    daily = engine.run(daily_cfg, policies.make("imperfect_careful", pcfg), 7)
+    assert daily["costs"]["living"] > 0 and "weekly groceries" not in daily["costs"]
+    default = engine.run(cfg, policies.make("imperfect_careful", pcfg), 7)
+    assert default["costs"]["weekly groceries"] > 0 and "living" not in default["costs"]
 
 
 def test_transformation_tier_depends_on_care_and_odds_scale(cfg):
@@ -481,13 +569,14 @@ def test_parents_ending_stops_the_run(cfg):
     assert len(result["cash_series"]) == 1
 
 
-def test_policies_repay_the_loan_keeping_a_reserve(cfg):
-    st = new_state(cfg, cash=500)
+def test_policies_repay_the_loan_keeping_a_reserve(cfg, daily_cfg):
+    st = new_state(daily_cfg, cash=500)
     st.day, st.loan = 12, {"amount": 400, "left": 400, "day": 10, "due_day": 17}
     pol = policies.make("careful", load_policies())
-    assert pol.loan_repayment(cfg, st) == pytest.approx(500 - 2 * costs.daily_running_cost(cfg, 12))
+    assert pol.loan_repayment(daily_cfg, st) == pytest.approx(500 - 2 * costs.daily_running_cost(daily_cfg, 12))
+    assert pol.loan_repayment(cfg, st) == pytest.approx(500 - (130 + 2) - (28 + 2))   # schedule A: Sat + Sun ahead
     st.day = 17
-    assert pol.loan_repayment(cfg, st) == 500
+    assert pol.loan_repayment(daily_cfg, st) == 500
 
 
 # --- endings ---------------------------------------------------------------------------------------

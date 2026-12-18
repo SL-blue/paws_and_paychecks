@@ -4,10 +4,11 @@
 
 ## Status
 
-- **GitHub Project board: RETIRED** (2026-11-29). It won't come back. The agent's GitHub account is restricted.
+- **GitHub Project board: RETIRED** (2026-11-29). It won't come back.
+- **Pull requests:** the agent's GitHub account restriction is lifted (2026-12-17). Claude Code opens PRs itself with `gh pr create`; Nancy reviews and merges.
 - **GitHub wiki: frozen** as of 2026-11-27. Not maintained, not deleted.
 - Old issue numbers (#12, #36–#47 and so on) appear in the docs as references only. No new issues, labels or milestones are created.
-- Claude Code makes no GitHub calls for issues, projects, labels or the wiki (`.claude/settings.json` denies the writes).
+- Claude Code makes no GitHub calls for issues, projects, labels or the wiki (`.claude/settings.json` denies the writes, and `gh pr merge`). It may call `gh pr create`, `gh pr edit`, `gh pr view` and `gh pr list`.
 
 ## What replaces them
 
@@ -21,7 +22,7 @@
 
 1. Update `PROGRESS.md` on the task branch: a dated update under the task's heading in "Log", the task moved between "Now" and "Done", new to-dos and questions for Nancy. Commit it with the task.
 2. Push the branch (`git push -u origin <branch>`).
-3. Give Nancy a ready-made PR link (`CLAUDE.md` → "Finishing a task"). Don't open or merge the PR.
+3. Open the PR with `gh pr create --base main`; the description ends with the attribution lines (`CLAUDE.md` → "Finishing a task"). Don't merge it: Nancy reviews and merges.
 
 Nancy runs `/sync` to log a session and `/todo <idea>` to add a to-do; both only edit `PROGRESS.md`.
 

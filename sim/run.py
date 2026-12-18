@@ -5,6 +5,8 @@
     python -m sim.run --all          # round 7's full tuning round: searches, matrix, sensitivity, trap rescues, overlay
     python -m sim.run --recommended  # re-run only the recommended overlay on saved results, then report
     python -m sim.run --all --seeds 200   # quicker, smaller run (not the committed report)
+    python -m sim.run --living-costs          # living costs as period purchases vs daily (LIVING_COSTS_CHECK.md)
+    python -m sim.run --living-costs-report   # rebuild that check's report from its saved results
 
 Tuning order (§10.3, v0.8):
  0. the noise rule: estimate seed noise as the score difference (total distance) between two independent
@@ -441,14 +443,39 @@ def load():
         return pickle.load(f)
 
 
+LIVING_RAW = RAW / "living_costs.pkl"
+LIVING_COMMENTARY = REPORTS / "commentary_living_costs.yaml"
+
+
+def living_costs(rebuild_only, n_seeds):
+    """The living-cost schedule check (sim/src/living_check.py): the five player policies, main variant, daily vs
+    each schedule variant at the frozen config. Writes its own report; doesn't touch results.pkl or SIM_REPORT.md."""
+    from sim.src import living_check
+    if rebuild_only:
+        with open(LIVING_RAW, "rb") as f:
+            results = pickle.load(f)
+    else:
+        t0 = time.time()
+        results = living_check.run_all(load_economy(), load_policies(), n_seeds, log=lambda m: log(m, t0))
+        RAW.mkdir(parents=True, exist_ok=True)
+        with open(LIVING_RAW, "wb") as f:
+            pickle.dump(results, f)
+    living_check.write(results, REPORTS, LIVING_COMMENTARY)
+    print(f"wrote {REPORTS / 'LIVING_COSTS_CHECK.md'}")
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--living-costs", action="store_true", help="living costs as period purchases vs daily")
+    ap.add_argument("--living-costs-report", action="store_true", help="rebuild the living-cost check's report")
     ap.add_argument("--verify", action="store_true", help="round 8 (§10.9): verification run, no searches")
     ap.add_argument("--all", action="store_true", help="run everything and write the report")
     ap.add_argument("--report", action="store_true", help="rebuild the report from saved results")
     ap.add_argument("--recommended", action="store_true", help="re-run the recommended overlay on saved results")
     ap.add_argument("--seeds", type=int, default=2000)
     args = ap.parse_args()
+    if args.living_costs or args.living_costs_report:
+        return living_costs(args.living_costs_report, args.seeds)
     if args.verify:
         results = verify(args.seeds)
     elif args.all:

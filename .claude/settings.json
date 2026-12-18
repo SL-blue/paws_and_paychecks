@@ -3,6 +3,8 @@
     "allow": [
       "Bash(gh pr list *)",
       "Bash(gh pr view *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr edit *)",
       "Bash(git fetch origin main)",
       "Bash(git show origin/main:*)"
     ],

@@ -141,6 +141,43 @@ costs:
     - {day: 3,  amount: 150, label: vet first exam + vaccines}
     - {day: 17, amount: 100, label: vet booster}
     - {day: 31, amount: 100, label: vet booster}
+  # Living costs as period purchases (optional; off = the frozen daily $48, as in every round so far). A schedule lists
+  # purchases by day (amount $, label); every variant totals exactly living_per_day x 42 = $2,016 over days 1-42, so
+  # only the timing changes. Purchases marked `groceries: true` take the frugal-cooking saving (the run's total
+  # living_saving x 42, spread over them by size). Days 1, 8, 15, 22, 29, 36 are Mondays. Only checked, not adopted:
+  # see sim/reports/LIVING_COSTS_CHECK.md (`python -m sim.run --living-costs`). Nancy decides.
+  living_schedule:
+    enabled: true             # true = take living costs as the purchases below instead of $48 every day (Nancy, 2026-12-17: schedule A)
+    variant: weekly           # which variant below is used when enabled (schedule A, grocery run on Saturday)
+    runway: average           # runway (days of costs left) as the money app shows it: average = cash / $50 a day (decided 2026-12-17); purchases = walk the purchases due (checked, not used)
+    variants:
+      # A: every week costs the same $336 (= 7 x 48); the monthly bills are spread, one share each Thursday
+      weekly:
+        - &small_weekday {days: [1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26, 29, 30, 31, 32, 33, 36, 37, 38, 39, 40], amount: 16, label: "small purchases (transport, coffee, top-ups)"}   # $/weekday
+        - &groceries {days: [6, 13, 20, 27, 34, 41], amount: 130, label: weekly groceries, groceries: true}   # $/Saturday
+        - &household {days: [7, 14, 21, 28, 35, 42], amount: 28, label: household and pharmacy}   # $/Sunday
+        - {days: [4, 25], amount: 98, label: phone and internet}   # $/Thursday: a weekly share of the monthly bills
+        - {days: [11, 32], amount: 98, label: utilities}
+        - {days: [18, 39], amount: 98, label: insurance}
+      # A with the grocery run on Sunday and household items on Saturday (checked 2026-12-17; the decision allows either day)
+      weekly_sunday:
+        - *small_weekday
+        - {days: [7, 14, 21, 28, 35, 42], amount: 130, label: weekly groceries, groceries: true}   # $/Sunday
+        - {days: [6, 13, 20, 27, 34, 41], amount: 28, label: household and pharmacy}   # $/Saturday
+        - {days: [4, 25], amount: 98, label: phone and internet}   # $/Thursday
+        - {days: [11, 32], amount: 98, label: utilities}
+        - {days: [18, 39], amount: 98, label: insurance}
+      # B: as A, but the monthly bills (phone, internet, utilities, insurance: the run's $588) land on one day
+      weekly_monthly_day15:
+        - *small_weekday
+        - *groceries
+        - *household
+        - {day: 15, amount: 588, label: "monthly bills (phone, internet, utilities, insurance)"}   # $ on day 15 (Monday)
+      weekly_monthly_day30:   # the worst case: day 30 is the pet bill's day and the day before rent (day 31)
+        - *small_weekday
+        - *groceries
+        - *household
+        - {day: 30, amount: 588, label: "monthly bills (phone, internet, utilities, insurance)"}   # $ on day 30 (Tuesday)
   transformation_day: 30      # week-5 pet transformation/illness bill
   transformation_tiers: [300, 500, 800]   # possible bills ($)
   # probability of each tier, by weighted pet-care deficit days before the transformation day (round-1 odds)
