@@ -68,7 +68,7 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
 
 - End of week 3 (around day 21): a good day where lines align, as a breather before the pressure.
 - Monthly rent is paid from moving savings on day 1 and falls due again inside the convergence week.
-- **Week 5's fixed pressure** (besides rent, the vet booster and the late story-job payment): an **urgent commission** from the slow publisher-side client (hard to refuse; refusing loses that client), the **creature's illness** (a vet visit, extra care, a broken night), and **her deadline evening** on **day 32, the same day the commission is due**, when she asks him to be there. Together they overflow even a careful schedule; players who plan ahead can finish the commission early.
+- **Week 5's fixed pressure** (besides rent, the vet booster and the late story-job payment): an **urgent commission** from Ines, the regular client in publishing: a sample due for a book fair (hard to refuse; refusing loses that client), the **creature's illness** (a vet visit, extra care, a broken night), and **her deadline evening** on **day 32, the same day the commission is due**, when she asks him to be there. Together they overflow even a careful schedule; players who plan ahead can finish the commission early.
 - **Day 33:** both deadlines are done, the story-job payment arrives, and a quiet evening together brings some relief.
 - **Day 26:** a rent reminder (the landlord's note, or her asking), so the day-31 rent doesn't come as a surprise.
 - **Week 6, the lease decision (day 40):** her lease is ending, and she suggests moving in together. She would move into his apartment, which already has room for two. It takes about $1,000, described as **the savings they set aside for living together** (a cushion for the unexpected), not a deposit or moving costs; so it needs savings and a good relationship. Moving in gives the ending a "moved in together" variant; otherwise, they'll wait.
@@ -206,6 +206,31 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
 - The partner asking about the parts of the story she doesn't know; the player can open up or deflect.
 - The finished book's dedication page at the end, depending on how the run went.
 
+## Work and clients (decided 2026-12-17)
+
+### The work app
+- **All paid work lives in one app.** Offers appear as **cards**: the client, the size, the net pay, the deadline, the payment terms, and when the offer expires.
+- **The inbox separates one-off offers from the regular clients.** Each regular client has a thread with their messages and their job invitations (also cards), in their own voice. Her messages stay in his personal messaging, so work stays apart from his life.
+- An accepted job goes to the planner's list; a delivered job's invoice goes to the money app's "money owed".
+
+### Where one-off work comes from
+- **As it does in the industry,** and impersonal: offers from agencies he's registered with (an agency name, a project manager who changes), job-board notifications, and short notes from strangers who were recommended to him.
+- **Offers last a day** (the frozen economy). There is no first-to-click race, since the game has no instant-reaction gameplay; an offer left too long can be "taken by another translator", as story.
+
+### Client C: publishing
+- Publishers commission book translations directly and as long projects, so a publisher is unlikely to be a regular client. But publishing has regular short paid work around books: **sample translations, synopses and reader's reports**.
+- **Ines** works in a literary agency's rights department or as an editor at a small publisher, and sends that work: irregular, to deadlines, paid slowly (C's frozen numbers are unchanged).
+- **Day 29's urgent commission** is a sample due for a book fair, an immovable deadline.
+- **She is the person closest to his own book.** Translators pitch books with a synopsis and a sample, so she might read his after the run, never as a deal during it.
+- **News from publishing:** knowing the book he's translating, she passes on things she hears, e.g. whether a cultural institute is looking for new books or translators. Any opportunity points **beyond the run** ("the next round opens in spring"), so the book never feels required; the ending can pick it up (whether he applies, or sends her a sample once the book is done).
+
+### Client B: Teodor, a friend at a distance
+- They live in different cities and never meet, but over the run **Teodor becomes a friend**. At some point he starts writing outside work (a photo of the shop's new cups, with the creature drawn on one), which marks the moment. Story-only: a friendship of his own, outside her storyline.
+
+### Stories that differ each run
+- **The fixed story beats stay fixed:** the day-1 job, the week-2 story job, the switch to post-editing, the urgent commission. They carry the structure and the balance.
+- **The stories that replace habit jobs** come from a small pool per client (about three or four each), preferring ones the player hasn't seen in earlier runs, so a second run reads differently.
+
 ## Core money mechanic
 
 - The character is a **freelance translator**: they can stay home and care for the creature, but they have to choose which jobs to take.
@@ -289,12 +314,10 @@ The economy only balances if the player can see these coming (from the simulatio
 
 ## Open questions
 
-
-- Regular clients' individual habits and further fixed story commissions.
+- The regular clients: the draft (`design/REGULAR_CLIENTS_DRAFT.md`) is to be revised with the 2026-12-17 decisions (see "Work and clients").
 - Gentle and Hard: their presets, and how visible stress is on each (Normal shows both layers as bars with text).
 - How taxes are shown on Gentle and Hard, if different from Normal's net pay.
-- Remaining event system details (see above).
 - Whether topics in her messages work (see "Topics"): to be tried with a one-week text prototype.
-- Platform/engine.
+- Platform/engine, and the writing tool (ink, Yarn Spinner or plain files).
 
 (Effect sizes, offer rates and starting cash were set by the simulation and are frozen after round 8; see `SIM_BASELINE.md`.)
