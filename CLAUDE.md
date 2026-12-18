@@ -91,34 +91,19 @@ Note: `STORY_CONCEPT_V2.md` mentions `GAME_DESIGN.md`, `TECH_SPEC.md` and a `CLA
   `git switch main && git pull && git switch -c <type>/<short-name>`
   (types: feat, fix, docs, chore, e.g. `feat/econ-sim-core`)
 - One branch per task. Commit in small, logical steps with clear messages.
-- When the task is done: push the branch (`git push -u origin <branch>`). **Don't open the pull request yourself** (no `gh pr create`); give Nancy a ready-made PR link instead (see "Finishing a task" below). If the push fails, stop and show Nancy the error and the push command, so she can push it herself.
-- Don't merge pull requests yourself. Nancy opens, reviews and merges them.
+- When the task is done: push the branch (`git push -u origin <branch>`), then open the pull request yourself with `gh pr create` (see "Finishing a task" below). If the push or `gh pr create` fails, stop and show Nancy the error and the command, so she can run it herself.
+- Don't merge pull requests yourself (`gh pr merge` is denied). Nancy reviews and merges them.
+- `gh` is allowed for pull requests only (`gh pr create`, `gh pr edit`, `gh pr view`, `gh pr list`). No issues, project-board, label or wiki changes.
 
 ## Finishing a task
 
-End your report with this block, so Nancy can open the PR in one click:
-
-```
-PR ready: <link>
-Title: <type>: <short summary>
-Body:
-<what changed, how it was tested, anything Nancy should decide>
-```
-
-Build the link with the title and body filled in:
+Open the PR against `main`, with the description ending in the attribution lines:
 
 ```bash
-python3 - <<'PY'
-from urllib.parse import quote
-branch = "<branch>"
-title = "<title>"
-body = """<body>"""
-print(f"https://github.com/SL-blue/paws_and_paychecks/compare/main...{quote(branch, safe='/')}"
-      f"?expand=1&title={quote(title)}&body={quote(body)}")
-PY
+gh pr create --base main --head <branch> --title "<type>: <short summary>" --body-file <file>
 ```
 
-Keep the body under about 1,500 characters so the link doesn't get too long. The full body is in the block anyway, in case the link drops it.
+The description says what changed, how it was tested and anything Nancy should decide. End your report with the PR's URL, its title, and the decisions for Nancy. Use `gh pr edit` to update a PR's title or description after more commits.
 
 ## Progress tracking
 
