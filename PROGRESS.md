@@ -15,8 +15,8 @@ Format:
 ## Waiting on Nancy
 
 Round 8's questions are answered (`design/DECISIONS.md` → "The economy is frozen — after round 8"). Open decisions:
-- PR to open and review: `sim/living-cost-schedule` (living costs as period purchases; `sim/reports/LIVING_COSTS_CHECK.md`).
-- M1 · Decide: living costs daily or as purchases. Proposal: weekly-shaped purchases (schedule A) are safe; don't put the monthly bills on one day; keep the runway at the daily average.
+- PR to review: `sim/living-cost-schedule` (schedule A adopted in `data/economy.yaml`, the Sunday variant checked, the agent opens PRs itself).
+- M1 · Optional: the grocery run on Sunday instead of Saturday. Results differ only slightly (no row more than 1.4 points; 24 of 120 rows beyond the tight paired noise), so the default stays Saturday.
 - M1 · Design: how each must-see item is shown (the full list is in To-dos).
 - M1 · Decide: an earned way back from overwork (e.g. a forced rest day); must not reopen the economy.
 - M1 · Decide: the remaining event-system details.
@@ -41,8 +41,10 @@ Round 8's questions are answered (`design/DECISIONS.md` → "The economy is froz
 - [ ] Design: the regular clients' habits and further story commissions (Nancy wants a draft to react to) · design · M1 · added 2026-11-30
 - [ ] Prototype: one week of her messages with topics (rough text prototype) · design · M1 · added 2026-12-16
 - [x] Check: living costs as period purchases (lumps) vs daily, in the frozen simulator · sim · M1 · added 2026-12-16 (done: `sim/reports/LIVING_COSTS_CHECK.md`)
-- [ ] Decide: living costs taken daily or as purchases, and how the money app reads the runway · design · M1 (Nancy) · added 2026-12-16
-- [ ] Re-run schedule A with week 5's Thursday bill share moved to days 33–35, if Nancy picks lumps · sim · M1 · added 2026-12-16
+- [x] Decide: living costs taken daily or as purchases, and how the money app reads the runway · design · M1 (Nancy) · added 2026-12-16 (decided 2026-12-17: weekly purchases, schedule A; runway at the daily average)
+- [x] Adopt schedule A in `data/economy.yaml`, update SIM_BASELINE §4, check a Sunday grocery run · sim · M1 · added 2026-12-17 (done; default stays Saturday)
+- [ ] Decide (optional): grocery run on Saturday (default) or Sunday · design · M1 (Nancy) · added 2026-12-17
+- [ ] Re-run schedule A with week 5's Thursday bill share moved to days 33–35 (optional: fewer day-32 crises) · sim · M1 · added 2026-12-16
 - [x] Story: why she and the character live apart · story · M2 (Nancy) · added 2026-11-30 (decided)
 - [ ] Story: the 42-day beat sheet (old #36, #37–#42); characters; first random-event pools by stage · story · M2 · added 2026-11-30
 - [ ] Write: the text descriptions for the stress bars, and the early-warning lines · story · M2 · added 2026-11-30
@@ -54,6 +56,15 @@ Round 8's questions are answered (`design/DECISIONS.md` → "The economy is froz
 ## Log
 
 ### Living costs as period purchases (M1 check) · issue none · In review
+- **2026-12-17:** Nancy adopted schedule A. `data/economy.yaml`: `living_schedule.enabled: true`, `variant: weekly`
+  (groceries on Saturday), `runway: average` (cash ÷ $50 a day); SIM_BASELINE §4 describes it. Added the Sunday variant
+  `weekly_sunday` (groceries Sunday, household Saturday) and re-ran the check (2,000 seeds, ~8 min; the earlier variants
+  reproduce exactly). Sunday vs Saturday: no row moves more than 1.4 points, mostly slightly in the player's favour, but
+  24 of 120 rows are beyond the tight paired noise (one against: careless parents' ending +0.9), so the default stays
+  Saturday. Tests: daily-mode rule tests use a `daily_cfg` fixture; new tests for the adopted default and the Sunday swap
+  (129 pass). `--verify` now runs with schedule A (not re-run). Repo rules: the agent opens PRs itself with
+  `gh pr create` (CLAUDE.md, PROJECT_OPS.md; `gh pr create`/`gh pr edit` allowed in `.claude/settings.json`, every deny
+  rule kept); Nancy merges.
 - **2026-12-16:** Added an optional `costs.living_schedule` to `data/economy.yaml` (off by default; no default number
   changed) with three named variants, each totalling exactly $2,016: A "weekly" (every week $336), B "weekly +
   monthly" with the run's $588 of bills on day 15 or on day 30. When on, the day's costs, `scheduled_costs`, the
@@ -63,7 +74,7 @@ Round 8's questions are answered (`design/DECISIONS.md` → "The economy is froz
   the runway read at the daily average. Wrote `sim/reports/LIVING_COSTS_CHECK.md`.
   - **A is safe:** no ending row moves; fewer rent-day crises (imperfect careful 32.5% → 30.6%).
   - **B is not:** day 15 lowers imperfect careful's good or better (76.1% → 70.0%) and pushes its stress-goal misses
-    to 19.8%; day 30 adds rent-day crises (32.5% → 38.0%) and swings the grinder.
+    to 19.9%; day 30 adds rent-day crises (32.5% → 38.0%) and swings the grinder.
   - Most of the stress change comes from walking the runway through single big bills; with the runway at the daily
     average, the changes shrink. No schedule adopted: Nancy decides.
 

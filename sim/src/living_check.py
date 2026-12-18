@@ -26,9 +26,15 @@ SEED = 20261216                 # the bootstrap's own seed (the report is determ
 BASE = "daily"
 ORDER_MIN_SHARE = 0.01          # lifeline orders shown when used in >= 1% of a policy's runs in any variant
 CASH_DAYS = (6, 14, 15, 16, 27, 29, 30, 31, 32, 35)
-NAMES = {"daily": "Daily (round 8)", "weekly": "A weekly", "weekly_monthly_day15": "B day 15",
-         "weekly_monthly_day30": "B day 30", "weekly@average": "A, avg runway",
+NAMES = {"daily": "Daily (round 8)", "weekly": "A weekly", "weekly_sunday": "A, Sunday groceries",
+         "weekly_monthly_day15": "B day 15", "weekly_monthly_day30": "B day 30", "weekly@average": "A, avg runway",
+         "weekly_sunday@average": "A Sun, avg runway",
          "weekly_monthly_day15@average": "B15, avg runway", "weekly_monthly_day30@average": "B30, avg runway"}
+ADOPTED = "weekly@average"      # Nancy, 2026-12-17: schedule A, groceries on Saturday, runway at the daily average
+SUNDAY = "weekly_sunday@average"
+SUNDAY_ROWS = ("Parents' ending", "Crisis (cash < 0 at least once)", "Lifeline used: rent late", "Lifeline used: borrow",
+               "Lowest cash, median ($)", "Best ending", "Good or better", "Moves in (of all runs)",
+               "Misses the stress goal", "Average T")
 POLICY_NAMES = {"imperfect_careful": "Imperfect careful", "careful": "Careful (ideal)", "book_heavy": "Book-heavy",
                 "grinder": "Grinder", "careless": "Careless"}
 LIFELINE = {"rent_late": "rent late", "early_payment": "early payment", "borrow": "borrow"}
@@ -121,7 +127,7 @@ def lifeline_orders(results, pol):
     return sorted(keep, key=lambda o: (-counts[BASE][o], o))
 
 
-def compare(results, names=None):
+def compare(results, names=None, base=BASE):
     """{policy: [row dicts with the value per variant, and per non-baseline variant: diff, sd, flag]}."""
     names = names or results["variants"]
     n = results["seeds"]
@@ -132,13 +138,13 @@ def compare(results, names=None):
         orders = lifeline_orders(results, pol)
         per_variant = {v: rows_for(results["runs"][(v, pol)], orders) for v in names}
         table = []
-        for i, (label, kind, _) in enumerate(per_variant[BASE]):
-            base_fn = per_variant[BASE][i][2]
+        for i, (label, kind, _) in enumerate(per_variant[base]):
+            base_fn = per_variant[base][i][2]
             row = {"label": label, "kind": kind, "values": {}, "diff": {}, "sd": {}, "flag": {}}
             for v in names:
                 fn = per_variant[v][i][2]
                 row["values"][v] = fn(full)
-                if v == BASE:
+                if v == base:
                     continue
                 diffs = np.array([fn(ix) - base_fn(ix) for ix in idx])
                 diffs = diffs[~np.isnan(diffs)]
@@ -244,8 +250,8 @@ def diagnostic_section(results, comparison):
     dcomp = compare(results, [BASE] + diag)
     L = ["## Diagnostic: the same lumps, runway at the daily average", "",
          "For each row beyond noise above: the variant as run (runway walks the purchases due) and the same purchases "
-         "with the runway read as cash ÷ the daily cost, as when costs are taken daily. Not a candidate rule; it shows "
-         "which part of a change comes from the runway reading.", "",
+         "with the runway read as cash ÷ the daily cost, as when costs are taken daily. It shows which part of a change "
+         "comes from the runway reading. This reading is the one adopted (2026-12-17).", "",
          "| Policy | Row | Daily | Variant | Δ | Same lumps, avg runway | Δ (±noise) |", "|---|---|---|---|---|---|---|"]
     for pol, v, row in flagged(results, comparison):
         drow = next(r for r in dcomp[pol] if r["label"] == row["label"])
@@ -257,6 +263,37 @@ def diagnostic_section(results, comparison):
     return L + [""]
 
 
+def sunday_section(results, note):
+    """Groceries on Sunday vs Saturday, both with the adopted runway reading: is the swap within noise?"""
+    if SUNDAY not in results.get("diagnostics", []):
+        return []
+    names = [BASE, ADOPTED, SUNDAY]
+    vs_sat = compare(results, [ADOPTED, SUNDAY], base=ADOPTED)
+    vs_daily = compare(results, names)
+    n_rows = sum(len(t) for t in vs_sat.values())
+    flags = [(pol, r) for pol, t in vs_sat.items() for r in t if r["flag"][SUNDAY]]
+    L = ["## Sunday grocery run", "",
+         "Schedule A with the grocery run on Sunday (days 7, 14, …, 42) and household items on Saturday (`weekly_sunday`), "
+         "both read with the adopted runway (cash ÷ $50 a day). Δ Sun − Sat compares it with the adopted Saturday schedule "
+         "on the same seeds; Δ Sun − daily compares it with round 8. Same noise method; **⚑** = beyond noise.", "",
+         f"Across all {n_rows} rows (every policy), Sunday vs Saturday: **{len(flags)} beyond noise**"
+         + (": " + "; ".join(f"{POLICY_NAMES[p]}, {r['label']} {fmt_diff(r['kind'], r['diff'][SUNDAY], r['sd'][SUNDAY])}"
+                             for p, r in flags) if flags else "") + ".", "",
+         "| Policy | Row | Daily | A Sat (adopted) | A Sun | Δ Sun − Sat (±noise) | Δ Sun − daily (±noise) |",
+         "|---|---|---|---|---|---|---|"]
+    for pol in vs_sat:
+        for r_sat in vs_sat[pol]:
+            if r_sat["label"] not in SUNDAY_ROWS:
+                continue
+            r_day = next(r for r in vs_daily[pol] if r["label"] == r_sat["label"])
+            k = r_sat["kind"]
+            d1 = fmt_diff(k, r_sat["diff"][SUNDAY], r_sat["sd"][SUNDAY]) + (" ⚑" if r_sat["flag"][SUNDAY] else "")
+            d2 = fmt_diff(k, r_day["diff"][SUNDAY], r_day["sd"][SUNDAY]) + (" ⚑" if r_day["flag"][SUNDAY] else "")
+            L.append(f"| {POLICY_NAMES[pol]} | {r_sat['label']} | {fmt(k, r_day['values'][BASE])} | "
+                     f"{fmt(k, r_sat['values'][ADOPTED])} | {fmt(k, r_sat['values'][SUNDAY])} | {d1} | {d2} |")
+    return L + ["", note.get("sunday", "").strip(), ""]
+
+
 def write(results, out_dir, commentary_path):
     cfg = results["config"]
     note = yaml.safe_load(open(commentary_path)) if commentary_path.exists() else {}
@@ -265,7 +302,8 @@ def write(results, out_dir, commentary_path):
     L = ["# Living costs as period purchases: the check", "",
          f"Frozen economy (round 8), {results['seeds']:,} seeds, the five player policies in the main variant (effects on, "
          "story job declinable). No searches, no sweep, no tuning. Generated by `python -m sim.run --living-costs` "
-         "(rebuild from saved results: `--living-costs-report`). **No schedule is adopted: Nancy decides.**", ""]
+         "(rebuild from saved results: `--living-costs-report`). **Adopted 2026-12-17 (Nancy): schedule A, grocery run on "
+         "Saturday, runway read at the daily average** — the columns *A, avg runway* (`weekly@average`).", ""]
     L += ["## Summary", "", note.get("summary", "(commentary missing)").strip(), ""]
     L += ["## The schedules", "",
           "Every schedule totals exactly 48 × 42 = **$2,016** over days 1–42 (a unit test checks it), so only the timing "
@@ -299,6 +337,7 @@ def write(results, out_dir, commentary_path):
         L.append("None.")
     L += ["", note.get("flags", "").strip(), ""]
     L += diagnostic_section(results, comparison)
+    L += sunday_section(results, note)
     L += ["## Comparison by policy", ""]
     for pol, table in comparison.items():
         L += [f"### {POLICY_NAMES[pol]}", ""] + comparison_table(results, table) + [""]
