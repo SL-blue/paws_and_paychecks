@@ -147,9 +147,9 @@ costs:
   # living_saving x 42, spread over them by size). Days 1, 8, 15, 22, 29, 36 are Mondays. Only checked, not adopted:
   # see sim/reports/LIVING_COSTS_CHECK.md (`python -m sim.run --living-costs`). Nancy decides.
   living_schedule:
-    enabled: false            # true = take living costs as the purchases below instead of $48 every day
-    variant: weekly           # which variant below is used when enabled
-    runway: purchases         # runway (days of costs left): purchases = walk the purchases due; average = cash / $50 a day
+    enabled: true             # true = take living costs as the purchases below instead of $48 every day (Nancy, 2026-12-17: schedule A)
+    variant: weekly           # which variant below is used when enabled (schedule A, grocery run on Saturday)
+    runway: average           # runway (days of costs left) as the money app shows it: average = cash / $50 a day (decided 2026-12-17); purchases = walk the purchases due (checked, not used)
     variants:
       # A: every week costs the same $336 (= 7 x 48); the monthly bills are spread, one share each Thursday
       weekly:
@@ -157,6 +157,14 @@ costs:
         - &groceries {days: [6, 13, 20, 27, 34, 41], amount: 130, label: weekly groceries, groceries: true}   # $/Saturday
         - &household {days: [7, 14, 21, 28, 35, 42], amount: 28, label: household and pharmacy}   # $/Sunday
         - {days: [4, 25], amount: 98, label: phone and internet}   # $/Thursday: a weekly share of the monthly bills
+        - {days: [11, 32], amount: 98, label: utilities}
+        - {days: [18, 39], amount: 98, label: insurance}
+      # A with the grocery run on Sunday and household items on Saturday (checked 2026-12-17; the decision allows either day)
+      weekly_sunday:
+        - *small_weekday
+        - {days: [7, 14, 21, 28, 35, 42], amount: 130, label: weekly groceries, groceries: true}   # $/Sunday
+        - {days: [6, 13, 20, 27, 34, 41], amount: 28, label: household and pharmacy}   # $/Saturday
+        - {days: [4, 25], amount: 98, label: phone and internet}   # $/Thursday
         - {days: [11, 32], amount: 98, label: utilities}
         - {days: [18, 39], amount: 98, label: insurance}
       # B: as A, but the monthly bills (phone, internet, utilities, insurance: the run's $588) land on one day

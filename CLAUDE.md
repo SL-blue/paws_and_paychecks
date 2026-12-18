@@ -68,8 +68,8 @@ Note: `STORY_CONCEPT_V2.md` mentions `GAME_DESIGN.md`, `TECH_SPEC.md` and a `CLA
 (Fill in once scaffolded.)
 - Install: `pip install -r sim/requirements.txt`
 - Tests: `pytest sim/tests`
-- Verification run + report (round 8, the frozen economy): `python -m sim.run --verify` (~6 min on 10 cores: the matrix, urgent commission forced, support off, imperfect careful's trap rescues; no searches; raw results go to `sim/reports/raw/`, gitignored). The process pool doesn't start inside Claude Code's sandbox; run it outside
-- Living costs as period purchases vs daily (M1 check, ~6 min outside the sandbox): `python -m sim.run --living-costs` writes `sim/reports/LIVING_COSTS_CHECK.md` (commentary in `sim/reports/commentary_living_costs.yaml`); `--living-costs-report` rebuilds it from the saved results
+- Verification run + report (round 8, the frozen economy): `python -m sim.run --verify` (~6 min on 10 cores: the matrix, urgent commission forced, support off, imperfect careful's trap rescues; no searches; raw results go to `sim/reports/raw/`, gitignored). The process pool doesn't start inside Claude Code's sandbox; run it outside. Living costs are weekly purchases (schedule A) since 2026-12-17; `costs.living_schedule.enabled: false` reproduces round 8 exactly
+- Living costs as period purchases vs daily (M1 check, ~8 min outside the sandbox; includes the Sunday grocery variant): `python -m sim.run --living-costs` writes `sim/reports/LIVING_COSTS_CHECK.md` (commentary in `sim/reports/commentary_living_costs.yaml`); `--living-costs-report` rebuilds it from the saved results
 - Rebuild the report from saved results: `python -m sim.run --report` (picks the verification or the full report from the saved results)
 - Full tuning round (round 7, not used since the freeze): `python -m sim.run --all` (~140 min); `--recommended` re-runs an overlay if `data/economy.recommended.yaml` exists
 

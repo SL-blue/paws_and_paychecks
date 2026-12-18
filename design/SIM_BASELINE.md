@@ -6,6 +6,8 @@
 >
 > **v0.9: the frozen economy.** Round 7 (spec v0.8) was the last tuning round. v0.9 adds the owner's final changes (below). **Round 8 is a verification run, not a tuning round** (§10.9): it applies the changes, re-runs the main tables and checks the targets. After it, the economy is frozen. Its numbers change only by owner decision, normally after playtesting. Work moves on to the remaining systems questions.
 >
+> **Since round 8 (2026-12-17):** living costs are taken as weekly purchases, schedule A, with the runway read at the daily average (§4). The totals are unchanged ($48 a day on average); only the timing within each week moves.
+>
 > **Changes in v0.9** (after round 7; see `DECISIONS.md`, 2026-11-30):
 > - **Support is earned more strictly** (§7.9): "she notices" needs no missed relationship week in the last **3** weeks and no tense evening in the last **5** days. The creature's comfort needs **≤ 1** weighted deficit day. **Both need at least 2 completed weeks** (not before day 15): in round 7 the grinder got "she notices" on day 4 because no week had closed yet.
 > - **Reading nook: $125** (round 7: a sure buy at $100, never bought at $150) (§8.4).
@@ -200,13 +202,28 @@ Week 5 (days 29–35) should be stressful **even for a balanced player**. Beside
 | Item | Amount | When |
 |---|---|---|
 | Rent (1-bedroom, ~US national average) | 1,500 | Day 1 (paid before start), **day 31** |
-| Living costs (groceries, utilities, phone/internet, transport, insurance, misc.) | 48/day | Daily |
+| Living costs (groceries, utilities, phone/internet, transport, insurance, misc.) | 48/day on average ($2,016 over the run, $336 a week) | As weekly purchases (schedule A, below) |
 | Pet food | 2/day | Daily; +50% after the first growth stage |
 | Pet starter supplies | 250 | Day 1 |
 | Vet: first exam + vaccines | 150 | Day 3 |
 | Vet: booster visits | 100 each | Days 17 and 31 |
 | Pet transformation/illness (week 5) | 300 / 500 / 800 (odds depend on pet care; round-1 odds) | ~Day 30 |
 | Random small costs | 20–150 | From events (~1 per 4 days) |
+
+**Living costs as weekly purchases (schedule A, decided 2026-12-17).** The frozen $48 a day is taken as purchases that cover a period, each week the same $336 (`costs.living_schedule` in `data/economy.yaml`):
+
+| Purchase | When | $ each | $ over the run |
+|---|---|---|---|
+| Small purchases (transport, coffee, top-ups) | Weekdays (Mon–Fri) | 16 | 480 |
+| Weekly groceries | Saturdays (days 6, 13, …, 41) | 130 | 780 |
+| Household and pharmacy | Sundays (days 7, 14, …, 42) | 28 | 168 |
+| A share of the monthly bills (phone and internet; utilities; insurance) | Thursdays (days 4, 11, 18, 25, 32, 39) | 98 | 588 |
+| **Total** | | | **2,016** |
+
+- The grocery run falls on Saturday or Sunday; the simulator's default is Saturday, and the Sunday variant (`weekly_sunday`: groceries Sunday, household Saturday) was checked as well (`sim/reports/LIVING_COSTS_CHECK.md`).
+- Frugal cooking (−$6/day when taken daily) takes the same run total, $252, off the six grocery runs ($42 each).
+- **Runway** (days of costs left, shown in the money app and used by the L load and the trap states) = cash ÷ $50 a day (living average + pet food), not a walk through the purchases due.
+- Rounds 1–8 took $48 every day; `costs.living_schedule.enabled: false` restores that (the check's baseline). The check found schedule A within noise of daily for every player type, with slightly fewer rent-day crises; monthly bills on one day were not safe.
 
 **Taxes: fixed at 22%** (NET = 0.78). Not a tuning lever; reference row only in the sweep. Presentation still open.
 

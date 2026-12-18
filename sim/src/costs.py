@@ -13,7 +13,7 @@ def daily_running_cost(cfg, day, living_saving=0.0):
     return cfg["costs"]["living_per_day"] - living_saving + pet_food(cfg, day)
 
 
-# --- living costs as period purchases (optional `costs.living_schedule`, off by default) ---------------
+# --- living costs as period purchases (`costs.living_schedule`; schedule A on since 2026-12-17) ---------------
 
 def schedule(cfg):
     """The active living-cost schedule (a list of purchases), or None when living costs are taken daily."""
@@ -71,7 +71,7 @@ def runway_days(cfg, cash, day, living_saving=0.0):
     """Days of costs the cash covers, at the end of `day`. Daily mode: cash / the cost of a day (unchanged). Schedule
     mode: walk forward from tomorrow through the purchases due until the cash runs out (a partial day counts its
     share); after the run, days cost the daily average. Cash at or below 0 gives cash / the daily cost (<= 0).
-    `living_schedule.runway: average` (a diagnostic) keeps cash / the daily cost while costs are taken in lumps."""
+    `living_schedule.runway: average` (the adopted reading, 2026-12-17) keeps cash / the daily cost while costs are taken in lumps."""
     average = cfg["costs"].get("living_schedule", {}).get("runway", "purchases") == "average"
     if schedule(cfg) is None or average or cash <= 0:
         return cash / daily_running_cost(cfg, day, living_saving)
