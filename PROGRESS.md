@@ -11,12 +11,13 @@ Format:
 ## Now
 
 - M1, systems spec (Normal difficulty first): design decisions; no game code yet.
+- Story map: the story view and the event data format · branch `feat/story-map` · In review.
 
 ## Waiting on Nancy
 
 Round 8's questions are answered (`design/DECISIONS.md` → "The economy is frozen — after round 8"). Open decisions:
-- PR to review: `design/regular-clients-revision` (`design/REGULAR_CLIENTS_DRAFT.md` revised with the 2026-12-17 "Work and clients" decisions).
-- M1 · Decide: the revised clients draft's five open questions (Ines's workplace, reader's reports on a card, stories per run, Teodor's moment, "taken by another translator").
+- PR to review: `feat/story-map` (the event data format, 145 seeded story entries, the story view `tools/story_map/story_map.html`).
+- M1 · Decide: the event data format's five questions (`design/EVENT_DATA_FORMAT.md` → "Questions for Nancy": conditions as text or expressions, a lane for him, growth stage names, one entry per beat or per form, what certainty means), and the unclear timings listed in the PR.
 - M1 · Optional: the grocery run on Sunday instead of Saturday (to confirm, per the 2026-12-17 decision). Results differ only slightly (no row more than 1.4 points; 24 of 120 rows beyond the tight paired noise), so the default stays Saturday.
 - M1 · Prototype: one week of her messages with topics (the direction to try, 2026-12-16).
 - M1 · Decide: Gentle and Hard presets, including stress visibility (after Normal).
@@ -38,8 +39,12 @@ Round 8's questions are answered (`design/DECISIONS.md` → "The economy is froz
 - [ ] Decide: Gentle and Hard presets, including stress visibility (after Normal) · design · M1 (Nancy) · added 2026-11-30
 - [x] Design: the regular clients' habits and further story commissions · design · M1 · added 2026-11-30 (draft: `design/REGULAR_CLIENTS_DRAFT.md`)
 - [x] Decide: the regular clients' draft (people, habits as written, which story commissions to keep, the four open questions) · design · M1 (Nancy) · added 2026-12-16 (decided 2026-12-17: "Work and clients" in `design/DECISIONS.md`)
-- [x] Revise the clients draft with the 2026-12-17 decisions (work app, one-off work, C in publishing, Teodor a friend, story pools) · design · M1 · added 2026-12-17 (in review)
-- [ ] Decide: the revised clients draft's open questions (Ines's workplace, reader's reports on a card, stories per run, Teodor's moment, "taken by another translator") · design · M1 (Nancy) · added 2026-12-17
+- [x] Revise the clients draft with the 2026-12-17 decisions (work app, one-off work, C in publishing, Teodor a friend, story pools) · design · M1 · added 2026-12-17 (done: #57 merged)
+- [x] Decide: the revised clients draft's open questions (Ines's workplace, reader's reports on a card, stories per run, Teodor's moment, "taken by another translator") · design · M1 (Nancy) · added 2026-12-17 (decided 2026-12-18)
+- [x] Build the story map's story view and propose the event data format it reads · design · M1 · added 2026-12-18 (in review: `feat/story-map`)
+- [ ] Decide: the event data format (its five questions) and the PR's unclear timings · design · M1 (Nancy) · added 2026-12-18
+- [ ] Build the story map's monitoring view (likelihoods, crowded days) from the same data, after the format is settled · design · M1 · added 2026-12-18
+- [ ] Story: give the placeholders in `story/events/` their days, forms and texts as the beats are written · story · M2 · added 2026-12-18
 - [ ] Prototype: one week of her messages with topics (rough text prototype) · design · M1 · added 2026-12-16
 - [x] Check: living costs as period purchases (lumps) vs daily, in the frozen simulator · sim · M1 · added 2026-12-16 (done: `sim/reports/LIVING_COSTS_CHECK.md`)
 - [x] Decide: living costs taken daily or as purchases, and how the money app reads the runway · design · M1 (Nancy) · added 2026-12-16 (decided 2026-12-17: weekly purchases, schedule A; runway at the daily average)
@@ -58,7 +63,18 @@ Round 8's questions are answered (`design/DECISIONS.md` → "The economy is froz
 
 ## Log
 
-### Regular clients: a draft to react to (M1) · issue none · In review
+### Story map: the story view and the event data format (M1) · issue none · In review
+- **2026-12-18:** Proposed the event data format (`design/EVENT_DATA_FORMAT.md`: YAML under `story/events/`, one file
+  per lane, entries that point to their text; timing as a set day, window, phase, habit job, state or callback) and
+  seeded it with every beat in the design docs: 145 entries (70 decided, 51 proposal, 24 placeholder), each citing its
+  source section. Built `tools/story_map/build.py`, which validates the data and writes the self-contained
+  `tools/story_map/story_map.html` (lanes by day, zoom phase/week/day, filters, callback links, a "whenever" strip, a
+  detail panel); habit days come from `data/economy.yaml` (read only). Tests in `tests/test_story_map.py`; 169 pass
+  (129 + 40). No economy or sim changes. Five format questions and the docs' unclear timings are in the PR.
+
+### Regular clients: a draft to react to (M1) · issue none · Done
+- **2026-12-18:** #57 merged; Nancy answered the five questions (`design/DECISIONS.md` → "Story structure, clients and
+  the phone — M1 (2026-12-18)").
 - **2026-12-17 (revision):** #56 merged; Nancy decided "Work and clients" (2026-12-17). Revised
   `design/REGULAR_CLIENTS_DRAFT.md` (design only, frozen numbers unchanged): the work app (cards, the inbox split,
   regular clients' threads; calls stay on the phone) with sample threads and cards (net pay from the frozen rates); a
