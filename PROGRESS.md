@@ -15,8 +15,8 @@ Format:
 ## Waiting on Nancy
 
 Round 8's questions are answered (`design/DECISIONS.md` → "The economy is frozen — after round 8"). Open decisions:
-- PR to review: `design/regular-clients-draft` (`design/REGULAR_CLIENTS_DRAFT.md`, a draft to react to; its open questions are at the end).
-- M1 · Decide: the regular clients' draft (people, habits as written, which story commissions to keep, the four open questions).
+- PR to review: `design/regular-clients-revision` (`design/REGULAR_CLIENTS_DRAFT.md` revised with the 2026-12-17 "Work and clients" decisions).
+- M1 · Decide: the revised clients draft's five open questions (Ines's workplace, reader's reports on a card, stories per run, Teodor's moment, "taken by another translator").
 - M1 · Optional: the grocery run on Sunday instead of Saturday (to confirm, per the 2026-12-17 decision). Results differ only slightly (no row more than 1.4 points; 24 of 120 rows beyond the tight paired noise), so the default stays Saturday.
 - M1 · Prototype: one week of her messages with topics (the direction to try, 2026-12-16).
 - M1 · Decide: Gentle and Hard presets, including stress visibility (after Normal).
@@ -37,7 +37,9 @@ Round 8's questions are answered (`design/DECISIONS.md` → "The economy is froz
 - [x] Decide: the remaining event-system details · design · M1 (Nancy) · added 2026-11-30 (decided 2026-12-16: events dress the existing rolls; state-triggered events story-only; stages = the five phases; tags and weights)
 - [ ] Decide: Gentle and Hard presets, including stress visibility (after Normal) · design · M1 (Nancy) · added 2026-11-30
 - [x] Design: the regular clients' habits and further story commissions · design · M1 · added 2026-11-30 (draft: `design/REGULAR_CLIENTS_DRAFT.md`)
-- [ ] Decide: the regular clients' draft (people, habits as written, which story commissions to keep, the four open questions) · design · M1 (Nancy) · added 2026-12-16
+- [x] Decide: the regular clients' draft (people, habits as written, which story commissions to keep, the four open questions) · design · M1 (Nancy) · added 2026-12-16 (decided 2026-12-17: "Work and clients" in `design/DECISIONS.md`)
+- [x] Revise the clients draft with the 2026-12-17 decisions (work app, one-off work, C in publishing, Teodor a friend, story pools) · design · M1 · added 2026-12-17 (in review)
+- [ ] Decide: the revised clients draft's open questions (Ines's workplace, reader's reports on a card, stories per run, Teodor's moment, "taken by another translator") · design · M1 (Nancy) · added 2026-12-17
 - [ ] Prototype: one week of her messages with topics (rough text prototype) · design · M1 · added 2026-12-16
 - [x] Check: living costs as period purchases (lumps) vs daily, in the frozen simulator · sim · M1 · added 2026-12-16 (done: `sim/reports/LIVING_COSTS_CHECK.md`)
 - [x] Decide: living costs taken daily or as purchases, and how the money app reads the runway · design · M1 (Nancy) · added 2026-12-16 (decided 2026-12-17: weekly purchases, schedule A; runway at the daily average)
@@ -57,6 +59,14 @@ Round 8's questions are answered (`design/DECISIONS.md` → "The economy is froz
 ## Log
 
 ### Regular clients: a draft to react to (M1) · issue none · In review
+- **2026-12-17 (revision):** #56 merged; Nancy decided "Work and clients" (2026-12-17). Revised
+  `design/REGULAR_CLIENTS_DRAFT.md` (design only, frozen numbers unchanged): the work app (cards, the inbox split,
+  regular clients' threads; calls stay on the phone) with sample threads and cards (net pay from the frozen rates); a
+  section on impersonal one-off work; C rewritten as Ines in a literary agency's rights department (samples,
+  synopses, reader's reports; day 29 is a sample due for a book fair; news from publishing pointing beyond the run,
+  replacing the publisher's-note idea); Teodor's friendship at a distance; per-client story pools of four habit-job
+  replacements (drawn per run, preferring unseen), with story-only extras apart; answered questions removed, five new
+  ones.
 - **2026-12-17:** Rebased onto main after the living-cost PR (#55) was merged; PROGRESS.md keeps both sides and is
   refreshed with the 2026-12-15 to 12-17 decisions: the must-see items, the way back from overwork and the event-system
   details are decided (off "Waiting on Nancy"); living costs are weekly purchases (schedule A); new to-dos for the
