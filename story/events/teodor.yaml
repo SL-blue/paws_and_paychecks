@@ -1,0 +1,250 @@
+# Client B: Teodor, the small shop owner who becomes a friend at a distance. Format: design/EVENT_DATA_FORMAT.md
+lane: teodor
+events:
+
+  - id: teodor.day1_job
+    from: teodor
+    form: job_card
+    summary: "The day-1 job and tutorial: a small 1,200-word job from Teodor, due at the end of day 2, paid around day 4."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 1}
+    when: working_hours
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major, storylines: [money_home]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Core money mechanic"}
+      - {doc: design/SIM_BASELINE.md, section: "3.6 Fixed jobs and pre-move receivables"}
+      - {doc: design/DECISIONS.md, section: "Work and clients — M1 (2026-12-17)"}
+    note: "Teodor is client B. His message (he's heard about the move) and the tutorial steps are the draft's proposal."
+
+  - id: teodor.thanks_call
+    from: teodor
+    form: call
+    summary: "While he's delivering the day-1 job, Teodor calls to say thank you, hears the creature in the background and asks about it: the thread that grows into the friendship."
+    status: proposal
+    certainty: possible
+    timing: {type: callback, after: teodor.day1_job, days: [0, 1]}
+    when: working_hours
+    time_cost: minutes
+    repeat: once
+    tags: {kind: callback, storylines: [creature]}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Fixed beat, as a scene"}
+
+  - id: teodor.habit_job
+    from: teodor
+    form: job_card
+    summary: "A habit job from Teodor (always small), each with a line of his life: no regular job is plain."
+    status: decided
+    certainty: possible
+    timing: {type: habit, client: teodor}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Every regular job tells part of a life (decided 2026-12-18)"}
+      - {doc: design/SIM_BASELINE.md, section: "3.3 Regular clients"}
+
+  - id: teodor.creature_questions
+    from: teodor
+    form: thread_message
+    summary: "Work messages each carry a line about the creature ('How is the little one?'); answering about it may bring the friendship a little sooner."
+    status: proposal
+    certainty: possible
+    timing: {type: habit, client: teodor}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary, storylines: [creature]}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "The friendship at a distance (decided; details proposed)"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Client B: Teodor, a friend at a distance"}
+    note: "That answering may bring the moment sooner is decided (2026-12-18, story only); the line on every message is the draft's proposal."
+
+  - id: teodor.arc
+    from: teodor
+    form: thread_message
+    summary: "Placeholder: Teodor's arc, told through his jobs or through messages. Not written yet."
+    status: placeholder
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Every regular job tells part of a life (decided 2026-12-18)"}
+
+  - id: teodor.friendship_moment
+    from: teodor
+    form: thread_message
+    summary: "The moment: Teodor writes outside work for the first time (e.g. a photo of the shop's new cups, with the creature drawn on one)."
+    status: decided
+    certainty: possible
+    timing: {type: state, condition: "three B jobs delivered"}
+    when: working_hours
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major, storylines: [creature]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Client B: Teodor, a friend at a distance"}
+      - {doc: design/DECISIONS.md, section: "Story structure, clients and the phone — M1 (2026-12-18)"}
+    note: "Whether the day-1 job counts as one of the three isn't said: if it does, the earliest is about day 11; if not, about day 18. The draft's 'weeks 4–5' was dropped by the 2026-12-18 answer. A missed deadline delays it by the cool-down (draft)."
+
+  - id: teodor.after_friendship
+    from: teodor
+    form: thread_message
+    summary: "Now and then a message that isn't work (a customer's funny email, the shop's window in the rain); not replying on a heavy day is fine."
+    status: proposal
+    certainty: possible
+    timing: {type: callback, after: teodor.friendship_moment, days: [1, 41]}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    weight: 1
+    tags: {kind: callback}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "The friendship at a distance (decided; details proposed)"}
+    note: "Whether these move to his personal messaging is an open question (his other contacts)."
+
+  - id: teodor.delivery_reply
+    from: teodor
+    form: thread_message
+    summary: "Placeholder: Teodor's reply when a job is delivered (feedback comes at delivery)."
+    status: placeholder
+    certainty: possible
+    timing: {type: habit, client: teodor}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Core money mechanic"}
+
+  - id: teodor.late_payment
+    from: teodor
+    form: thread_message
+    summary: "A late payment from B is his own small mistake (the wrong invoice number); he apologizes at length on the expected day and asks about the creature."
+    status: proposal
+    certainty: possible
+    timing: {type: state, condition: "a payment from B is late (on its expected day)"}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    rolls: late_payment
+    tags: {kind: ordinary, storylines: [money_home]}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Habits, inside the frozen numbers"}
+
+  - id: teodor.missed_deadline
+    from: teodor
+    form: thread_message
+    summary: "After a missed deadline: 'Life happens! Don't worry!'; after the cool-down he mentions a machine translation 'didn't sound like me'."
+    status: proposal
+    certainty: possible
+    timing: {type: state, condition: "he missed a deadline on a B job"}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Habits, inside the frozen numbers"}
+
+  - id: teodor.declined_reply
+    from: teodor
+    form: thread_message
+    summary: "A declined habit job: 'Of course! Next time!' and often a question about the creature."
+    status: proposal
+    certainty: possible
+    timing: {type: state, condition: "he declined a B habit job"}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Habits, inside the frozen numbers"}
+
+  - id: teodor.pool_letter
+    from: teodor
+    form: job_card
+    summary: "Pool story 'The letter to a friend': a short letter to a supplier who became a friend, or a toast; expression in miniature."
+    status: proposal
+    certainty: possible
+    timing: {type: habit, client: teodor}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["drawn as one of B's 2 pool stories this run"]
+    repeat: once
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Story pool (replaces B habit jobs; all small; proposal)"}
+      - {doc: design/DECISIONS.md, section: "Story structure, clients and the phone — M1 (2026-12-18)"}
+
+  - id: teodor.pool_teapot_newsletter
+    from: teodor
+    form: job_card
+    summary: "Pool story 'The teapot newsletter': the joke is the whole point; if he keeps it, Teodor quotes it back, delighted."
+    status: proposal
+    certainty: possible
+    timing: {type: habit, client: teodor}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["drawn as one of B's 2 pool stories this run"]
+    repeat: once
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Story pool (replaces B habit jobs; all small; proposal)"}
+
+  - id: teodor.pool_review_reply
+    from: teodor
+    form: job_card
+    summary: "Pool story 'The review reply': answering a harsh review kindly without sounding like a form letter."
+    status: proposal
+    certainty: possible
+    timing: {type: habit, client: teodor}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["drawn as one of B's 2 pool stories this run"]
+    repeat: once
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Story pool (replaces B habit jobs; all small; proposal)"}
+
+  - id: teodor.pool_new_cups
+    from: teodor
+    form: job_card
+    summary: "Pool story 'The new cups': the product page for the new cups, a setup for (or an echo of) the friendship photo."
+    status: proposal
+    certainty: possible
+    timing: {type: habit, client: teodor}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["drawn as one of B's 2 pool stories this run"]
+    repeat: once
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Story pool (replaces B habit jobs; all small; proposal)"}
+      - {doc: design/DECISIONS.md, section: "Story structure, clients and the phone — M1 (2026-12-18)"}
+    note: "The product page for the new cups is also the 2026-12-18 decision's example of a line of his life on a job."
+
+  - id: teodor.ending
+    from: teodor
+    form: ending
+    summary: "The ending can mention him: a cup on the shelf, a message on day 42. Never a visit."
+    status: proposal
+    certainty: fixed
+    timing: {type: day, day: 42}
+    when: any
+    time_cost: minutes
+    conditions: ["teodor.friendship_moment has happened"]
+    repeat: once
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "The friendship at a distance (decided; details proposed)"}

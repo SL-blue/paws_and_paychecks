@@ -1,0 +1,253 @@
+# Client C: Ines, in a literary agency's rights department. Format: design/EVENT_DATA_FORMAT.md
+lane: ines
+events:
+
+  - id: ines.habit_job
+    from: ines
+    form: job_card
+    summary: "A habit job from Ines: mostly samples and synopses (medium or large, counted in words), each with a line of her work's life, e.g. a sample from the book she champions."
+    status: decided
+    certainty: possible
+    timing: {type: habit, client: ines}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Client C: publishing"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Every regular job tells part of a life (decided 2026-12-18)"}
+      - {doc: design/DECISIONS.md, section: "Story structure, clients and the phone — M1 (2026-12-18)"}
+    note: "About every other week, on any weekday. Reader's reports come mainly through pool stories."
+
+  - id: ines.arc
+    from: ines
+    form: thread_message
+    summary: "Placeholder: Ines's arc, told through her jobs or, since she sends only a few a run, through messages. Not written yet."
+    status: placeholder
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Every regular job tells part of a life (decided 2026-12-18)"}
+
+  - id: ines.news_from_publishing
+    from: ines
+    form: thread_message
+    summary: "Placeholder: news from publishing, e.g. a cultural institute looking for new books or translators, pointing beyond the run ('the next round opens in spring'). No day yet."
+    status: placeholder
+    certainty: possible
+    timing: {type: window, from: 1, to: 42}
+    when: working_hours
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major, storylines: [book]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Client C: publishing"}
+      - {doc: design/DECISIONS.md, section: "Work and clients — M1 (2026-12-17)"}
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "News from publishing (decided; details proposed)"}
+    note: "Decided as a beat, story-only, never a deal. The draft proposes once, in weeks 3–4 (days 15–28), and still once even if C's offers stopped; the decided docs set no day."
+
+  - id: ines.urgent_commission
+    from: ines
+    form: job_card
+    summary: "The urgent commission: a 6,000-word sample due for a book fair at the end of day 32, rush, hard to refuse; paid within 5 days. Declining ends C's offers."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 29}
+    when: working_hours
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major, storylines: [her, money_home, book]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Client C: publishing"}
+      - {doc: design/SIM_BASELINE.md, section: "3.8 Week 5: the convergence week (fixed pressure)"}
+    note: "Her message (without the full greeting; the translator doing it fell ill) is the draft's proposal. A trade-off with savings for moving in."
+
+  - id: ines.urgent_delivered
+    from: ines
+    form: thread_message
+    summary: "If he delivers on time, a short warm reply: 'It went out this morning. Thank you.'"
+    status: proposal
+    certainty: possible
+    timing: {type: callback, after: ines.urgent_commission, days: [0, 3]}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["he accepted and delivered the urgent commission on time"]
+    repeat: once
+    tags: {kind: callback}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Fixed beat, as a scene"}
+
+  - id: ines.urgent_declined
+    from: ines
+    form: thread_message
+    summary: "If he declines, Ines thanks him for being honest and wishes him well, without guilt; the loss shows in his own review."
+    status: proposal
+    certainty: fixed
+    timing: {type: callback, after: ines.urgent_commission, days: 0}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["he declined the urgent commission"]
+    repeat: once
+    tags: {kind: callback}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Fixed beat, as a scene"}
+    note: "Declining's frozen consequences (C's offers stop, +4 L) are decided."
+
+  - id: ines.full_manuscript
+    from: ines
+    form: thread_message
+    summary: "After the fair, one line: the publisher asked for the full manuscript (not his book, earns nothing more)."
+    status: proposal
+    certainty: possible
+    timing: {type: phase, phases: [resolution]}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["he delivered the urgent commission"]
+    repeat: once
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Fixed beat, as a scene"}
+
+  - id: ines.delivery_reply
+    from: ines
+    form: thread_message
+    summary: "Placeholder: Ines's reply when a job is delivered (feedback comes at delivery)."
+    status: placeholder
+    certainty: possible
+    timing: {type: habit, client: ines}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Core money mechanic"}
+
+  - id: ines.late_payment
+    from: ines
+    form: thread_message
+    summary: "When a payment from C is late, Ines writes first, formally, with the reason (a missed batch)."
+    status: proposal
+    certainty: possible
+    timing: {type: state, condition: "a payment from C is late (on its expected day)"}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    rolls: late_payment
+    tags: {kind: ordinary, storylines: [money_home]}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Habits, inside the frozen numbers"}
+
+  - id: ines.missed_deadline
+    from: ines
+    form: thread_message
+    summary: "After a missed deadline, one courteous, slightly cooler message ('We sent the material without the sample in the end.')."
+    status: proposal
+    certainty: possible
+    timing: {type: state, condition: "he missed a deadline on a C job"}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Habits, inside the frozen numbers"}
+
+  - id: ines.declined_reply
+    from: ines
+    form: thread_message
+    summary: "A declined habit job: 'Thank you for letting me know promptly.' A same-morning no gets a warmer line than letting the card expire."
+    status: proposal
+    certainty: possible
+    timing: {type: state, condition: "he declined a C habit job"}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Habits, inside the frozen numbers"}
+
+  - id: ines.pool_honest_report
+    from: ines
+    form: job_card
+    summary: "Pool story 'The honest report' (medium): a reader's report on a good book that isn't for them; he chooses how frankly to say so."
+    status: proposal
+    certainty: possible
+    timing: {type: habit, client: ines}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["drawn as C's 1 pool story this run", "a medium habit job comes up"]
+    repeat: once
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Story pool (replaces C habit jobs; proposal)"}
+      - {doc: design/DECISIONS.md, section: "Story structure, clients and the phone — M1 (2026-12-18)"}
+    note: "Named as an example in the 2026-12-18 decision; the story itself is still the draft's proposal."
+
+  - id: ines.pool_retranslation_sample
+    from: ines
+    form: job_card
+    summary: "Pool story 'The re-translation sample' (medium or large): an older book that could 'read like a book this time'; may lead to a journal thought about his own book."
+    status: proposal
+    certainty: possible
+    timing: {type: habit, client: ines}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["drawn as C's 1 pool story this run"]
+    repeat: once
+    weight: 1
+    tags: {kind: ordinary, storylines: [book]}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Story pool (replaces C habit jobs; proposal)"}
+
+  - id: ines.pool_catalogue_synopses
+    from: ines
+    form: job_card
+    summary: "Pool story 'The catalogue synopses' (medium): every line has to sell a whole book; Ines sends one back with a single word changed."
+    status: proposal
+    certainty: possible
+    timing: {type: habit, client: ines}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["drawn as C's 1 pool story this run", "a medium habit job comes up"]
+    repeat: once
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Story pool (replaces C habit jobs; proposal)"}
+
+  - id: ines.pool_long_sample
+    from: ines
+    form: job_card
+    summary: "Pool story 'The long sample' (large): an extended sample; Ines forwards the foreign editor's one-line question halfway through."
+    status: proposal
+    certainty: possible
+    timing: {type: habit, client: ines}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["drawn as C's 1 pool story this run", "a large habit job comes up"]
+    repeat: once
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Story pool (replaces C habit jobs; proposal)"}
+
+  - id: ines.ending
+    from: ines
+    form: ending
+    summary: "Placeholder: the ending can pick up the news (whether he plans to apply in spring, or to send Ines a sample once the book is done); she might read his book after the run."
+    status: placeholder
+    certainty: fixed
+    timing: {type: day, day: 42}
+    when: any
+    time_cost: minutes
+    conditions: ["ines.news_from_publishing has happened"]
+    repeat: once
+    tags: {kind: ordinary, storylines: [book]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Client C: publishing"}
+      - {doc: design/DECISIONS.md, section: "Work and clients — M1 (2026-12-17)"}

@@ -1,0 +1,364 @@
+# Her storyline (the relationship, her work, her lease). Format: design/EVENT_DATA_FORMAT.md
+lane: her
+events:
+
+  - id: her.opening_confession
+    from: her
+    form: scene
+    summary: "The game opens with him confessing the adoption was half impulsive; she is amused but encouraging (she has seen him reading about the creature all year)."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 1}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major, storylines: [creature], her_arc: normal_rhythm}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Opening scene"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Event system"}
+    note: "Time of day not set; the clients draft has Teodor's day-1 job arrive 'the first morning after the confession scene'."
+
+  - id: her.daily_sharing
+    from: her
+    form: message
+    summary: "Placeholder: everyday messages about her own life and work, through the day (her commute, her lunch break). No texts yet."
+    status: placeholder
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Her messages (decided 2026-11-30)"}
+      - {doc: design/DECISIONS.md, section: "Story structure, clients and the phone — M1 (2026-12-18)"}
+    note: "The 2026-12-18 decision's example: 'a daily-sharing message from her that could arrive in a stage'. Replying takes minutes and changes story state only."
+
+  - id: her.topic_from_her
+    from: her
+    form: message
+    summary: "She mentions something that becomes a topic he can pick up while it's fresh (her presentation on Wednesday, a film she wants to see); it fades after a few days."
+    status: proposal
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Topics (direction to prototype, 2026-12-16)"}
+    note: "Topics are a direction to prototype, not decided."
+
+  - id: her.big_project
+    from: her
+    form: message
+    summary: "Her big project ramps up (42-day structure, weeks 2–3)."
+    status: proposal
+    certainty: possible
+    timing: {type: phase, phases: [growing]}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    weight: 1
+    tags: {kind: ordinary, her_arc: big_project}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+    note: "A cell of the draft structure table; the form (her messages) is a reading."
+
+  - id: her.crunch_announced
+    from: her
+    form: message
+    summary: "Placeholder: she tells him, in her own voice, that her crunch weeks are coming. No day or text yet, so the window covers everything before the crunch starts on day 22."
+    status: placeholder
+    certainty: possible
+    timing: {type: window, from: 1, to: 21}
+    when: any
+    time_cost: minutes
+    repeat: once
+    must_see: true
+    tags: {kind: major, her_arc: big_project}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Her messages (decided 2026-11-30)"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "What the player must be able to see"}
+    note: "'Announced in advance', with no lead time given. A useful announcement is probably a week or so ahead; the window stays the widest the docs support."
+
+  - id: her.crunch_on_calendar
+    from: her
+    form: calendar
+    summary: "Her crunch weeks go on his calendar once she has mentioned them."
+    status: decided
+    certainty: possible
+    timing: {type: callback, after: her.crunch_announced, days: 0}
+    when: any
+    time_cost: minutes
+    repeat: once
+    must_see: true
+    tags: {kind: callback, her_arc: big_project}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The calendar"}
+    note: "Whether her deadline evening (day 32) goes on the calendar at the same time isn't said; day 32 is one of the calendar's anchors."
+
+  - id: her.crunch_weeks
+    from: her
+    form: message
+    summary: "Her crunch weeks: messages late at night, only 2 free evenings a week (plus her deadline evening)."
+    status: decided
+    certainty: fixed
+    timing: {type: day, days: {from: 22, to: 35}}
+    when: evening
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major, her_arc: crunch}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Her messages (decided 2026-11-30)"}
+      - {doc: design/SIM_BASELINE.md, section: "7.8 Relationship and pet (time demands)"}
+    note: "Weeks 4–5 in the frozen numbers. The table's 'her crunch begins' (week 4) and 'her deadline + her crossroads' (week 5) fit this span."
+
+  - id: her.invitations
+    from: her
+    form: message
+    summary: "Placeholder: her invitations, which become fixed blocks in the planner; enough each week to meet the need, even in her crunch weeks."
+    status: placeholder
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: evening
+    time_cost: thirty_plus
+    repeat: repeatable
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Time with her"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Her messages (decided 2026-11-30)"}
+    note: "His own invitations are player actions, not entries. Specific plans have their own length; open time together has a 2 h minimum."
+
+  - id: her.doubt_hints
+    from: her
+    form: message
+    summary: "Placeholder: half-said hints of her doubts about moving in, clearer as she sees them more clearly. No texts or days yet: any time before the lease decision."
+    status: placeholder
+    certainty: possible
+    timing: {type: window, from: 1, to: 39}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Her messages (decided 2026-11-30)"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Living situation"}
+    note: "Her doubts are about meaning, not about him. Whether they show up as numbers depends on how clearly she sees them herself."
+
+  - id: her.lease_mentioned
+    from: her
+    form: tbd
+    summary: "Placeholder: he learns that her lease is coming to an end (the visible reason they live apart). The docs give no beat or day: any time before day 40."
+    status: placeholder
+    certainty: possible
+    timing: {type: window, from: 1, to: 39}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: ordinary, her_arc: normal_rhythm}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Living situation"}
+    note: "Implied, not written as a beat: day 40 needs the lease to be known. He may know it already when the game starts."
+
+  - id: her.crossroads
+    from: her
+    form: tbd
+    summary: "Her crossroads: a promotion, or going independent (42-day structure, week 5)."
+    status: proposal
+    certainty: possible
+    timing: {type: phase, phases: [convergence]}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major, her_arc: deadline_and_crossroads}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Her career"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+    note: "Her career section names the crossroads; the table puts it in week 5 and 'her decision' in week 6. Neither is marked decided."
+
+  - id: her.decision
+    from: her
+    form: tbd
+    summary: "Her decision at her crossroads (42-day structure, week 6)."
+    status: proposal
+    certainty: possible
+    timing: {type: phase, phases: [resolution]}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major, her_arc: decision}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+    note: "The table's 'her decision' could also mean the lease decision on day 40 (her.lease_decision); read here as her career decision."
+
+  - id: her.silence_call
+    from: her
+    form: call
+    summary: "After about 3 days with no reply at all, she calls to check that he's okay (care, not blame)."
+    status: decided
+    certainty: possible
+    timing: {type: state, condition: "about 3 days without any reply to her"}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Her messages (decided 2026-11-30)"}
+    note: "A call in his working hours counts as an interruption by its length."
+
+  - id: her.silence_talk
+    from: her
+    form: scene
+    summary: "A second silent stretch in the same run leads to a conversation between them."
+    status: decided
+    certainty: possible
+    timing: {type: state, condition: "a second silent stretch in the same run"}
+    when: any
+    time_cost: minutes
+    conditions: ["her.silence_call has happened"]
+    repeat: once
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Her messages (decided 2026-11-30)"}
+    note: "Form not set; a conversation could be a call or messages."
+
+  - id: her.silence_tense_evening
+    from: her
+    form: scene
+    summary: "After the talk about his silence, the next evening with her is tense (counts half, adds stress, blocks 'she notices' for a few days)."
+    status: decided
+    certainty: possible
+    timing: {type: callback, after: her.silence_talk, days: [0, 7]}
+    when: evening
+    time_cost: thirty_plus
+    repeat: once
+    tags: {kind: callback}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Her messages (decided 2026-11-30)"}
+    note: "'The next evening with her': the days depend on when they next meet; 0–7 is a reading."
+
+  - id: her.tense_evening
+    from: her
+    form: scene
+    summary: "Under high stress an evening with her can turn tense (short replies, a small argument) and counts for less."
+    status: decided
+    certainty: possible
+    timing: {type: state, condition: "total stress above 60 at the start of the day, on an evening with her"}
+    when: evening
+    time_cost: thirty_plus
+    repeat: repeatable
+    tags: {kind: ordinary, storylines: [money_home]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Meters and visibility"}
+      - {doc: design/SIM_BASELINE.md, section: "7.7 Stress strains her and the creature"}
+
+  - id: her.notices
+    from: her
+    form: scene
+    summary: "Once per run she notices and makes him stop: the next evening is spent together (dinner, an evening together)."
+    status: decided
+    certainty: possible
+    timing: {type: state, condition: "long-term stress 40+ or total stress 70+ at the end of a day", from: 15}
+    when: evening
+    time_cost: thirty_plus
+    conditions: ["no missed week with her in the last three", "no tense evening in the last five days"]
+    repeat: once
+    tags: {kind: major, storylines: [money_home]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Meters and visibility"}
+      - {doc: design/SIM_BASELINE.md, section: "7.9 Support and early warning (new)"}
+
+  - id: her.good_day
+    from: her
+    form: scene
+    summary: "The good day: a day where the lines align (a payment lands, the creature does something new, an evening with her goes well), a breather before the pressure."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 21}
+    when: any
+    time_cost: minutes
+    conditions: ["the need with her was met in week 3", "no deadline missed in week 3"]
+    repeat: once
+    tags: {kind: major, storylines: [creature, money_home]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+      - {doc: design/SIM_BASELINE.md, section: "3.10 Day 21: the good day (new event relief)"}
+      - {doc: design/DECISIONS.md, section: "Long-term stress floor and week 6 — after round 5 (2026-11-29)"}
+    note: "It touches three lanes; it sits in 'her' because the evening with her is the scene's anchor."
+
+  - id: her.deadline_evening
+    from: her
+    form: planner_block
+    summary: "Her deadline evening: she asks him to be there (at least 2 h). The same day his urgent commission is due."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 32}
+    when: evening
+    time_cost: thirty_plus
+    hours: 2
+    repeat: once
+    must_see: true
+    tags: {kind: major, storylines: [ines], her_arc: deadline_and_crossroads}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+      - {doc: design/DECISIONS.md, section: "Week 5, stress and difficulty — after round 3 (2026-11-28)"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The calendar"}
+    note: "When she asks isn't said. Missing it counts as a missed week, plus long-term stress."
+
+  - id: her.relief_evening
+    from: her
+    form: scene
+    summary: "Both deadlines are done; a quiet evening together brings some relief."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 33}
+    when: evening
+    time_cost: minutes
+    conditions: ["he was there for her deadline evening (day 32)"]
+    repeat: once
+    tags: {kind: major, storylines: [money_home]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+      - {doc: design/SIM_BASELINE.md, section: "3.8 Week 5: the convergence week (fixed pressure)"}
+    note: "Needs no extra hours beyond a normal evening with her."
+
+  - id: her.lease_decision
+    from: her
+    form: scene
+    summary: "The lease decision: her lease is ending and she raises moving in together (savings set aside for living together, about $1,000); otherwise they'll wait."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 40}
+    when: evening
+    time_cost: thirty_plus
+    conditions: ["moving in is open only if the relationship goal is met and he has the savings"]
+    repeat: once
+    must_see: true
+    tags: {kind: major, storylines: [money_home], her_arc: decision}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Living situation"}
+      - {doc: design/SIM_BASELINE.md, section: "3.9 Week 6: moving in together (new)"}
+    note: "He never pushes; she raises it. Time of day not set (the simulation decides it in the morning)."
+
+  - id: her.grocery_shopping
+    from: her
+    form: tbd
+    summary: "Going grocery shopping with her on the weekend (an idea for later)."
+    status: proposal
+    certainty: possible
+    timing: {type: phase, phases: all, weekdays: [6, 7]}
+    when: any
+    time_cost: thirty_plus
+    repeat: repeatable
+    weight: 1
+    tags: {kind: ordinary, storylines: [money_home]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The money app"}
+      - {doc: design/DECISIONS.md, section: "Seeing ahead and looking back — M1 (2026-12-15)"}
