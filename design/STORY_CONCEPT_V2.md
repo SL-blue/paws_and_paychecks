@@ -28,7 +28,8 @@
 - **Why they live apart** (decided 2026-11-30): her lease, and she's still deciding whether to move in. Her doubts are her own, not his fault (see "Living situation").
 - **Normal difficulty is designed first** (decided 2026-11-29); Gentle and Hard follow. On Normal, both stress layers are shown as **bars with short text descriptions**, taxes are shown as **net pay**, the early warning is a **text reminder**, the daily cycle's unit is **the hour**, and the simulation's **cost of cutting sleep** is the game rule (see "Daily cycle" and "Meters and visibility").
 - **The daily loop** (decided 2026-11-30): a **drag-and-drop timeline** that snaps to half hours; fixed, resizable and minimum-length blocks; **time with her as a kind of event**; a short-sighted **auto-arrangement** with a "repeat yesterday" button; interruptions split by **time cost**; and **her messages** as a channel of their own, where long silence has a cost (see "Daily cycle" and "Her messages").
-- **Seeing ahead and looking back** (decided 2026-12-15): a **money app** on his phone (cash, runway, money owed, spending that tells a story), a **personal calendar** of important days, **invitations** for time with her, and a **journal** with an end-of-day review. Every must-see item now has a home (see "Calendar, journal and the phone").
+- **Seeing ahead and looking back** (decided 2026-12-15): a **money app** on his phone (cash, runway, money owed, spending that tells a story), a **personal calendar** of important days, **invitations** for time with her, and a **journal** with an end-of-day review. Every must-see item now has a home (see "Calendar, journal and the phone"). His personal messaging isn't only her; the landlord and the vet are mostly automatic (2026-12-18).
+- **Story map** (decided 2026-12-18): a story view of every discrete event by stage, week and day, for construction, and a monitoring view of the same data (see "Story map").
 
 ## Premise
 
@@ -151,6 +152,11 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
 ### His savings thoughts
 - Savings come up as **side thoughts** during the run, and **at least once, clearly, in week 4** (before day 29) he thinks seriously about life afterwards and about saving. Client C's urgent commission on day 29 is a trade-off with savings for moving in, so the player must know savings matter before it arrives.
 
+### His personal messaging (decided 2026-12-18)
+- **Not only her:** a phone where she is the only contact would feel strange, and every message would give away that it's her.
+- **The landlord and the vet are mostly automatic** (the day-26 rent note, vet reminders). Whether the vet has exceptions is decided when the specific plot is planned and written.
+- Other contacts are still proposals (see "Open questions").
+
 ### Her spreadsheet
 - Shows **levels of his state** that can be read at a glance, unlike the descriptive journal. It matters most on Hard, where stress is only body language. If it ever shows the relationship or the creature as levels, that's a deliberate exception to "never numbers": her quantifying lens, earned through an evening with her.
 
@@ -219,17 +225,24 @@ Four entangled lines: **the pet's growth**, **the character's career**, **money*
 
 ### Client C: publishing
 - Publishers commission book translations directly and as long projects, so a publisher is unlikely to be a regular client. But publishing has regular short paid work around books: **sample translations, synopses and reader's reports**.
-- **Ines** works in a literary agency's rights department or as an editor at a small publisher, and sends that work: irregular, to deadlines, paid slowly (C's frozen numbers are unchanged).
+- **Ines** works in a literary agency's **rights department** (decided 2026-12-18) and sends that work: irregular, to deadlines, paid slowly (C's frozen numbers are unchanged). Her habit jobs are mostly samples and synopses, counted in words; reader's reports come mainly through pool stories.
 - **Day 29's urgent commission** is a sample due for a book fair, an immovable deadline.
 - **She is the person closest to his own book.** Translators pitch books with a synopsis and a sample, so she might read his after the run, never as a deal during it.
 - **News from publishing:** knowing the book he's translating, she passes on things she hears, e.g. whether a cultural institute is looking for new books or translators. Any opportunity points **beyond the run** ("the next round opens in spring"), so the book never feels required; the ending can pick it up (whether he applies, or sends her a sample once the book is done).
 
 ### Client B: Teodor, a friend at a distance
 - They live in different cities and never meet, but over the run **Teodor becomes a friend**. At some point he starts writing outside work (a photo of the shop's new cups, with the creature drawn on one), which marks the moment. Story-only: a friendship of his own, outside her storyline.
+- **The moment** comes after three delivered B jobs, so anyone who keeps working with him reaches it; answering his questions about the creature may bring it a little sooner (decided 2026-12-18).
 
 ### Stories that differ each run
 - **The fixed story beats stay fixed:** the day-1 job, the week-2 story job, the switch to post-editing, the urgent commission. They carry the structure and the balance.
-- **The stories that replace habit jobs** come from a small pool per client (about three or four each), preferring ones the player hasn't seen in earlier runs, so a second run reads differently.
+- **The stories that replace habit jobs** come from a small pool per client (about three or four each), preferring ones the player hasn't seen in earlier runs, so a second run reads differently. As a starting point: **2 stories for A, 2 for B, 1 for C** per run, a story seen in earlier runs weighted at about a quarter (decided 2026-12-18; adjust after playtesting).
+- **"Taken by another translator"** is fine as an occasional label on expired one-off cards; there is no race, since every offer lasts a whole day.
+
+### Every regular job tells part of a life (decided 2026-12-18)
+- The work cards are random draws, and each job from a regular client is also a window into that client's life, so **no regular job is plain**.
+- How, to be settled when the clients' stories are written: an **arc per client**, told through their jobs or, when no job comes in time, through messages (Ines sends only a few jobs a run); the **pool stories** for variety between runs; and **a line of their life** on the other jobs, often in the text itself (the product page for Teodor's new cups, a sample from the book Ines champions).
+- Story-only: the habit jobs are drawn as frozen, and the story is attached afterwards.
 
 ## Core money mechanic
 
@@ -312,9 +325,16 @@ The economy only balances if the player can see these coming (from the simulatio
 - **Tags:** storyline, phase, kind (ordinary, major, callback), when it can happen (working hours or evening), time cost (minutes, or 30 minutes and up), conditions on state, once-only or repeatable.
 - **Weights:** a base weight, adjusted by conditions, a penalty for anything seen recently, and a guarantee that each storyline appears every week. Callbacks are dated events scheduled by earlier choices.
 
+## Story map (decided 2026-12-18)
+
+A tool for story construction. Most of the game's narrative is **discrete**, in different forms (her messages, calls, scenes, job cards, journal lines, calendar entries, notifications), and spread everywhere, so the overall structure is hard to see without it.
+- **Story view (for construction):** every specific event, by stage, week and day, in lanes for each storyline (the creature, her, his book, each regular client, money and home, other people). E.g. a daily-sharing message from her that could arrive in a stage, or something someone will definitely tell him on a set day. It shows what is fixed and what is possible, in what form, and from whom, so the structure can be checked as a whole.
+- **Monitoring view (for the process):** the same data seen as likelihoods: how often each event appears across many runs, on which days, and where days get crowded or beats never appear.
+
 ## Open questions
 
-- The regular clients: the draft (`design/REGULAR_CLIENTS_DRAFT.md`) is to be revised with the 2026-12-17 decisions (see "Work and clients").
+- His other contacts (proposals): people from home (a family group chat or an old friend), Teodor writing in personal messaging once the friendship begins, a translators' group chat. Anyone besides her who invites him somewhere would compete for his evenings and needs a sim check; until then, other people talk but don't invite.
+- The story map: the event data format it reads (shared with the game), and who builds it.
 - Gentle and Hard: their presets, and how visible stress is on each (Normal shows both layers as bars with text).
 - How taxes are shown on Gentle and Hard, if different from Normal's net pay.
 - Whether topics in her messages work (see "Topics"): to be tried with a one-week text prototype.
