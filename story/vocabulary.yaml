@@ -1,0 +1,71 @@
+# The known values for story/events/*.yaml (format: design/EVENT_DATA_FORMAT.md).
+# The validator (tools/story_map/validate.py) rejects anything not listed here.
+# Add a new person, form or tag here first, then use it in an entry.
+
+days: 42                      # days in a run; day 1 is a Monday
+
+phases:                       # the five stages of the 42-day structure (STORY_CONCEPT_V2.md)
+  - {id: arrival,     label: "Arrival",          from: 1,  to: 7}
+  - {id: growing,     label: "Growing",          from: 8,  to: 21}
+  - {id: pressure,    label: "Pressure builds",  from: 22, to: 28}
+  - {id: convergence, label: "Convergence",      from: 29, to: 35}
+  - {id: resolution,  label: "Resolution",       from: 36, to: 42}
+
+lanes:                        # rows of the story view, in display order; each has a file story/events/<id>.yaml
+  - {id: creature,     label: "The creature"}
+  - {id: her,          label: "Her"}
+  - {id: book,         label: "His book"}
+  - {id: marit,        label: "Marit (A)"}
+  - {id: teodor,       label: "Teodor (B)"}
+  - {id: ines,         label: "Ines (C)"}
+  - {id: money_home,   label: "Money and home"}
+  - {id: other_people, label: "Other people"}
+  - {id: one_off_work, label: "One-off work"}
+
+clients:                      # habit timing: lane/person -> key in data/economy.yaml regular_clients
+  marit: A
+  teodor: B
+  ines: C
+
+forms:                        # how an entry reaches the player
+  message:        "Personal message (his phone)"
+  call:           "Phone call"
+  scene:          "Played scene"
+  planner_block:  "Fixed block in the planner"
+  moment_card:    "Small card during the day"
+  thread_message: "Message in a client's work-app thread"
+  job_card:       "Job card in the work app"
+  journal:        "Journal line"
+  calendar:       "Calendar entry"
+  notification:   "Automatic notification"
+  money_record:   "Money app record"
+  ending:         "Part of the ending"
+  tbd:            "Not set by the docs yet"
+
+people:                       # who sends or says it
+  her:             "Her"
+  him:             "Him (his thoughts, his review)"
+  creature:        "The creature"
+  marit:           "Marit (A)"
+  teodor:          "Teodor (B)"
+  ines:            "Ines (C)"
+  landlord:        "The landlord"
+  vet:             "The vet"
+  parents:         "His parents"
+  agency_pm:       "An agency's project manager"
+  job_board:       "A job board"
+  stranger:        "A stranger who was recommended to him"
+  money_app:       "The money app"
+  journal:         "The journal (objective part)"
+  neighbor:        "A neighbor"
+  family:          "People from home"
+  translators:     "A translators' group chat"
+  tbd:             "Not set by the docs yet"
+
+kinds: [ordinary, major, callback]
+
+growth_stages: [baby, second_stage, adult]    # names to settle (EVENT_DATA_FORMAT.md, questions)
+
+her_arc: [normal_rhythm, big_project, crunch, deadline_and_crossroads, decision]
+
+rolls: [interruption, bad_interruption, small_cost, late_payment, illness]   # the simulation rolls events can dress (2026-12-16)
