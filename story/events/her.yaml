@@ -56,7 +56,7 @@ events:
     form: message
     summary: "Her big project ramps up (42-day structure, weeks 2–3)."
     status: proposal
-    certainty: possible
+    certainty: certain
     timing: {type: phase, phases: [growing]}
     when: any
     time_cost: minutes
@@ -70,9 +70,10 @@ events:
   - id: her.crunch_announced
     from: her
     form: message
-    summary: "Placeholder: she tells him, in her own voice, that her crunch weeks are coming. No day or text yet, so the window covers everything before the crunch starts on day 22."
+    also_forms: [calendar]
+    summary: "Placeholder: she tells him, in her own voice, that her crunch weeks are coming, and from then they are on his calendar. No day or text yet, so the window covers everything before the crunch starts on day 22."
     status: placeholder
-    certainty: possible
+    certainty: certain
     timing: {type: window, from: 1, to: 21}
     when: any
     time_cost: minutes
@@ -82,23 +83,8 @@ events:
     source:
       - {doc: design/STORY_CONCEPT_V2.md, section: "Her messages (decided 2026-11-30)"}
       - {doc: design/STORY_CONCEPT_V2.md, section: "What the player must be able to see"}
-    note: "'Announced in advance', with no lead time given. A useful announcement is probably a week or so ahead; the window stays the widest the docs support."
-
-  - id: her.crunch_on_calendar
-    from: her
-    form: calendar
-    summary: "Her crunch weeks go on his calendar once she has mentioned them."
-    status: decided
-    certainty: possible
-    timing: {type: callback, after: her.crunch_announced, days: 0}
-    when: any
-    time_cost: minutes
-    repeat: once
-    must_see: true
-    tags: {kind: callback, her_arc: big_project}
-    source:
       - {doc: design/STORY_CONCEPT_V2.md, section: "The calendar"}
-    note: "Whether her deadline evening (day 32) goes on the calendar at the same time isn't said; day 32 is one of the calendar's anchors."
+    note: "'Announced in advance', with no lead time given. A useful announcement is probably a week or so ahead; the window stays the widest the docs support. The calendar line was a separate entry (her.crunch_on_calendar) until 2026-12-23: same day, no text of its own. Whether her deadline evening (day 32) goes on the calendar at the same time isn't said; day 32 is one of the calendar's anchors."
 
   - id: her.crunch_weeks
     from: her
@@ -122,7 +108,7 @@ events:
     form: message
     summary: "Placeholder: her invitations, which become fixed blocks in the planner; enough each week to meet the need, even in her crunch weeks."
     status: placeholder
-    certainty: possible
+    certainty: certain
     timing: {type: phase, phases: all}
     when: evening
     time_cost: thirty_plus
@@ -171,7 +157,7 @@ events:
     form: tbd
     summary: "Her crossroads: a promotion, or going independent (42-day structure, week 5)."
     status: proposal
-    certainty: possible
+    certainty: certain
     timing: {type: phase, phases: [convergence]}
     when: any
     time_cost: minutes
@@ -187,7 +173,7 @@ events:
     form: tbd
     summary: "Her decision at her crossroads (42-day structure, week 6)."
     status: proposal
-    certainty: possible
+    certainty: certain
     timing: {type: phase, phases: [resolution]}
     when: any
     time_cost: minutes

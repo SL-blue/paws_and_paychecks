@@ -38,7 +38,7 @@ events:
     form: thread_message
     summary: "Placeholder: news from publishing, e.g. a cultural institute looking for new books or translators, pointing beyond the run ('the next round opens in spring'). No day yet."
     status: placeholder
-    certainty: possible
+    certainty: certain
     timing: {type: window, from: 1, to: 42}
     when: working_hours
     time_cost: minutes
@@ -72,7 +72,7 @@ events:
     form: thread_message
     summary: "If he delivers on time, a short warm reply: 'It went out this morning. Thank you.'"
     status: proposal
-    certainty: possible
+    certainty: certain
     timing: {type: callback, after: ines.urgent_commission, days: [0, 3]}
     when: working_hours
     time_cost: minutes
@@ -103,7 +103,7 @@ events:
     form: thread_message
     summary: "After the fair, one line: the publisher asked for the full manuscript (not his book, earns nothing more)."
     status: proposal
-    certainty: possible
+    certainty: certain
     timing: {type: phase, phases: [resolution]}
     when: working_hours
     time_cost: minutes

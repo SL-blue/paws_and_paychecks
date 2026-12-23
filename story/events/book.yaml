@@ -7,7 +7,7 @@ events:
     form: tbd
     summary: "Returning to the unfinished book after the move (42-day structure, week 1)."
     status: proposal
-    certainty: possible
+    certainty: certain
     timing: {type: phase, phases: [arrival]}
     when: any
     time_cost: minutes
@@ -37,7 +37,7 @@ events:
     form: tbd
     summary: "Placeholder: somewhere in the story, why he chose translation, what he wanted to do, and what his own project means to him. No beat, day or form yet."
     status: placeholder
-    certainty: possible
+    certainty: certain
     timing: {type: window, from: 1, to: 42}
     when: any
     time_cost: minutes

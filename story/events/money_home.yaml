@@ -1,4 +1,5 @@
-# Money and home: the money app, rent, bills, his savings, and (for now) his own state and the journal.
+# Money and home: the money app, rent, bills, payments, lifelines and loans. His own state, savings thoughts
+# and journal are in him.yaml.
 # Format: design/EVENT_DATA_FORMAT.md
 lane: money_home
 events:
@@ -220,61 +221,13 @@ events:
       - {doc: design/DECISIONS.md, section: "Overwork and the event system — M1 (2026-12-16)"}
     note: "For regular clients, their own thread message is the story (marit/teodor/ines.late_payment)."
 
-  - id: money_home.low_savings
-    from: him
-    form: tbd
-    summary: "When savings are low, he opens the money app twice (story only)."
-    status: decided
-    certainty: possible
-    timing: {type: state, condition: "his savings are low"}
-    when: any
-    time_cost: minutes
-    repeat: repeatable
-    tags: {kind: ordinary}
-    source:
-      - {doc: design/STORY_CONCEPT_V2.md, section: "Event system"}
-      - {doc: design/DECISIONS.md, section: "Overwork and the event system — M1 (2026-12-16)"}
-    note: "Given as an example of a state-triggered event; 'low' isn't set."
-
-  - id: money_home.savings_thoughts
-    from: him
-    form: tbd
-    summary: "Placeholder: side thoughts about savings during the run. No texts or days yet."
-    status: placeholder
-    certainty: possible
-    timing: {type: phase, phases: all}
-    when: any
-    time_cost: minutes
-    repeat: repeatable
-    weight: 1
-    tags: {kind: ordinary}
-    source:
-      - {doc: design/STORY_CONCEPT_V2.md, section: "His savings thoughts"}
-
-  - id: money_home.savings_moment
-    from: him
-    form: tbd
-    summary: "Placeholder: at least once, clearly, in week 4 he thinks seriously about life afterwards and about saving (what moving in will cost). No day or form yet."
-    status: placeholder
-    certainty: possible
-    timing: {type: window, from: 22, to: 28}
-    when: any
-    time_cost: minutes
-    repeat: once
-    must_see: true
-    tags: {kind: major, storylines: [her]}
-    source:
-      - {doc: design/STORY_CONCEPT_V2.md, section: "His savings thoughts"}
-      - {doc: design/DECISIONS.md, section: "Seeing ahead and looking back — M1 (2026-12-15)"}
-    note: "Must come before day 29, when Ines's urgent commission trades off against savings."
-
   - id: money_home.savings_goal
     from: money_app
     form: money_record
     summary: "A savings goal for moving in can appear in the money app from his savings moment on."
     status: decided
     certainty: possible
-    timing: {type: callback, after: money_home.savings_moment, days: 0}
+    timing: {type: callback, after: him.savings_moment, days: 0}
     when: any
     time_cost: minutes
     repeat: once
@@ -301,21 +254,6 @@ events:
       - {doc: design/STORY_CONCEPT_V2.md, section: "His personal messaging (decided 2026-12-18)"}
       - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
     note: "The structure table still says 'the landlord's note, or her asking'; the 2026-12-18 decision makes it the landlord's automatic note."
-
-  - id: money_home.illness_bill
-    from: vet
-    form: money_record
-    summary: "The vet bill for the creature's illness ($300, $500 or $800; the odds depend on its care)."
-    status: decided
-    certainty: fixed
-    timing: {type: day, day: 30}
-    when: any
-    time_cost: minutes
-    repeat: once
-    tags: {kind: major, storylines: [creature]}
-    source:
-      - {doc: design/SIM_BASELINE.md, section: "4. Costs and taxes"}
-      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
 
   - id: money_home.rent_day31
     from: landlord
@@ -371,7 +309,7 @@ events:
     form: money_record
     summary: "The urgent commission is paid within 5 days of delivery, before the day-40 lease decision."
     status: decided
-    certainty: possible
+    certainty: certain
     timing: {type: callback, after: ines.urgent_commission, days: [5, 8]}
     when: any
     time_cost: minutes
@@ -456,81 +394,3 @@ events:
     source:
       - {doc: design/SIM_BASELINE.md, section: "3.9 Week 6: moving in together (new)"}
       - {doc: design/DECISIONS.md, section: "Story and characters"}
-
-  - id: money_home.journal_daily
-    from: journal
-    form: journal
-    summary: "Every day ends with a journal entry: an objective description, with the care record (time with her, tense evenings, the creature's care), then his own review."
-    status: decided
-    certainty: fixed
-    timing: {type: day, days: {from: 1, to: 42}}
-    when: evening
-    time_cost: minutes
-    repeat: repeatable
-    must_see: true
-    tags: {kind: ordinary, storylines: [her, creature]}
-    source:
-      - {doc: design/STORY_CONCEPT_V2.md, section: "The journal and the end-of-day review"}
-    note: "In this lane until there is a lane for him (see the format's questions)."
-
-  - id: money_home.review_skipped
-    from: him
-    form: journal
-    summary: "His review is skipped when his stress is too high: a missing review is itself a sign of stress."
-    status: decided
-    certainty: possible
-    timing: {type: state, condition: "his stress is too high (and some other situations)"}
-    when: evening
-    time_cost: minutes
-    repeat: repeatable
-    tags: {kind: ordinary}
-    source:
-      - {doc: design/STORY_CONCEPT_V2.md, section: "The journal and the end-of-day review"}
-
-  - id: money_home.warning_sign
-    from: journal
-    form: journal
-    summary: "The warning sign: a text reminder in the journal's objective part that he doesn't feel so well right now (wording to write)."
-    status: decided
-    certainty: possible
-    timing: {type: state, condition: "long-term stress rising fast (up 8 or more over 5 days; at most once a week)"}
-    when: evening
-    time_cost: minutes
-    repeat: repeatable
-    must_see: true
-    tags: {kind: ordinary}
-    source:
-      - {doc: design/STORY_CONCEPT_V2.md, section: "Meters and visibility"}
-      - {doc: design/SIM_BASELINE.md, section: "7.9 Support and early warning (new)"}
-
-  - id: money_home.illness_day
-    from: journal
-    form: scene
-    summary: "His illness day, presented as his body forcing a stop: a journal scene as a turning point, and the journal shows the way back."
-    status: decided
-    certainty: possible
-    timing: {type: state, condition: "total stress above 85 for 2+ days (15% chance a day)"}
-    when: any
-    time_cost: thirty_plus
-    repeat: repeatable
-    rolls: illness
-    tags: {kind: major}
-    source:
-      - {doc: design/STORY_CONCEPT_V2.md, section: "Meters and visibility"}
-      - {doc: design/DECISIONS.md, section: "Overwork and the event system — M1 (2026-12-16)"}
-
-  - id: money_home.ending
-    from: journal
-    form: ending
-    summary: "The ending, from the five goals (the creature kept, a good relationship, the book, low or medium stress, a good financial situation), with a 'moved in together' variant; the journal is a record it can draw on."
-    status: decided
-    certainty: fixed
-    timing: {type: day, day: 42}
-    when: any
-    time_cost: minutes
-    repeat: once
-    tags: {kind: major, storylines: [creature, her, book]}
-    source:
-      - {doc: design/STORY_CONCEPT_V2.md, section: "Endings"}
-      - {doc: design/STORY_CONCEPT_V2.md, section: "The journal and the end-of-day review"}
-    note: "Placed here for now; the ending touches every lane. A loan still open is acknowledged in the ending."

@@ -22,6 +22,7 @@ events:
   - id: creature.first_vet_exam
     from: vet
     form: planner_block
+    also_forms: [money_record]
     summary: "The first vet exam and vaccines ($150)."
     status: decided
     certainty: fixed
@@ -33,14 +34,15 @@ events:
     source:
       - {doc: design/SIM_BASELINE.md, section: "4. Costs and taxes"}
       - {doc: design/STORY_CONCEPT_V2.md, section: "The planner (decided 2026-11-30)"}
-    note: "Also a money record. The visit's length isn't set (only the week-5 vet visit has one, 3 h)."
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The money app"}
+    note: "The visit's length isn't set (only the week-5 vet visit has one, 3 h)."
 
   - id: creature.vet_reminder_booster_1
     from: vet
     form: notification
     summary: "Placeholder: an automatic vet reminder of the first booster visit (day 17). No day or text yet: window between the first exam and the visit."
     status: placeholder
-    certainty: possible
+    certainty: certain
     timing: {type: window, from: 4, to: 16}
     when: any
     time_cost: minutes
@@ -56,7 +58,7 @@ events:
     form: tbd
     summary: "Its habits emerge (42-day structure, weeks 2–3)."
     status: proposal
-    certainty: possible
+    certainty: certain
     timing: {type: phase, phases: [growing]}
     when: any
     time_cost: minutes
@@ -87,6 +89,7 @@ events:
   - id: creature.vet_booster_1
     from: vet
     form: planner_block
+    also_forms: [money_record]
     summary: "The first booster visit ($100)."
     status: decided
     certainty: fixed
@@ -97,13 +100,14 @@ events:
     tags: {kind: ordinary, storylines: [money_home], growth_stage: second_stage}
     source:
       - {doc: design/SIM_BASELINE.md, section: "4. Costs and taxes"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The money app"}
 
   - id: creature.vet_reminder_booster_2
     from: vet
     form: notification
     summary: "Placeholder: an automatic vet reminder of the second booster visit (day 31). No day or text yet: window between the first booster and the visit."
     status: placeholder
-    certainty: possible
+    certainty: certain
     timing: {type: window, from: 18, to: 30}
     when: any
     time_cost: minutes
@@ -117,7 +121,7 @@ events:
     form: tbd
     summary: "Signs of its next change (42-day structure, week 4)."
     status: proposal
-    certainty: possible
+    certainty: certain
     timing: {type: phase, phases: [pressure]}
     when: any
     time_cost: minutes
@@ -144,12 +148,13 @@ events:
       - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
       - {doc: design/SIM_BASELINE.md, section: "3.8 Week 5: the convergence week (fixed pressure)"}
       - {doc: design/STORY_CONCEPT_V2.md, section: "The calendar"}
-    note: "'Transformation or illness': read as one event (the change shows as an illness), see the PR. The bill is money_home.illness_bill."
+    note: "'Transformation or illness': read as one event (the change shows as an illness), see the PR. The vet bill is part of creature.illness_vet_visit."
 
   - id: creature.illness_vet_visit
     from: vet
     form: planner_block
-    summary: "The vet visit for the illness (a fixed 3 h block)."
+    also_forms: [money_record]
+    summary: "The vet visit for the illness (a fixed 3 h block), and its bill in the money app ($300, $500 or $800; the odds depend on its care)."
     status: decided
     certainty: fixed
     timing: {type: day, day: 30}
@@ -157,9 +162,13 @@ events:
     time_cost: thirty_plus
     hours: 3
     repeat: once
-    tags: {kind: major, growth_stage: second_stage}
+    tags: {kind: major, storylines: [money_home], growth_stage: second_stage}
     source:
       - {doc: design/SIM_BASELINE.md, section: "3.8 Week 5: the convergence week (fixed pressure)"}
+      - {doc: design/SIM_BASELINE.md, section: "4. Costs and taxes"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The money app"}
+    note: "The bill was a separate entry (money_home.illness_bill) until 2026-12-23: same day, same beat."
 
   - id: creature.illness_broken_night
     from: creature
@@ -195,6 +204,7 @@ events:
   - id: creature.vet_booster_2
     from: vet
     form: planner_block
+    also_forms: [money_record]
     summary: "The second booster visit ($100), the same day as rent."
     status: decided
     certainty: fixed
@@ -205,6 +215,7 @@ events:
     tags: {kind: ordinary, storylines: [money_home], growth_stage: second_stage}
     source:
       - {doc: design/SIM_BASELINE.md, section: "4. Costs and taxes"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The money app"}
       - {doc: design/SIM_BASELINE.md, section: "3.8 Week 5: the convergence week (fixed pressure)"}
     note: "Day 31 is also the day after the illness's vet visit; whether the booster still happens during the illness isn't said."
 
@@ -213,7 +224,7 @@ events:
     form: tbd
     summary: "Its adult personality shows (42-day structure, week 6)."
     status: proposal
-    certainty: possible
+    certainty: certain
     timing: {type: phase, phases: [resolution]}
     when: any
     time_cost: minutes

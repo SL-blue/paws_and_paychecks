@@ -14,6 +14,7 @@ phases:                       # the five stages of the 42-day structure (STORY_C
 lanes:                        # rows of the story view, in display order; each has a file story/events/<id>.yaml
   - {id: creature,     label: "The creature"}
   - {id: her,          label: "Her"}
+  - {id: him,          label: "Him"}
   - {id: book,         label: "His book"}
   - {id: marit,        label: "Marit (A)"}
   - {id: teodor,       label: "Teodor (B)"}
@@ -64,7 +65,7 @@ people:                       # who sends or says it
 
 kinds: [ordinary, major, callback]
 
-growth_stages: [baby, second_stage, adult]    # names to settle (EVENT_DATA_FORMAT.md, questions)
+growth_stages: [baby, second_stage, adult]    # placeholder names, kept until the stages are named (2026-12-23)
 
 her_arc: [normal_rhythm, big_project, crunch, deadline_and_crossroads, decision]
 

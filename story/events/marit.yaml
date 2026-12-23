@@ -85,7 +85,7 @@ events:
     form: thread_message
     summary: "The switch to post-editing: the agency's big clients now send pre-translated text, and her jobs are post-editing from now on ('the weather')."
     status: decided
-    certainty: possible
+    certainty: certain
     timing: {type: window, from: 8, to: 21}
     when: working_hours
     time_cost: minutes
@@ -102,7 +102,7 @@ events:
     form: journal
     summary: "One line in the journal's objective part about the switch; his own review can say what it means to him."
     status: proposal
-    certainty: possible
+    certainty: certain
     timing: {type: callback, after: marit.post_editing_switch, days: 0}
     when: evening
     time_cost: minutes

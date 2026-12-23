@@ -90,6 +90,7 @@ def view_data(story: Story) -> dict:
     entries = []
     for order, e in enumerate(story.entries):
         item = {k: v for k, v in e.items() if not k.startswith("_")}
+        item.setdefault("also_forms", [])
         item.setdefault("conditions", [])
         item.setdefault("weight", None)
         item.setdefault("tags", {})

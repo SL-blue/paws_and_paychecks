@@ -24,7 +24,7 @@ events:
     form: call
     summary: "While he's delivering the day-1 job, Teodor calls to say thank you, hears the creature in the background and asks about it: the thread that grows into the friendship."
     status: proposal
-    certainty: possible
+    certainty: certain
     timing: {type: callback, after: teodor.day1_job, days: [0, 1]}
     when: working_hours
     time_cost: minutes

@@ -20,15 +20,15 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 REQUIRED_FIELDS = ("id", "from", "form", "summary", "status", "certainty", "timing",
                    "when", "time_cost", "repeat", "source")
-OPTIONAL_FIELDS = ("conditions", "weight", "tags", "rolls", "must_see", "text", "note", "hours")
+OPTIONAL_FIELDS = ("also_forms", "conditions", "weight", "tags", "rolls", "must_see", "text", "note", "hours")
 STATUSES = ("decided", "proposal", "placeholder")
-CERTAINTIES = ("fixed", "possible")
+CERTAINTIES = ("fixed", "certain", "possible")
 WHEN_IN_DAY = ("working_hours", "evening", "any")
 TIME_COSTS = ("minutes", "thirty_plus")
 REPEATS = ("once", "repeatable")
 TAG_KEYS = ("kind", "storylines", "growth_stage", "her_arc")
 
-# Timing kinds: the keys each one allows (besides `type`), the ones it needs, and the certainty it implies.
+# Timing kinds: the keys each one allows (besides `type`) and the ones it needs.
 TIMING_KEYS = {
     "day": {"day", "days"},
     "window": {"from", "to", "weekdays"},
@@ -214,9 +214,10 @@ def check_timing(entry: dict, story: Story, ids: set, where: str) -> list[str]:
         errors += _check_callback(entry, t, ids, n, where)
     _check_weekdays(t.get("weekdays"), where, errors)
 
-    expected = expected_certainty(t, story)
-    if expected and entry.get("certainty") in CERTAINTIES and entry["certainty"] != expected:
-        errors.append(f"{where}: timing '{kind}' means certainty '{expected}', not '{entry['certainty']}'")
+    allowed = allowed_certainties(t, story)
+    if allowed and entry.get("certainty") in CERTAINTIES and entry["certainty"] not in allowed:
+        names = " or ".join(f"'{c}'" for c in CERTAINTIES if c in allowed)
+        errors.append(f"{where}: timing '{kind}' allows certainty {names}, not '{entry['certainty']}'")
     return errors
 
 
@@ -261,18 +262,31 @@ def _check_callback(entry, t, ids, n, where):
     return errors
 
 
-def expected_certainty(t: dict, story: Story) -> str | None:
-    """A set day is fixed; a callback with one N has its cause's certainty (a range makes it possible);
-    everything else is possible."""
+def allowed_certainties(t: dict, story: Story) -> set | None:
+    """The certainties a timing allows (None when it can't be told, e.g. a callback to a missing entry).
+
+    fixed = on a set day; certain = surely happens (if its conditions hold), on a day that is open or drawn;
+    possible = may happen. A set day is fixed. A window, phase or habit is certain or possible. A state
+    trigger is possible: the state may never arise. A callback is never surer than its cause: with one N
+    it has the cause's certainty, or possible; with a range, certain or possible after a fixed or certain
+    cause, otherwise possible.
+    """
     kind = t.get("type")
     if kind == "day":
-        return "fixed"
-    if kind == "callback":
-        if not isinstance(t.get("days"), int):
-            return "possible"
-        cause = next((e for e in story.entries if e.get("id") == t.get("after")), None)
-        return cause.get("certainty") if cause and cause.get("certainty") in CERTAINTIES else None
-    return "possible" if kind in TIMING_KEYS else None
+        return {"fixed"}
+    if kind in ("window", "phase", "habit"):
+        return {"certain", "possible"}
+    if kind == "state":
+        return {"possible"}
+    if kind != "callback":
+        return None
+    cause = next((e for e in story.entries if e.get("id") == t.get("after")), None)
+    cause_certainty = cause.get("certainty") if cause else None
+    if cause_certainty not in CERTAINTIES:
+        return None
+    if isinstance(t.get("days"), int) and not isinstance(t.get("days"), bool):
+        return {cause_certainty, "possible"}
+    return {"certain", "possible"} if cause_certainty in ("fixed", "certain") else {"possible"}
 
 
 def check_entry(entry: dict, story: Story, ids: set, root: Path, heading_cache: dict) -> list[str]:
@@ -296,6 +310,7 @@ def check_entry(entry: dict, story: Story, ids: set, root: Path, heading_cache: 
 
     known("from", v["people"], "person")
     known("form", v["forms"])
+    errors += _check_also_forms(entry, v, where)
     known("status", STATUSES)
     known("certainty", CERTAINTIES)
     known("when", WHEN_IN_DAY)
@@ -322,6 +337,23 @@ def check_entry(entry: dict, story: Story, ids: set, root: Path, heading_cache: 
     errors += _check_sources(entry, root, heading_cache, where)
     if "timing" in entry:
         errors += check_timing(entry, story, ids, where)
+    return errors
+
+
+def _check_also_forms(entry, v, where):
+    """also_forms: the other places one beat appears, on the same day (a list of known forms)."""
+    if "also_forms" not in entry:
+        return []
+    forms = entry["also_forms"]
+    if not isinstance(forms, list) or not forms or not all(isinstance(f, str) for f in forms):
+        return [f"{where}: also_forms must be a non-empty list of forms"]
+    errors = [f"{where}: unknown form '{f}' in also_forms" for f in forms if f not in v["forms"]]
+    if "tbd" in forms:
+        errors.append(f"{where}: also_forms can't list 'tbd'")
+    if entry.get("form") in forms:
+        errors.append(f"{where}: also_forms repeats the main form '{entry['form']}'")
+    if len(set(forms)) != len(forms):
+        errors.append(f"{where}: also_forms lists a form twice")
     return errors
 
 
