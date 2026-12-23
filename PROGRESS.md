@@ -16,8 +16,8 @@ Format:
 ## Waiting on Nancy
 
 Round 8's questions are answered (`design/DECISIONS.md` → "The economy is frozen — after round 8"). Open decisions:
-- PR to review: `feat/story-map` (the event data format, 145 seeded story entries, the story view `tools/story_map/story_map.html`).
-- M1 · Decide: the event data format's five questions (`design/EVENT_DATA_FORMAT.md` → "Questions for Nancy": conditions as text or expressions, a lane for him, growth stage names, one entry per beat or per form, what certainty means), and the unclear timings listed in the PR.
+- PR to review: `feat/story-map` (#58: the event data format, 143 story entries, the story view `tools/story_map/story_map.html`), updated 2026-12-23 with the answers to the format questions and the view fixes.
+- M1 · Decide: the docs' unclear timings listed in PR #58, and the certainty reclassifications it lists (which possible entries became certain).
 - M1 · Optional: the grocery run on Sunday instead of Saturday (to confirm, per the 2026-12-17 decision). Results differ only slightly (no row more than 1.4 points; 24 of 120 rows beyond the tight paired noise), so the default stays Saturday.
 - M1 · Prototype: one week of her messages with topics (the direction to try, 2026-12-16).
 - M1 · Decide: Gentle and Hard presets, including stress visibility (after Normal).
@@ -42,7 +42,8 @@ Round 8's questions are answered (`design/DECISIONS.md` → "The economy is froz
 - [x] Revise the clients draft with the 2026-12-17 decisions (work app, one-off work, C in publishing, Teodor a friend, story pools) · design · M1 · added 2026-12-17 (done: #57 merged)
 - [x] Decide: the revised clients draft's open questions (Ines's workplace, reader's reports on a card, stories per run, Teodor's moment, "taken by another translator") · design · M1 (Nancy) · added 2026-12-17 (decided 2026-12-18)
 - [x] Build the story map's story view and propose the event data format it reads · design · M1 · added 2026-12-18 (in review: `feat/story-map`)
-- [ ] Decide: the event data format (its five questions) and the PR's unclear timings · design · M1 (Nancy) · added 2026-12-18
+- [x] Decide: the event data format's five questions · design · M1 (Nancy) · added 2026-12-18 (decided 2026-12-23: plain-text conditions, a lane "him", placeholder stage names, one entry per beat with `also_forms`, three certainties)
+- [ ] Decide: PR #58's unclear timings and its certainty reclassifications · design · M1 (Nancy) · added 2026-12-23
 - [ ] Build the story map's monitoring view (likelihoods, crowded days) from the same data, after the format is settled · design · M1 · added 2026-12-18
 - [ ] Story: give the placeholders in `story/events/` their days, forms and texts as the beats are written · story · M2 · added 2026-12-18
 - [ ] Prototype: one week of her messages with topics (rough text prototype) · design · M1 · added 2026-12-16
@@ -71,6 +72,14 @@ Round 8's questions are answered (`design/DECISIONS.md` → "The economy is froz
   `tools/story_map/story_map.html` (lanes by day, zoom phase/week/day, filters, callback links, a "whenever" strip, a
   detail panel); habit days come from `data/economy.yaml` (read only). Tests in `tests/test_story_map.py`; 169 pass
   (129 + 40). No economy or sim changes. Five format questions and the docs' unclear timings are in the PR.
+- **2026-12-23:** Applied Nancy's answers on the same branch: a lane "him" after "Her" (8 entries moved from money
+  and home, ids and the savings-goal callback updated); one entry per beat with an optional `also_forms` that the form
+  filter matches (her crunch announcement absorbs its calendar line, the illness vet visit its bill: 143 entries);
+  certainty `fixed` / `certain` / `possible`, with the validator's rule per timing, a distinct look and filter value,
+  and 20 entries reclassified as certain where the docs support it (listed in the PR). Fixed the view: labels of short
+  entries run after the box with room reserved, long bars keep their label in view while scrolling, the detail panel
+  stays hidden until a selection and has a close button (and Esc), phase names fit in Phase zoom, day ticks sit below
+  labels. Fixed the glued DECISIONS.md line. Format doc, README, tests updated; 186 pass (129 + 57).
 
 ### Regular clients: a draft to react to (M1) · issue none · Done
 - **2026-12-18:** #57 merged; Nancy answered the five questions (`design/DECISIONS.md` → "Story structure, clients and

@@ -1,6 +1,6 @@
 # Event data format (proposal, M1)
 
-> **Status: proposal (2026-12-18), for Nancy to accept, change or drop.** It answers the open question "the event data format the story map reads (shared with the game)" (`STORY_CONCEPT_V2.md` → "Open questions"). It follows "Event system" and "Story map" in `STORY_CONCEPT_V2.md` and the decisions "Overwork and the event system — M1 (2026-12-16)" and "Story structure, clients and the phone — M1 (2026-12-18)" in `DECISIONS.md`. It changes no rule and no number.
+> **Status: proposal (2026-12-18); Nancy answered its questions on 2026-12-23 and the answers are folded in (see "Decided" at the end).** It answers the open question "the event data format the story map reads (shared with the game)" (`STORY_CONCEPT_V2.md` → "Open questions"). It follows "Event system" and "Story map" in `STORY_CONCEPT_V2.md` and the decisions "Overwork and the event system — M1 (2026-12-16)" and "Story structure, clients and the phone — M1 (2026-12-18)" in `DECISIONS.md`. It changes no rule and no number.
 
 ## What it is for
 
@@ -19,6 +19,7 @@ story/
   events/
     creature.yaml          # one file per lane
     her.yaml
+    him.yaml               # his own state, thoughts and journal, and the overall ending
     book.yaml
     marit.yaml             # client A
     teodor.yaml            # client B
@@ -38,9 +39,10 @@ Each lane file has a `lane:` key and an `events:` list. The file sets the lane f
 - id: her.crunch_announced
   from: her
   form: message
-  summary: "Placeholder: she tells him, in her own voice, that her crunch weeks are coming. No day or text yet, so the window covers everything before the crunch starts on day 22."
+  also_forms: [calendar]
+  summary: "Placeholder: she tells him, in her own voice, that her crunch weeks are coming, and from then they are on his calendar. No day or text yet, so the window covers everything before the crunch starts on day 22."
   status: placeholder
-  certainty: possible
+  certainty: certain
   timing: {type: window, from: 1, to: 21}
   when: any
   time_cost: minutes
@@ -53,6 +55,7 @@ Each lane file has a `lane:` key and an `events:` list. The file sets the lane f
   text: ""
   source:
     - {doc: design/STORY_CONCEPT_V2.md, section: "Her messages (decided 2026-11-30)"}
+    - {doc: design/STORY_CONCEPT_V2.md, section: "The calendar"}
   note: ""
 ```
 
@@ -61,19 +64,20 @@ Each lane file has a `lane:` key and an `events:` list. The file sets the lane f
 | Field | Required | Values | Meaning |
 |---|---|---|---|
 | `id` | yes | lowercase letters, digits, `_` and `.` | Unique across all files. By convention `<lane>.<name>`. |
-| `lane` | set by the file | a lane from the vocabulary | The storyline row it sits in: the creature, her, his book, Marit (A), Teodor (B), Ines (C), money and home, other people, one-off work. |
+| `lane` | set by the file | a lane from the vocabulary | The storyline row it sits in: the creature, her, him, his book, Marit (A), Teodor (B), Ines (C), money and home, other people, one-off work. |
 | `from` | yes | a person from the vocabulary | Who sends it or says it (`journal` for the journal's objective part, `him` for his own thoughts and review). |
 | `form` | yes | a form from the vocabulary | How it reaches the player: `message`, `call`, `scene`, `planner_block`, `moment_card`, `thread_message`, `job_card`, `journal`, `calendar`, `notification`, `money_record`, `ending`, or `tbd` when the docs don't say. |
+| `also_forms` | no | a list of forms (not `tbd`, not the main form) | The other places the same beat appears on the same day, e.g. the vet visit is a planner block and also a money record. The story view's form filter matches these too. See "One entry per beat". |
 | `summary` | yes | one line | What happens. A placeholder says it is one, and why. |
 | `status` | yes | `decided` · `proposal` · `placeholder` | `decided`: the docs settle it. `proposal`: suggested, not decided. `placeholder`: a decided beat whose day, form or text the docs leave open; it sits on the widest window the docs support. |
-| `certainty` | yes | `fixed` · `possible` | `fixed`: it sits on a known day (if its conditions hold). `possible`: it may happen, or happens on a day that isn't set or is drawn, within its window. Must match the timing (see below). |
+| `certainty` | yes | `fixed` · `certain` · `possible` | `fixed`: on a set day. `certain`: surely happens, on a day that is open or drawn (her crunch announced some day before day 22; the switch to post-editing on a day drawn in 8–21). `possible`: may happen. Conditions apply to all three: "surely" means "if its conditions hold". Must fit the timing (see below). |
 | `timing` | yes | one of the six kinds below | When it can happen. |
 | `when` | yes | `working_hours` · `evening` · `any` | When in the day. Interruptions happen in working hours; time with her in the evening. |
 | `time_cost` | yes | `minutes` · `thirty_plus` | Under 30 minutes (story state only) or 30 minutes and up (takes time from the reserved interruption share or is a planner block). An optional `hours` gives a fixed length from the docs (e.g. the vet visit, 3). |
-| `conditions` | no (default `[]`) | a list of plain-language strings | What must be true for it to happen ("delivered the week-2 job on time"). Plain text for now; see the questions. |
+| `conditions` | no (default `[]`) | a list of plain-language strings | What must be true for it to happen ("delivered the week-2 job on time"). Plain text until the monitoring view is built (decided 2026-12-23). |
 | `repeat` | yes | `once` · `repeatable` | Once per run, or can happen again. |
 | `weight` | no (default `null`) | a number, or `null` | The base weight for random draws. `null` for entries that aren't drawn (fixed beats, state-triggered entries, callbacks). The draw adjusts it by conditions, a recency penalty and the weekly guarantee per storyline (decided 2026-12-16). |
-| `tags` | no | `kind`, `storylines`, `growth_stage`, `her_arc` | `kind`: `ordinary`, `major` or `callback` (2026-12-16). `storylines`: other lanes it touches (a major event touches at least two). `growth_stage`: the creature's stage when it fits (`baby`, `second_stage`, `adult`). `her_arc`: where her story is (`normal_rhythm`, `big_project`, `crunch`, `deadline_and_crossroads`, `decision`). |
+| `tags` | no | `kind`, `storylines`, `growth_stage`, `her_arc` | `kind`: `ordinary`, `major` or `callback` (2026-12-16). `storylines`: other lanes it touches (a major event touches at least two). `growth_stage`: the creature's stage when it fits (`baby`, `second_stage`, `adult`: placeholder names, kept until the stages are named). `her_arc`: where her story is (`normal_rhythm`, `big_project`, `crunch`, `deadline_and_crossroads`, `decision`). |
 | `rolls` | no (default `null`) | `interruption` · `bad_interruption` · `small_cost` · `late_payment` · `illness` · `null` | Which existing simulation roll it dresses (2026-12-16). `illness` is **his** illness day (the overwork roll), not the creature's week-5 illness, which is a fixed event. `null` = story-only or a fixed beat. |
 | `must_see` | no (default `false`) | `true` · `false` | One of the things the player must be able to see for the balance to hold (`STORY_CONCEPT_V2.md` → "What the player must be able to see"). |
 | `text` | no (default `""`) | a path, or empty | Where its lines live in the writing tool. Empty until written. |
@@ -89,11 +93,11 @@ Exactly one kind per entry, named by `type` (`day`, `window`, `phase`, `habit`, 
 | Kind | Keys | Example | Certainty |
 |---|---|---|---|
 | A set day | `day: 8`, or `days: [30, 31]`, or `days: {from: 22, to: 35}` (every day in the range), optionally with `weekdays: [6]` (1 = Monday) to keep only those weekdays | the week-2 story job on day 8; groceries every Saturday | `fixed` |
-| A window of days | `from: 1, to: 21` | her crunch announced some time before day 22 | `possible` |
-| A phase | `phases: [growing]`, or `phases: all` | a daily-sharing message from her in weeks 2–3 | `possible` |
-| A client's habit job | `client: marit`, optionally `from` and `to` | a pool story attached to one of Marit's Monday jobs | `possible` |
-| Triggered by state | `condition: "<plain condition>"`, optionally `from` and `to` | the creature hides when his stress is high | `possible` |
-| A callback | `after: <id>`, `days: 3` or `days: [2, 5]` | the day-33 payment goes on the calendar once he accepts the week-2 job | with one number, the cause's certainty; with a range, `possible` |
+| A window of days | `from: 1, to: 21` | her crunch announced some time before day 22 | `certain` or `possible` |
+| A phase | `phases: [growing]`, or `phases: all` | a daily-sharing message from her in weeks 2–3 | `certain` or `possible` |
+| A client's habit job | `client: marit`, optionally `from` and `to` | a pool story attached to one of Marit's Monday jobs | `certain` or `possible` |
+| Triggered by state | `condition: "<plain condition>"`, optionally `from` and `to` | the creature hides when his stress is high | `possible` (the state may never arise) |
+| A callback | `after: <id>`, `days: 3` or `days: [2, 5]` | the day-33 payment goes on the calendar once he accepts the week-2 job | never surer than its cause: with one number, the cause's certainty or `possible`; with a range, `certain` or `possible` after a `fixed` or `certain` cause, otherwise `possible` |
 
 Notes:
 - **Habit days come from the frozen numbers.** A habit entry doesn't repeat the client's weekday: the story view reads `regular_clients` in `data/economy.yaml` (A: Monday ± 1, B: Thursday ± 1, kept to weekdays; C: any weekday) and the weekly chance. The text never copies a number from there.
@@ -108,7 +112,8 @@ Run by the build and by `tests/test_story_map.py`:
 - ids are unique across files and well formed;
 - lanes, forms, people, statuses, certainties, kinds, growth stages, her arc and rolls are known;
 - days are within 1–42, windows run forwards, weekday filters are 1–7;
-- the certainty matches the timing kind;
+- the certainty fits the timing kind (the table above);
+- `also_forms` lists known forms, not `tbd`, not the main form, none twice;
 - callback targets exist, aren't the entry itself, and don't form a loop;
 - a habit entry names a regular client;
 - every source names an existing doc and a heading that exists in it.
@@ -117,15 +122,21 @@ Run by the build and by `tests/test_story_map.py`:
 
 The monitoring view estimates, over many runs, how often each entry appears and on which days, and where days get crowded or beats never appear. It needs nothing new in the entries, only a way to evaluate them:
 - **fixed** entries: their days, filtered by conditions;
-- **windows and phases:** the weight against the other entries that could fill the same slot (same lane, same `when`), with the recency penalty and the weekly guarantee per storyline;
+- **certain** entries: they happen when their conditions hold, so only their day needs estimating (a uniform draw in the window unless the docs say otherwise);
+- **possible** windows and phases: the weight against the other entries that could fill the same slot (same lane, same `when`), with the recency penalty and the weekly guarantee per storyline;
 - **habit** entries: the client's weekly chance and weekdays from `data/economy.yaml`, and for pool stories the per-run draw (2 for A, 2 for B, 1 for C; a seen story at a quarter weight);
 - **rolls:** the simulation's own frequencies (e.g. a small cost about one day in four), so an event dressing a roll appears as often as the roll does;
-- **state and conditions:** need the simulation's state per day. The simplest route is to run the frozen simulator and record the state each day, then evaluate the conditions against it. That is when conditions need to become expressions (see the questions).
+- **state and conditions:** need the simulation's state per day. The simplest route is to run the frozen simulator and record the state each day, then evaluate the conditions against it. That is when conditions need to become expressions; until then they stay plain text (decided 2026-12-23).
 
-## Questions for Nancy
+## One entry per beat
 
-1. **Conditions as plain text.** For now they're written in plain language. The monitoring view, and later the game, need them as expressions over the game state (e.g. `stress.total > 70`). Write them as expressions now, or once the state's names are settled?
-2. **A lane for him.** The listed lanes have no row for his own state (the warning sign, the illness day, his review, his savings thoughts). The seed data puts these in "money and home" and the ending there too. Add a lane "him" (his stress, body and journal)?
-3. **Growth stage names.** The docs give a baby (week 1), a first growth stage around day 14 and an adult after week 5's change, but no names. The tags use `baby`, `second_stage` and `adult` until there are names.
-4. **One entry or several for one beat.** A beat that shows in several places (the vet visit is a planner block, a money record and a calendar line) is one entry with its main form, and the other places go in the note. Split it into one entry per form when the writing starts?
-5. **Certainty means the day.** `fixed` = a known day; `possible` = a window or a draw. Whether something happens at all comes from its conditions. A beat that surely happens but on an unknown day (her crunch announced in advance) is therefore `possible` with a window. Is that the right reading, or should "will surely happen" be a field of its own?
+A beat is one entry, with its main form in `form`. Other places it appears go in `also_forms`, so the form filter still finds it there: the vet visits are planner blocks and also money records (vet bills are itemized in the money app), and her crunch announcement is a message and also a calendar entry. A beat gets a separate entry only when the other place **falls on another day** (the day-31 rent is on the calendar from day 1: `money_home.rent_on_calendar`; the story job's day-33 payment goes on the calendar on day 8: `money_home.story_job_on_calendar`) or **needs its own text** (Marit's call about the story job, beside its job card; the journal line about the switch to post-editing).
+
+## Decided (2026-12-23)
+
+Nancy's answers to this proposal's questions (logged in `DECISIONS.md` → "The story map's event data — M1 (2026-12-23)"):
+1. **Conditions** stay plain text until the monitoring view is built.
+2. **A lane "him"** (`story/events/him.yaml`), shown after "Her": his savings thoughts and savings moment, low savings, the daily journal, the skipped review, the warning sign, his illness day and the overall ending. Bills, payments and loans stay in "money and home".
+3. **Growth stage names:** the placeholders `baby`, `second_stage` and `adult` stay for now.
+4. **One entry per beat**, with an optional `also_forms` (above).
+5. **Certainty has three values:** `fixed`, `certain` and `possible` (see "Fields" and "Timing").
