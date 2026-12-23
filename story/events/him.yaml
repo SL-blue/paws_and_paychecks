@@ -1,0 +1,130 @@
+# Him: his own state, thoughts and journal (his savings thoughts, his review, the warning sign, his illness day)
+# and the overall ending. Bills, payments and loans stay in money_home.yaml.
+# Format: design/EVENT_DATA_FORMAT.md
+lane: him
+events:
+
+  - id: him.savings_thoughts
+    from: him
+    form: tbd
+    summary: "Placeholder: side thoughts about savings during the run. No texts or days yet."
+    status: placeholder
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "His savings thoughts"}
+
+  - id: him.savings_moment
+    from: him
+    form: tbd
+    summary: "Placeholder: at least once, clearly, in week 4 he thinks seriously about life afterwards and about saving (what moving in will cost). No day or form yet."
+    status: placeholder
+    certainty: certain
+    timing: {type: window, from: 22, to: 28}
+    when: any
+    time_cost: minutes
+    repeat: once
+    must_see: true
+    tags: {kind: major, storylines: [her]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "His savings thoughts"}
+      - {doc: design/DECISIONS.md, section: "Seeing ahead and looking back — M1 (2026-12-15)"}
+    note: "Must come before day 29, when Ines's urgent commission trades off against savings."
+
+  - id: him.low_savings
+    from: him
+    form: tbd
+    summary: "When savings are low, he opens the money app twice (story only)."
+    status: decided
+    certainty: possible
+    timing: {type: state, condition: "his savings are low"}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Event system"}
+      - {doc: design/DECISIONS.md, section: "Overwork and the event system — M1 (2026-12-16)"}
+    note: "Given as an example of a state-triggered event; 'low' isn't set."
+
+  - id: him.journal_daily
+    from: journal
+    form: journal
+    summary: "Every day ends with a journal entry: an objective description, with the care record (time with her, tense evenings, the creature's care), then his own review."
+    status: decided
+    certainty: fixed
+    timing: {type: day, days: {from: 1, to: 42}}
+    when: evening
+    time_cost: minutes
+    repeat: repeatable
+    must_see: true
+    tags: {kind: ordinary, storylines: [her, creature]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The journal and the end-of-day review"}
+
+  - id: him.review_skipped
+    from: him
+    form: journal
+    summary: "His review is skipped when his stress is too high: a missing review is itself a sign of stress."
+    status: decided
+    certainty: possible
+    timing: {type: state, condition: "his stress is too high (and some other situations)"}
+    when: evening
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The journal and the end-of-day review"}
+
+  - id: him.warning_sign
+    from: journal
+    form: journal
+    summary: "The warning sign: a text reminder in the journal's objective part that he doesn't feel so well right now (wording to write)."
+    status: decided
+    certainty: possible
+    timing: {type: state, condition: "long-term stress rising fast (up 8 or more over 5 days; at most once a week)"}
+    when: evening
+    time_cost: minutes
+    repeat: repeatable
+    must_see: true
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Meters and visibility"}
+      - {doc: design/SIM_BASELINE.md, section: "7.9 Support and early warning (new)"}
+
+  - id: him.illness_day
+    from: journal
+    form: scene
+    summary: "His illness day, presented as his body forcing a stop: a journal scene as a turning point, and the journal shows the way back."
+    status: decided
+    certainty: possible
+    timing: {type: state, condition: "total stress above 85 for 2+ days (15% chance a day)"}
+    when: any
+    time_cost: thirty_plus
+    repeat: repeatable
+    rolls: illness
+    tags: {kind: major}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Meters and visibility"}
+      - {doc: design/DECISIONS.md, section: "Overwork and the event system — M1 (2026-12-16)"}
+
+  - id: him.ending
+    from: journal
+    form: ending
+    summary: "The ending, from the five goals (the creature kept, a good relationship, the book, low or medium stress, a good financial situation), with a 'moved in together' variant; the journal is a record it can draw on."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 42}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major, storylines: [creature, her, book]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Endings"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The journal and the end-of-day review"}
+    note: "In his lane: the overall ending is his story's end, and it touches every lane. A loan still open is acknowledged in the ending."

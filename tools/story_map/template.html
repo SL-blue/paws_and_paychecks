@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paws &amp; Paychecks · Story map</title>
+<style>
+:root {
+  --bg: #fbfaf7; --panel: #ffffff; --ink: #24262b; --muted: #6b6f78; --line: #e4e1da; --line-strong: #c9c4b8;
+  --decided: #2f6f6a; --proposal: #c27a12; --placeholder: #7d828c;
+  --phase-a: #f4f1ea; --phase-b: #fbfaf7; --weekend: rgba(0,0,0,0.025);
+  --lane-w: 150px; --day-w: 30px; --track-h: 26px; --box-h: 22px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 13px/1.4 var(--font); color: var(--ink); background: var(--bg); }
+header { padding: 12px 16px 8px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 30; }
+h1 { font-size: 16px; margin: 0 0 2px; }
+.sub { color: var(--muted); font-size: 12px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 8px; }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: var(--panel); padding: 4px 10px; font: inherit; cursor: pointer; color: var(--ink); }
+.seg button + button { border-left: 1px solid var(--line-strong); }
+.seg button.on { background: var(--ink); color: #fff; }
+#filters { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+details.filter { position: relative; }
+details.filter summary { list-style: none; cursor: pointer; border: 1px solid var(--line-strong); border-radius: 6px; padding: 4px 10px; background: var(--panel); user-select: none; }
+details.filter summary::-webkit-details-marker { display: none; }
+details.filter summary .n { color: var(--muted); }
+details.filter .menu { position: absolute; top: 30px; left: 0; z-index: 40; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px 10px; min-width: 210px; max-height: 60vh; overflow: auto; box-shadow: 0 6px 24px rgba(0,0,0,0.12); }
+.menu label { display: flex; gap: 6px; align-items: center; padding: 2px 0; white-space: nowrap; cursor: pointer; }
+.menu .acts { display: flex; gap: 8px; margin-bottom: 6px; }
+.menu .hint { color: var(--muted); font-size: 11px; margin-bottom: 4px; white-space: normal; max-width: 240px; }
+.menu .acts button, .linkbtn { border: 0; background: none; color: var(--decided); cursor: pointer; padding: 0; font: inherit; text-decoration: underline; }
+input[type=search] { font: inherit; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: 6px; width: 180px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; color: var(--muted); font-size: 12px; margin-top: 8px; }
+.legend .sw { display: inline-block; width: 26px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+main { display: flex; align-items: flex-start; }
+#scroller { flex: 1; overflow: auto; height: calc(100vh - 160px); position: relative; }
+#grid { position: relative; }
+.row { display: flex; }
+.lanecell { width: var(--lane-w); min-width: var(--lane-w); position: sticky; left: 0; z-index: 10; background: var(--panel); border-right: 1px solid var(--line-strong); padding: 4px 8px; font-weight: 600; }
+.lanecell .cnt { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+.timeline { position: relative; }
+.head { position: sticky; top: 0; z-index: 20; background: var(--panel); border-bottom: 1px solid var(--line-strong); }
+.head .lanecell { z-index: 25; display: flex; align-items: flex-end; color: var(--muted); font-weight: 400; font-size: 11px; }
+.band { position: relative; height: 22px; border-bottom: 1px solid var(--line); }
+.band div { position: absolute; top: 0; height: 100%; display: flex; align-items: center; justify-content: center; border-left: 1px solid var(--line); font-size: 11px; white-space: nowrap; overflow: hidden; }
+/* phase names on their own line, the days below, so they fit even in Phase zoom */
+.band.phases { height: 34px; }
+.band.phases div { flex-direction: column; line-height: 1.15; cursor: zoom-in; white-space: normal; text-align: center; padding: 0 2px; }
+.band.phases b { font-size: 12px; }
+.band.phases span { font-size: 10px; color: var(--muted); }
+.band.weeks div { cursor: zoom-in; color: var(--muted); }
+.band.days div { color: var(--muted); font-size: 10px; flex-direction: column; line-height: 1.05; }
+.band.days div.we { background: var(--weekend); }
+.lane { border-bottom: 1px solid var(--line); }
+.lane .timeline { min-height: calc(var(--track-h) + 8px); }
+.bg { position: absolute; top: 0; bottom: 0; pointer-events: none; }
+.bg.pa { background: var(--phase-a); } .bg.pb { background: var(--phase-b); }
+.bg.we { background: var(--weekend); }
+.bg.wk { border-left: 1px solid var(--line); }
+.bg.ph { border-left: 1px solid var(--line-strong); }
+
+/* an entry: a box over its days; the label sits inside it, or just after it when the box is too short */
+.ev { position: absolute; height: var(--box-h); border-radius: 4px; cursor: pointer; font-size: 11px; white-space: nowrap; overflow: hidden; overflow: clip; }
+.ev .lbl { display: inline-block; position: sticky; left: calc(var(--lane-w) + 4px); line-height: 14px; padding: 2px 5px 0; }
+.ev.out { overflow: visible; }
+.ev.out .lbl { position: absolute; left: calc(100% + 4px); top: 0; padding: 3px 0 0; color: var(--ink); background: none; }
+.ev.sel { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 5; }
+.ev.hl { outline: 2px dashed var(--ink); outline-offset: 1px; z-index: 4; }
+.ev .cell { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+/* fixed: solid on its days */
+.ev.fixed { color: #fff; background: var(--c); }
+.ev.fixed.placeholder { background: repeating-linear-gradient(135deg, var(--c) 0 5px, #9aa0a9 5px 10px); }
+.ev.fixed.multi { background: none; color: var(--ink); }
+.ev.fixed.multi::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--c); }
+.ev.fixed.multi .cell { background: var(--c); }
+.ev.fixed.multi .lbl { background: rgba(255,255,255,0.88); border-radius: 3px; margin-top: 2px; padding: 0 4px; }
+/* certain: surely happens, day open or drawn: a solid outline over its window */
+.ev.certain { color: var(--ink); background: color-mix(in srgb, var(--c) 26%, transparent); border: 2px solid var(--c); }
+.ev.certain.placeholder { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 30%, transparent) 0 5px, color-mix(in srgb, var(--c) 8%, transparent) 5px 10px); }
+/* possible: may happen: a light dashed span over its window */
+.ev.possible { color: var(--ink); background: color-mix(in srgb, var(--c) 9%, transparent); border: 1.5px dashed var(--c); }
+.ev.possible.placeholder { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 16%, transparent) 0 5px, transparent 5px 10px); }
+.ev.certain .lbl, .ev.possible .lbl { padding-top: 1px; }
+/* the days it can fall on, when they have gaps (habit days, weekday filters): ticks below the label */
+.ev.certain .cell, .ev.possible .cell { top: auto; bottom: 1px; height: 3px; border-radius: 2px; background: var(--c); }
+.decided { --c: var(--decided); } .proposal { --c: var(--proposal); } .placeholder { --c: var(--placeholder); }
+
+.strip { border-top: 2px solid var(--line-strong); }
+.strip .title { padding: 8px 10px 2px; font-weight: 600; position: sticky; left: 0; }
+.strip .title span { font-weight: 400; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px; }
+.chip { border-radius: 12px; padding: 2px 9px; cursor: pointer; font-size: 11px; max-width: 520px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip.possible { border: 1.5px dashed var(--c); background: color-mix(in srgb, var(--c) 9%, transparent); }
+.chip.certain { border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 26%, transparent); }
+.chip.fixed { border: 2px solid var(--c); background: var(--c); color: #fff; }
+.chip.placeholder { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 16%, transparent) 0 5px, transparent 5px 10px); }
+.chip.sel { outline: 2px solid var(--ink); }
+.chip.hl { outline: 2px dashed var(--ink); }
+.chip b { font-weight: 600; }
+#links { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 6; overflow: visible; }
+#links path { fill: none; stroke: #3d4150; stroke-width: 1.3; opacity: 0.55; }
+#links path.on { stroke-width: 2.2; opacity: 0.95; }
+
+#detail { width: 380px; min-width: 380px; height: calc(100vh - 160px); overflow: auto; border-left: 1px solid var(--line-strong); background: var(--panel); padding: 12px 14px; position: relative; }
+#detail[hidden] { display: none; }
+#detail .close { position: absolute; top: 8px; right: 8px; border: 1px solid var(--line-strong); background: var(--panel); border-radius: 6px; width: 26px; height: 26px; font: 16px/1 var(--font); cursor: pointer; color: var(--muted); }
+#detail .close:hover { color: var(--ink); border-color: var(--ink); }
+#detail h2 { font-size: 14px; margin: 0 32px 4px 0; word-break: break-word; }
+#detail .badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+.badge { font-size: 11px; border-radius: 10px; padding: 1px 8px; color: #fff; background: var(--c); }
+.badge.out { color: var(--ink); background: transparent; border: 1px solid var(--line-strong); }
+#detail table { border-collapse: collapse; width: 100%; }
+#detail td { border-top: 1px solid var(--line); padding: 4px 4px; vertical-align: top; }
+#detail td:first-child { color: var(--muted); width: 92px; white-space: nowrap; }
+#detail ul { margin: 0; padding-left: 16px; }
+.empty-note { padding: 18px; color: var(--muted); }
+@media (max-width: 900px) { #detail { width: 300px; min-width: 300px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Paws &amp; Paychecks · Story map <span class="sub">— story view (construction)</span></h1>
+  <div class="sub" id="summary"></div>
+  <div class="toolbar">
+    <span class="seg" id="zoom">
+      <button data-z="phase">Phase</button><button data-z="week" class="on">Week</button><button data-z="day">Day</button>
+    </span>
+    <span id="filters"></span>
+    <input type="search" id="q" placeholder="Search id, summary, note…">
+    <label><input type="checkbox" id="showlinks" checked> callback links</label>
+    <button class="linkbtn" id="reset">reset filters</button>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--decided)"></span>decided</span>
+    <span><span class="sw" style="background:var(--proposal)"></span>proposal</span>
+    <span><span class="sw" style="background:repeating-linear-gradient(135deg,var(--placeholder) 0 5px,#9aa0a9 5px 10px)"></span>placeholder</span>
+    <span>·</span>
+    <span><span class="sw" style="background:var(--ink)"></span>fixed: on a set day</span>
+    <span><span class="sw" style="border:2px solid var(--ink);background:rgba(36,38,43,0.26)"></span>certain: surely happens, day open or drawn</span>
+    <span><span class="sw" style="border:1.5px dashed var(--ink);background:rgba(36,38,43,0.09)"></span>possible: may happen</span>
+    <span>ticks = the days it can fall on</span>
+    <span>★ must-see</span><span>↳ callback</span><span>⟳ repeatable</span>
+  </div>
+</header>
+<main>
+  <div id="scroller"><div id="grid"></div><svg id="links"></svg></div>
+  <aside id="detail" hidden></aside>
+</main>
+<script>
+const DATA = /*__DATA__*/null;
+(function () {
+  "use strict";
+  const META = DATA.meta, ENTRIES = DATA.entries;
+  const byId = Object.fromEntries(ENTRIES.map(e => [e.id, e]));
+  const children = {};
+  ENTRIES.forEach(e => { if (e.timing.type === "callback") (children[e.timing.after] = children[e.timing.after] || []).push(e.id); });
+  const ZOOM = { phase: 16, week: 30, day: 84 };
+  const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const formsOf = e => [e.form].concat(e.also_forms || []);
+  const FILTERS = [
+    { key: "lane", label: "Lane", values: META.lanes.map(l => [l.id, l.label]), of: e => [e.lane] },
+    { key: "from", label: "Person", values: Object.entries(META.people), of: e => [e.from] },
+    { key: "form", label: "Form", values: Object.entries(META.forms), of: formsOf,
+      hint: "Matches an entry's main form and its other forms (also_forms)." },
+    { key: "status", label: "Status", values: META.statuses.map(s => [s, s]), of: e => [e.status] },
+    { key: "certainty", label: "Certainty", values: META.certainties.map(s => [s, s]), of: e => [e.certainty] },
+  ];
+  const state = { zoom: "week", sel: null, q: "", links: true, on: {} };
+  FILTERS.forEach(f => { state.on[f.key] = new Set(f.values.map(v => v[0])); });
+
+  const $ = s => document.querySelector(s);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const cssPx = name => parseInt(getComputedStyle(document.documentElement).getPropertyValue(name), 10);
+  const weekday = d => (d - 1) % 7;          // 0 = Monday
+  const dayW = () => ZOOM[state.zoom];
+  const label = e => e.id.split(".").slice(1).join(" ").replace(/_/g, " ");
+  const prefix = e => (e.must_see ? "★ " : "") + (e.timing.type === "callback" ? "↳ " : "") + (e.repeat === "repeatable" ? "⟳ " : "");
+
+  function visible(e) {
+    for (const f of FILTERS) if (!f.of(e).some(v => state.on[f.key].has(v))) return false;
+    if (state.q) {
+      const hay = (e.id + " " + e.summary + " " + (e.note || "") + " " + (e.conditions || []).join(" ")).toLowerCase();
+      if (!hay.includes(state.q)) return false;
+    }
+    return true;
+  }
+
+  // ---------- label widths, so the layout can reserve room for labels that run past a short box
+  const measureCache = {};
+  let measureCtx = null;
+  function textWidth(text) {
+    if (text in measureCache) return measureCache[text];
+    if (measureCtx === null) {
+      const c = document.createElement("canvas");
+      measureCtx = (c.getContext && c.getContext("2d")) || false;
+      if (measureCtx) measureCtx.font = "11px " + getComputedStyle(document.documentElement).getPropertyValue("--font");
+    }
+    const w = measureCtx ? measureCtx.measureText(text).width : text.length * 6.2;
+    return (measureCache[text] = Math.ceil(w));
+  }
+
+  // ---------- header controls
+  function buildFilters() {
+    const box = $("#filters");
+    FILTERS.forEach(f => {
+      const count = id => ENTRIES.filter(e => f.of(e).includes(id)).length;
+      const det = el("details", "filter"); det.dataset.key = f.key;
+      det.appendChild(el("summary"));
+      const menu = el("div", "menu");
+      if (f.hint) menu.appendChild(el("div", "hint", f.hint));
+      const acts = el("div", "acts");
+      const all = el("button", null, "all"), none = el("button", null, "none");
+      all.onclick = () => { f.values.forEach(v => state.on[f.key].add(v[0])); render(); };
+      none.onclick = () => { state.on[f.key].clear(); render(); };
+      acts.append(all, none); menu.appendChild(acts);
+      f.values.filter(v => count(v[0]) > 0).forEach(([id, text]) => {
+        const lab = el("label"); const cb = el("input"); cb.type = "checkbox"; cb.dataset.v = id;
+        cb.onchange = () => { cb.checked ? state.on[f.key].add(id) : state.on[f.key].delete(id); render(); };
+        lab.append(cb, document.createTextNode(`${text} (${count(id)})`)); menu.appendChild(lab);
+      });
+      det.appendChild(menu); box.appendChild(det);
+    });
+    document.addEventListener("click", ev => {
+      document.querySelectorAll("details.filter[open]").forEach(d => { if (!d.contains(ev.target)) d.open = false; });
+    });
+  }
+  function syncFilterUI() {
+    document.querySelectorAll("details.filter").forEach(det => {
+      const f = FILTERS.find(x => x.key === det.dataset.key);
+      const usedVals = [...det.querySelectorAll("input")].map(i => i.dataset.v);
+      const onCount = usedVals.filter(v => state.on[f.key].has(v)).length;
+      det.querySelector("summary").innerHTML = `${f.label} <span class="n">${onCount === usedVals.length ? "all" : onCount + "/" + usedVals.length}</span> ▾`;
+      det.querySelectorAll("input").forEach(i => { i.checked = state.on[f.key].has(i.dataset.v); });
+    });
+  }
+
+  // ---------- layout
+  function geometry(e) {        // where the box and its label go, in px
+    const w = dayW(), lo = e.days[0], hi = e.days[e.days.length - 1];
+    const left = (lo - 1) * w + 1, boxW = (hi - lo + 1) * w - 2;
+    const textW = textWidth(prefix(e) + label(e));
+    const inside = textW + 10 <= boxW;
+    return { e, lo, hi, left, boxW, inside, right: inside ? left + boxW : left + boxW + 4 + textW };
+  }
+  function pack(items) {         // greedy packing by pixel extent (box plus any label after it)
+    const ends = [], gap = 8;
+    items.sort((a, b) => a.left - b.left || b.right - a.right || a.e.order - b.e.order);
+    items.forEach(it => {
+      let t = ends.findIndex(end => end + gap <= it.left);
+      if (t < 0) { t = ends.length; ends.push(0); }
+      ends[t] = it.right;
+      it.track = t;
+    });
+    return Math.max(1, ends.length);
+  }
+
+  function timelineBackground(tl, n) {
+    const w = dayW();
+    META.phases.forEach((p, i) => {
+      const b = el("div", "bg ph " + (i % 2 ? "pb" : "pa"));
+      b.style.left = (p.from - 1) * w + "px"; b.style.width = (p.to - p.from + 1) * w + "px"; tl.appendChild(b);
+    });
+    for (let d = 1; d <= n; d++) {
+      if (state.zoom !== "phase" && weekday(d) >= 5) { const b = el("div", "bg we"); b.style.left = (d - 1) * w + "px"; b.style.width = w + "px"; tl.appendChild(b); }
+      if (weekday(d) === 0 && d > 1) { const b = el("div", "bg wk"); b.style.left = (d - 1) * w + "px"; tl.appendChild(b); }
+    }
+  }
+
+  function header(n) {
+    const w = dayW();
+    const head = el("div", "row head");
+    head.appendChild(el("div", "lanecell", state.zoom === "phase" ? "click a phase to zoom" : state.zoom === "week" ? "click a week to zoom" : "day · weekday"));
+    const tl = el("div", "timeline"); tl.style.width = n * w + "px";
+    const phases = el("div", "band phases");
+    META.phases.forEach(p => {
+      const c = el("div");
+      c.appendChild(el("b", null, p.label));
+      c.appendChild(el("span", null, `days ${p.from}–${p.to}`));
+      c.style.left = (p.from - 1) * w + "px"; c.style.width = (p.to - p.from + 1) * w + "px";
+      c.title = `${p.label}: days ${p.from}–${p.to}`;
+      c.onclick = () => zoomTo("week", p.from);
+      phases.appendChild(c);
+    });
+    tl.appendChild(phases);
+    const weeks = el("div", "band weeks");
+    for (let k = 0; k * 7 < n; k++) {
+      const c = el("div", null, state.zoom === "phase" ? `Week ${k + 1}` : `Week ${k + 1} · days ${k * 7 + 1}–${Math.min(n, k * 7 + 7)}`);
+      c.style.left = k * 7 * w + "px"; c.style.width = 7 * w + "px";
+      c.onclick = () => zoomTo("day", k * 7 + 1);
+      weeks.appendChild(c);
+    }
+    tl.appendChild(weeks);
+    if (state.zoom !== "phase") {
+      const days = el("div", "band days");
+      for (let d = 1; d <= n; d++) {
+        const c = el("div", weekday(d) >= 5 ? "we" : null);
+        c.style.left = (d - 1) * w + "px"; c.style.width = w + "px";
+        c.innerHTML = state.zoom === "day" ? `<b>${d}</b>${WD[weekday(d)]}` : `${d}<span>${WD[weekday(d)][0]}</span>`;
+        days.appendChild(c);
+      }
+      tl.appendChild(days);
+    }
+    head.appendChild(tl);
+    return head;
+  }
+
+  function evNode(g, trackH) {
+    const e = g.e, w = dayW();
+    const fixed = e.certainty === "fixed";
+    const contiguous = e.days.length === g.hi - g.lo + 1;
+    const cls = ["ev", e.status, e.certainty];
+    if (fixed && !contiguous) cls.push("multi");
+    if (!g.inside) cls.push("out");
+    const n = el("div", cls.join(" "));
+    n.dataset.id = e.id;
+    n.style.left = g.left + "px";
+    n.style.width = g.boxW + "px";
+    n.style.top = 4 + g.track * trackH + "px";
+    if (!contiguous) {            // fixed: a block on each day; certain/possible: a tick on each day
+      e.days.forEach(d => {
+        const c = el("div", "cell");
+        if (fixed) { c.style.left = (d - g.lo) * w + "px"; c.style.width = w - 2 + "px"; }
+        else { const s = Math.max(3, Math.min(8, w / 3)); c.style.left = (d - g.lo) * w + w / 2 - s / 2 - 1 + "px"; c.style.width = s + "px"; }
+        n.appendChild(c);
+      });
+    }
+    n.appendChild(el("span", "lbl", prefix(e) + label(e)));
+    n.title = `${e.id}\n${e.summary}\n${e.status} · ${e.certainty} · ${e.timing_text}`;
+    n.onclick = ev => { ev.stopPropagation(); select(e.id); };
+    return n;
+  }
+
+  function render() {
+    syncFilterUI();
+    const n = META.days, w = dayW();
+    document.documentElement.style.setProperty("--day-w", w + "px");
+    const grid = $("#grid"); grid.innerHTML = "";
+    grid.style.width = `calc(var(--lane-w) + ${n * w}px)`;
+    grid.appendChild(header(n));
+    const shown = ENTRIES.filter(visible);
+    const trackH = cssPx("--track-h");
+    let any = false;
+    META.lanes.forEach(lane => {
+      if (!state.on.lane.has(lane.id)) return;
+      const mine = shown.filter(e => e.lane === lane.id && e.placement === "grid");
+      const total = ENTRIES.filter(e => e.lane === lane.id).length;
+      const row = el("div", "row lane");
+      const lc = el("div", "lanecell", lane.label);
+      lc.appendChild(el("span", "cnt", `${mine.length} on the timeline · ${total} in all`));
+      row.appendChild(lc);
+      const tl = el("div", "timeline"); tl.style.width = n * w + "px";
+      timelineBackground(tl, n);
+      const items = mine.map(geometry);
+      const tracks = pack(items);
+      tl.style.height = tracks * trackH + 8 + "px";
+      items.forEach(it => tl.appendChild(evNode(it, trackH)));
+      row.appendChild(tl);
+      grid.appendChild(row);
+      any = any || mine.length > 0;
+    });
+    // the state strip: entries triggered by state (and callbacks that follow them)
+    const st = shown.filter(e => e.placement === "state");
+    const strip = el("div", "strip");
+    const t = el("div", "title", "Whenever… ");
+    t.appendChild(el("span", null, "entries triggered by state, and callbacks that follow them; they have no day of their own"));
+    strip.appendChild(t);
+    META.lanes.forEach(lane => {
+      const mine = st.filter(e => e.lane === lane.id);
+      if (!mine.length) return;
+      const row = el("div", "row");
+      row.appendChild(el("div", "lanecell", lane.label));
+      const chips = el("div", "chips"); chips.style.width = n * w + "px";
+      mine.forEach(e => {
+        const c = el("span", `chip ${e.status} ${e.certainty}`);
+        c.dataset.id = e.id;
+        c.appendChild(document.createTextNode(prefix(e)));
+        c.appendChild(el("b", null, label(e)));
+        c.appendChild(document.createTextNode(" — " + e.timing_text));
+        c.title = `${e.id}\n${e.summary}`;
+        c.onclick = ev => { ev.stopPropagation(); select(e.id); };
+        chips.appendChild(c);
+      });
+      row.appendChild(chips);
+      strip.appendChild(row);
+    });
+    if (st.length) grid.appendChild(strip);
+    if (!any && !st.length) grid.appendChild(el("div", "empty-note", "No entries match the filters."));
+    $("#summary").textContent = summaryText(shown);
+    markSelection();
+    requestAnimationFrame(drawLinks);
+  }
+
+  function summaryText(shown) {
+    const by = (k, v) => shown.filter(e => e[k] === v).length;
+    return `${shown.length} of ${ENTRIES.length} entries shown · ${by("status", "decided")} decided · ${by("status", "proposal")} proposal · ${by("status", "placeholder")} placeholder · ` +
+      `${by("certainty", "fixed")} fixed · ${by("certainty", "certain")} certain · ${by("certainty", "possible")} possible · built from story/events/ (${META.source_files} files)`;
+  }
+
+  // ---------- callback links
+  function drawLinks() {
+    const svg = $("#links"), grid = $("#grid");
+    svg.innerHTML = "";
+    svg.setAttribute("width", grid.scrollWidth); svg.setAttribute("height", grid.scrollHeight);
+    if (!state.links) return;
+    const base = grid.getBoundingClientRect();
+    const nodeOf = id => grid.querySelector(`[data-id="${CSS.escape(id)}"]`);
+    ENTRIES.forEach(e => {
+      if (e.timing.type !== "callback") return;
+      const a = nodeOf(e.timing.after), b = nodeOf(e.id);
+      if (!a || !b) return;
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      const x1 = ra.left - base.left + Math.min(ra.width, 40) / 2, y1 = ra.bottom - base.top;
+      const x2 = rb.left - base.left + Math.min(rb.width, 40) / 2, y2 = rb.top - base.top;
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      const my = (y1 + y2) / 2;
+      p.setAttribute("d", `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`);
+      if (state.sel && (state.sel === e.id || state.sel === e.timing.after)) p.classList.add("on");
+      svg.appendChild(p);
+    });
+  }
+
+  // ---------- detail panel (hidden until an entry is selected)
+  function select(id) {
+    state.sel = id;
+    const e = byId[id];
+    const d = $("#detail"); d.hidden = false; d.innerHTML = "";
+    const close = el("button", "close", "×"); close.title = "Close (Esc)"; close.setAttribute("aria-label", "Close");
+    close.onclick = closeDetail;
+    d.appendChild(close);
+    d.appendChild(el("h2", null, e.id));
+    d.appendChild(el("div", null, e.summary));
+    const badges = el("div", "badges");
+    badges.appendChild(el("span", `badge ${e.status}`, e.status));
+    badges.appendChild(el("span", "badge out", e.certainty));
+    if (e.must_see) badges.appendChild(el("span", "badge out", "★ must-see"));
+    d.appendChild(badges);
+    const tbl = el("table");
+    const row = (k, v) => { const tr = el("tr"); tr.appendChild(el("td", null, k)); const td = el("td"); if (v instanceof Node) td.appendChild(v); else td.textContent = v == null || v === "" ? "—" : String(v); tr.appendChild(td); tbl.appendChild(tr); };
+    const lane = META.lanes.find(l => l.id === e.lane);
+    row("lane", `${lane.label} (${e.lane})`);
+    row("from", `${META.people[e.from]} (${e.from})`);
+    row("form", `${META.forms[e.form]} (${e.form})`);
+    if (e.also_forms.length) row("also as", list(e.also_forms.map(f => `${META.forms[f]} (${f})`)));
+    row("timing", e.timing_text);
+    row("days", e.placement === "state" && e.timing.type === "state" ? `may fire on days ${e.days[0]}–${e.days[e.days.length - 1]}` : compactDays(e.days));
+    if (e.habit_note) row("habit", e.habit_note);
+    if (e.timing.type === "callback") {
+      const a = el("button", "linkbtn", e.timing.after); a.onclick = () => { select(e.timing.after); reveal(e.timing.after); };
+      row("after", a);
+    }
+    if (children[e.id]) {
+      const ul = el("ul");
+      children[e.id].forEach(c => { const li = el("li"); const a = el("button", "linkbtn", c); a.onclick = () => { select(c); reveal(c); }; li.appendChild(a); ul.appendChild(li); });
+      row("leads to", ul);
+    }
+    row("when", e.when.replace("_", " "));
+    row("time cost", (e.time_cost === "minutes" ? "minutes" : "30 minutes and up") + (e.hours ? ` (${e.hours} h)` : ""));
+    row("conditions", list(e.conditions));
+    row("repeat", e.repeat);
+    row("weight", e.weight);
+    const tags = Object.entries(e.tags || {}).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`);
+    row("tags", list(tags));
+    row("rolls", e.rolls);
+    row("must-see", e.must_see ? "yes" : "no");
+    row("text", e.text || "(not written)");
+    row("source", list(e.source.map(s => `${s.doc} → ${s.section}`)));
+    row("note", e.note);
+    row("file", e.file);
+    d.appendChild(tbl);
+    markSelection();
+    requestAnimationFrame(drawLinks);     // the grid narrows when the panel opens
+  }
+  function closeDetail() {
+    state.sel = null;
+    const d = $("#detail"); d.hidden = true; d.innerHTML = "";
+    markSelection();
+    requestAnimationFrame(drawLinks);
+  }
+  function list(items) {
+    if (!items || !items.length) return "—";
+    const ul = el("ul"); items.forEach(i => ul.appendChild(el("li", null, i))); return ul;
+  }
+  function compactDays(days) {
+    if (!days.length) return "—";
+    const runs = []; let s = days[0], p = days[0];
+    for (let i = 1; i <= days.length; i++) {
+      const d = days[i];
+      if (d === p + 1) { p = d; continue; }
+      runs.push(s === p ? `${s}` : `${s}–${p}`); s = p = d;
+    }
+    return "day " + runs.join(", ");
+  }
+  function markSelection() {
+    document.querySelectorAll(".sel, .hl").forEach(n => n.classList.remove("sel", "hl"));
+    if (!state.sel) return;
+    const e = byId[state.sel];
+    const related = [];
+    if (e.timing.type === "callback") related.push(e.timing.after);
+    (children[e.id] || []).forEach(c => related.push(c));
+    document.querySelectorAll(`[data-id="${CSS.escape(state.sel)}"]`).forEach(n => n.classList.add("sel"));
+    related.forEach(r => document.querySelectorAll(`[data-id="${CSS.escape(r)}"]`).forEach(n => n.classList.add("hl")));
+  }
+  function reveal(id) {
+    const n = document.querySelector(`#grid [data-id="${CSS.escape(id)}"]`);
+    if (n) n.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    else { const d = $("#detail"); d.insertBefore(el("div", "sub", "(hidden by the current filters)"), d.children[2]); }
+  }
+
+  // ---------- sizing and zoom
+  function fitHeight() {        // the header grows when the toolbar wraps
+    const h = window.innerHeight - document.querySelector("header").offsetHeight;
+    if (h > 100) { $("#scroller").style.height = h + "px"; $("#detail").style.height = h + "px"; }
+  }
+  function zoomTo(z, day) {
+    state.zoom = z;
+    document.querySelectorAll("#zoom button").forEach(b => b.classList.toggle("on", b.dataset.z === z));
+    render();
+    if (day) $("#scroller").scrollLeft = (day - 1) * dayW();
+  }
+
+  // ---------- wire up
+  buildFilters();
+  document.querySelectorAll("#zoom button").forEach(b => b.onclick = () => {
+    const sc = $("#scroller"), lw = cssPx("--lane-w");
+    const centerDay = (sc.scrollLeft + (sc.clientWidth - lw) / 2) / dayW() + 1;
+    state.zoom = b.dataset.z;
+    document.querySelectorAll("#zoom button").forEach(x => x.classList.toggle("on", x === b));
+    render();
+    sc.scrollLeft = Math.max(0, (centerDay - 1) * dayW() - (sc.clientWidth - lw) / 2);
+  });
+  $("#q").oninput = ev => { state.q = ev.target.value.trim().toLowerCase(); render(); };
+  $("#showlinks").onchange = ev => { state.links = ev.target.checked; drawLinks(); };
+  $("#reset").onclick = () => { FILTERS.forEach(f => { state.on[f.key] = new Set(f.values.map(v => v[0])); }); state.q = ""; $("#q").value = ""; render(); };
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && state.sel) closeDetail(); });
+  window.addEventListener("resize", () => { fitHeight(); requestAnimationFrame(drawLinks); });
+  fitHeight();
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+# His book (the self-initiated translation). Format: design/EVENT_DATA_FORMAT.md
+lane: book
+events:
+
+  - id: book.return_to_book
+    from: him
+    form: tbd
+    summary: "Returning to the unfinished book after the move (42-day structure, week 1)."
+    status: proposal
+    certainty: certain
+    timing: {type: phase, phases: [arrival]}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+    note: "A cell of the draft structure table. The book starts with progress already made; the hard parts remain."
+
+  - id: book.margin_notes
+    from: him
+    form: tbd
+    summary: "The worn original copy on the desk, with his old margin notes (a way to reveal the backstory)."
+    status: proposal
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: any
+    time_cost: minutes
+    repeat: once
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Other ways to reveal the backstory (ideas, not decided)"}
+
+  - id: book.why_translation
+    from: him
+    form: tbd
+    summary: "Placeholder: somewhere in the story, why he chose translation, what he wanted to do, and what his own project means to him. No beat, day or form yet."
+    status: placeholder
+    certainty: certain
+    timing: {type: window, from: 1, to: 42}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Requirement"}
+    note: "A requirement, not a beat. The existing pages partly explain it without saying so (The character's own book project)."
+
+  - id: book.reading_aloud
+    from: him
+    form: scene
+    summary: "He tries out translated passages by reading them aloud to the creature; it reacts to the sound, not the meaning, and becomes the book's first audience."
+    status: placeholder
+    certainty: possible
+    timing: {type: state, condition: "he works on the book"}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary, storylines: [creature]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Reading aloud to the creature ⭐ (keep this)"}
+    note: "Marked 'keep this'. How often and when it appears isn't set. 'Reading aloud' is also an effect that speeds the book (SIM_BASELINE §8.4)."
+
+  - id: book.partner_asks
+    from: her
+    form: tbd
+    summary: "She asks about the parts of the story she doesn't know; he can open up or deflect."
+    status: proposal
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: evening
+    time_cost: minutes
+    repeat: repeatable
+    weight: 1
+    tags: {kind: ordinary, storylines: [her]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Other ways to reveal the backstory (ideas, not decided)"}
+
+  - id: book.milestone_1
+    from: him
+    form: scene
+    summary: "The first book milestone: a story beat, an effect offer and long-term stress relief."
+    status: placeholder
+    certainty: possible
+    timing: {type: state, condition: "a third of the remaining book is done"}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major, storylines: [money_home]}
+    source:
+      - {doc: design/SIM_BASELINE.md, section: "3.4 The book project"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The character's own book project"}
+    note: "The beat is decided; its content and form aren't. If it feels weak in play, strengthen the scene (music, the creature's reaction) before the numbers."
+
+  - id: book.milestone_2
+    from: him
+    form: scene
+    summary: "The second book milestone: a story beat, an effect offer and long-term stress relief."
+    status: placeholder
+    certainty: possible
+    timing: {type: state, condition: "two thirds of the remaining book are done"}
+    when: any
+    time_cost: minutes
+    conditions: ["book.milestone_1 has happened"]
+    repeat: once
+    tags: {kind: major, storylines: [money_home]}
+    source:
+      - {doc: design/SIM_BASELINE.md, section: "3.4 The book project"}
+
+  - id: book.milestone_3
+    from: him
+    form: scene
+    summary: "The third milestone: the book is finished."
+    status: placeholder
+    certainty: possible
+    timing: {type: state, condition: "the remaining book is done"}
+    when: any
+    time_cost: minutes
+    conditions: ["book.milestone_2 has happened"]
+    repeat: once
+    tags: {kind: major, storylines: [money_home]}
+    source:
+      - {doc: design/SIM_BASELINE.md, section: "3.4 The book project"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+
+  - id: book.ending
+    from: journal
+    form: ending
+    summary: "The ending: the book finished, near-finished ('finished a month later') or not; if finished, it is paid after the game ends."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 42}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The character's own book project"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Endings"}
+
+  - id: book.dedication
+    from: him
+    form: ending
+    summary: "The finished book's dedication page at the end, depending on how the run went."
+    status: proposal
+    certainty: fixed
+    timing: {type: day, day: 42}
+    when: any
+    time_cost: minutes
+    conditions: ["the book is finished"]
+    repeat: once
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Other ways to reveal the backstory (ideas, not decided)"}

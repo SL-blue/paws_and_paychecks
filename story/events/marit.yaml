@@ -1,0 +1,253 @@
+# Client A: Marit, the regular agency's project manager. Format: design/EVENT_DATA_FORMAT.md
+lane: marit
+events:
+
+  - id: marit.habit_job
+    from: marit
+    form: job_card
+    summary: "A habit job from Marit (mostly medium), each with a line of the client's life: no regular job is plain."
+    status: decided
+    certainty: possible
+    timing: {type: habit, client: marit}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Every regular job tells part of a life (decided 2026-12-18)"}
+      - {doc: design/SIM_BASELINE.md, section: "3.3 Regular clients"}
+    note: "Drawn as frozen; the story is attached afterwards. The card arrives in her work-app thread."
+
+  - id: marit.arc
+    from: marit
+    form: thread_message
+    summary: "Placeholder: Marit's arc, told through her jobs or, when no job comes in time, through messages. Not written yet."
+    status: placeholder
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Every regular job tells part of a life (decided 2026-12-18)"}
+    note: "How each client's arc works is 'to be settled when the clients' stories are written'."
+
+  - id: marit.story_job_call
+    from: marit
+    form: call
+    summary: "Monday morning, Marit calls instead of writing (which she never does) about a big job for her biggest client, honest that it pays only on day 33."
+    status: proposal
+    certainty: fixed
+    timing: {type: day, day: 8}
+    when: working_hours
+    time_cost: thirty_plus
+    repeat: once
+    rolls: interruption
+    tags: {kind: major, storylines: [money_home]}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Fixed beats, as scenes"}
+    note: "A call in working hours counts as an interruption by its length, so it takes its time from the reserved share."
+
+  - id: marit.story_job
+    from: marit
+    form: job_card
+    summary: "The week-2 story job: 9,000 words, hard to refuse, paid only on day 33. Declining is allowed and halves A's offers for the rest of the run."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 8}
+    when: working_hours
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major, storylines: [money_home]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Core money mechanic"}
+      - {doc: design/SIM_BASELINE.md, section: "3.6 Fixed jobs and pre-move receivables"}
+      - {doc: design/DECISIONS.md, section: "Work and money (2026-11-27)"}
+
+  - id: marit.story_job_declined
+    from: marit
+    form: thread_message
+    summary: "If he declines the week-2 job, Marit is gracious ('Understood. I'll keep you in mind.'); the halving shows only as fewer Mondays."
+    status: proposal
+    certainty: fixed
+    timing: {type: callback, after: marit.story_job, days: 0}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["he declined the week-2 story job"]
+    repeat: once
+    tags: {kind: callback}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Fixed beats, as scenes"}
+
+  - id: marit.post_editing_switch
+    from: marit
+    form: thread_message
+    summary: "The switch to post-editing: the agency's big clients now send pre-translated text, and her jobs are post-editing from now on ('the weather')."
+    status: decided
+    certainty: certain
+    timing: {type: window, from: 8, to: 21}
+    when: working_hours
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major, storylines: [book]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Stories that differ each run"}
+      - {doc: design/SIM_BASELINE.md, section: "3.3 Regular clients"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+    note: "The day is drawn uniformly in 8–21. The form (a short message in her thread) is the draft's proposal; the beat is decided."
+
+  - id: marit.post_editing_review
+    from: him
+    form: journal
+    summary: "One line in the journal's objective part about the switch; his own review can say what it means to him."
+    status: proposal
+    certainty: certain
+    timing: {type: callback, after: marit.post_editing_switch, days: 0}
+    when: evening
+    time_cost: minutes
+    repeat: once
+    tags: {kind: callback}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Fixed beats, as scenes"}
+
+  - id: marit.delivery_reply
+    from: marit
+    form: thread_message
+    summary: "Placeholder: Marit's reply when a job is delivered (feedback comes at delivery)."
+    status: placeholder
+    certainty: possible
+    timing: {type: habit, client: marit}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Core money mechanic"}
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Her thread (sample, proposal)"}
+    note: "Arrives on delivery, days after the habit day; the habit window is an approximation."
+
+  - id: marit.late_payment
+    from: marit
+    form: thread_message
+    summary: "When a payment from A is late, Marit tells him before he has to ask, on the day the money was expected."
+    status: proposal
+    certainty: possible
+    timing: {type: state, condition: "a payment from A is late (on its expected day)"}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    rolls: late_payment
+    tags: {kind: ordinary, storylines: [money_home]}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Habits, inside the frozen numbers"}
+
+  - id: marit.missed_deadline
+    from: marit
+    form: thread_message
+    summary: "After a missed deadline, one line ('Client noticed. Let's talk about capacity before the next one.') and fewer Mondays for two weeks."
+    status: proposal
+    certainty: possible
+    timing: {type: state, condition: "he missed a deadline on an A job"}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Habits, inside the frozen numbers"}
+
+  - id: marit.declined_reply
+    from: marit
+    form: thread_message
+    summary: "A declined habit job: 'No problem, I'll ask around. M.' After three in a row she asks once, kindly, whether he's okay or just busy."
+    status: proposal
+    certainty: possible
+    timing: {type: state, condition: "he declined an A habit job"}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Habits, inside the frozen numbers"}
+
+  - id: marit.pool_asked_by_name
+    from: marit
+    form: job_card
+    summary: "Pool story 'Asked for by name' (medium): the week-2 end client asks for him by name."
+    status: proposal
+    certainty: possible
+    timing: {type: habit, client: marit, from: 9}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["he delivered the week-2 job on time", "drawn as one of A's 2 pool stories this run", "a medium habit job comes up"]
+    repeat: once
+    weight: 1
+    tags: {kind: callback}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Story pool (replaces A habit jobs; proposal)"}
+      - {doc: design/DECISIONS.md, section: "Story structure, clients and the phone — M1 (2026-12-18)"}
+    note: "2 A stories per run (decided 2026-12-18); the story itself is a proposal. Earliest after the week-2 job could be delivered; 'from: 9' is a reading."
+
+  - id: marit.pool_rebrand
+    from: marit
+    form: job_card
+    summary: "Pool story 'The rebrand' (any size): every product renamed; before the switch a terminology job, after it a machine draft that kept the old names."
+    status: proposal
+    certainty: possible
+    timing: {type: habit, client: marit}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["drawn as one of A's 2 pool stories this run"]
+    repeat: once
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Story pool (replaces A habit jobs; proposal)"}
+
+  - id: marit.pool_recall_notice
+    from: marit
+    form: job_card
+    summary: "Pool story 'The recall notice' (small): a short safety notice that has to be exactly right."
+    status: proposal
+    certainty: possible
+    timing: {type: habit, client: marit}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["drawn as one of A's 2 pool stories this run", "a small habit job comes up"]
+    repeat: once
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Story pool (replaces A habit jobs; proposal)"}
+
+  - id: marit.pool_annual_manual
+    from: marit
+    form: job_card
+    summary: "Pool story 'The annual manual' (large): the long one; halfway through, Marit checks in once."
+    status: proposal
+    certainty: possible
+    timing: {type: habit, client: marit}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["drawn as one of A's 2 pool stories this run", "a large habit job comes up"]
+    repeat: once
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Story pool (replaces A habit jobs; proposal)"}
+
+  - id: marit.day33_message
+    from: marit
+    form: thread_message
+    summary: "On the day the story-job payment lands: 'It finally came through. Thanks for waiting on this one with me. M.'"
+    status: proposal
+    certainty: fixed
+    timing: {type: day, day: 33}
+    when: working_hours
+    time_cost: minutes
+    conditions: ["he took the week-2 story job"]
+    repeat: once
+    tags: {kind: ordinary, storylines: [money_home]}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "Story-only extras (A)"}
+    note: "Day 33 unless the job was delivered late enough that it pays 7 days after delivery."

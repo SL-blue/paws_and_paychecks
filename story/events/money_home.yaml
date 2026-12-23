@@ -1,0 +1,396 @@
+# Money and home: the money app, rent, bills, payments, lifelines and loans. His own state, savings thoughts
+# and journal are in him.yaml.
+# Format: design/EVENT_DATA_FORMAT.md
+lane: money_home
+events:
+
+  - id: money_home.rent_paid_day1
+    from: money_app
+    form: money_record
+    summary: "Rent paid from the moving savings."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 1}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+      - {doc: design/SIM_BASELINE.md, section: "4. Costs and taxes"}
+    note: "Paid before the start in the simulation."
+
+  - id: money_home.rent_on_calendar
+    from: journal
+    form: calendar
+    summary: "The day-31 rent is on his calendar from day 1."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 1}
+    when: any
+    time_cost: minutes
+    repeat: once
+    must_see: true
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The calendar"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "What the player must be able to see"}
+
+  - id: money_home.starter_supplies
+    from: money_app
+    form: money_record
+    summary: "The creature's starter supplies ($250)."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 1}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: ordinary, storylines: [creature]}
+    source:
+      - {doc: design/SIM_BASELINE.md, section: "4. Costs and taxes"}
+
+  - id: money_home.first_payment
+    from: money_app
+    form: money_record
+    summary: "The day-1 job's payment: the first money earned in the new city."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 4}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: callback, storylines: [teodor]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Core money mechanic"}
+      - {doc: design/SIM_BASELINE.md, section: "3.6 Fixed jobs and pre-move receivables"}
+    note: "'Around day 4': 2 days after delivery, never late. Day 4 if delivered by the deadline (end of day 2)."
+
+  - id: money_home.premove_payment_1
+    from: money_app
+    form: money_record
+    summary: "A payment for work from before the move arrives ($600)."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 6}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/SIM_BASELINE.md, section: "3.6 Fixed jobs and pre-move receivables"}
+    note: "Pre-move receivables are in the frozen numbers; the docs give them no story."
+
+  - id: money_home.premove_payment_2
+    from: money_app
+    form: money_record
+    summary: "A payment for work from before the move arrives ($900)."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 13}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/SIM_BASELINE.md, section: "3.6 Fixed jobs and pre-move receivables"}
+
+  - id: money_home.premove_payment_3
+    from: money_app
+    form: money_record
+    summary: "The last pre-move payment arrives late ($500, originally due day 18)."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 24}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/SIM_BASELINE.md, section: "3.6 Fixed jobs and pre-move receivables"}
+    note: "A fixed late payment, separate from the random late-payment roll. Whether it shows as late from day 18 isn't said."
+
+  - id: money_home.small_purchases
+    from: money_app
+    form: money_record
+    summary: "Small purchases on weekdays (transport, coffee, top-ups)."
+    status: decided
+    certainty: fixed
+    timing: {type: day, days: {from: 1, to: 42, weekdays: [1, 2, 3, 4, 5]}}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The money app"}
+      - {doc: design/SIM_BASELINE.md, section: "4. Costs and taxes"}
+
+  - id: money_home.bills_share
+    from: money_app
+    form: money_record
+    summary: "A share of the monthly bills (phone and internet, utilities, insurance), every Thursday."
+    status: decided
+    certainty: fixed
+    timing: {type: day, days: {from: 1, to: 42, weekdays: [4]}}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The money app"}
+      - {doc: design/SIM_BASELINE.md, section: "4. Costs and taxes"}
+
+  - id: money_home.groceries
+    from: money_app
+    form: money_record
+    summary: "The weekly grocery run, on Saturday (or Sunday, to confirm)."
+    status: decided
+    certainty: fixed
+    timing: {type: day, days: {from: 1, to: 42, weekdays: [6]}}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The money app"}
+      - {doc: design/DECISIONS.md, section: "Seeing ahead and looking back — M1 (2026-12-15)"}
+    note: "Saturday is the simulator's default; Sunday is an open option for Nancy."
+
+  - id: money_home.household
+    from: money_app
+    form: money_record
+    summary: "Household and pharmacy items on the weekend (Sunday)."
+    status: decided
+    certainty: fixed
+    timing: {type: day, days: {from: 1, to: 42, weekdays: [7]}}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/SIM_BASELINE.md, section: "4. Costs and taxes"}
+
+  - id: money_home.small_cost
+    from: money_app
+    form: money_record
+    summary: "Placeholder: a random small cost ($20–150, about one every four days) told as a specific story ('the creature chewed the charger, $35'). The stories aren't written."
+    status: placeholder
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    weight: 1
+    rolls: small_cost
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The money app"}
+      - {doc: design/DECISIONS.md, section: "Overwork and the event system — M1 (2026-12-16)"}
+
+  - id: money_home.creature_damage
+    from: money_app
+    form: money_record
+    summary: "On a day the creature was neglected, it may damage something ('the creature chewed the charger, $35')."
+    status: decided
+    certainty: possible
+    timing: {type: state, condition: "a day below the creature's care need (25% chance)"}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    rolls: small_cost
+    tags: {kind: ordinary, storylines: [creature]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The money app"}
+      - {doc: design/SIM_BASELINE.md, section: "7.8 Relationship and pet (time demands)"}
+    note: "The charger line is the docs' example of an itemized record; tying it to the neglect roll is a reading."
+
+  - id: money_home.late_payment
+    from: money_app
+    form: notification
+    summary: "Placeholder: a payment arrives late (20% of payments, 3–7 days); the money app shows the new date."
+    status: placeholder
+    certainty: possible
+    timing: {type: state, condition: "a payment is late (on its expected day)"}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    rolls: late_payment
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/SIM_BASELINE.md, section: "3.5 Payment terms (compressed to game time)"}
+      - {doc: design/DECISIONS.md, section: "Overwork and the event system — M1 (2026-12-16)"}
+    note: "For regular clients, their own thread message is the story (marit/teodor/ines.late_payment)."
+
+  - id: money_home.savings_goal
+    from: money_app
+    form: money_record
+    summary: "A savings goal for moving in can appear in the money app from his savings moment on."
+    status: decided
+    certainty: possible
+    timing: {type: callback, after: him.savings_moment, days: 0}
+    when: any
+    time_cost: minutes
+    repeat: once
+    must_see: true
+    tags: {kind: callback, storylines: [her]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The money app"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "What the player must be able to see"}
+    note: "'Can appear from week 4': tied to the savings moment here, which is a reading."
+
+  - id: money_home.rent_reminder
+    from: landlord
+    form: message
+    summary: "The landlord's automatic note about the day-31 rent."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 26}
+    when: any
+    time_cost: minutes
+    repeat: once
+    must_see: true
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "His personal messaging (decided 2026-12-18)"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+    note: "The structure table still says 'the landlord's note, or her asking'; the 2026-12-18 decision makes it the landlord's automatic note."
+
+  - id: money_home.rent_day31
+    from: landlord
+    form: money_record
+    summary: "Monthly rent falls due ($1,500), with the vet booster the same day."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 31}
+    when: any
+    time_cost: minutes
+    repeat: once
+    must_see: true
+    tags: {kind: major}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+      - {doc: design/SIM_BASELINE.md, section: "4. Costs and taxes"}
+
+  - id: money_home.story_job_paid
+    from: marit
+    form: money_record
+    summary: "The week-2 story job's long-delayed payment lands."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 33}
+    when: any
+    time_cost: minutes
+    conditions: ["he took the week-2 story job"]
+    repeat: once
+    tags: {kind: major, storylines: [marit]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "42-day structure (draft)"}
+      - {doc: design/SIM_BASELINE.md, section: "3.6 Fixed jobs and pre-move receivables"}
+    note: "Day 33, or 7 days after delivery if that's later."
+
+  - id: money_home.story_job_on_calendar
+    from: journal
+    form: calendar
+    summary: "The story job's day-33 payment goes on his calendar (a story-sized payment)."
+    status: decided
+    certainty: fixed
+    timing: {type: callback, after: marit.story_job, days: 0}
+    when: any
+    time_cost: minutes
+    conditions: ["he took the week-2 story job"]
+    repeat: once
+    must_see: true
+    tags: {kind: callback, storylines: [marit]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "The calendar"}
+
+  - id: money_home.urgent_paid
+    from: ines
+    form: money_record
+    summary: "The urgent commission is paid within 5 days of delivery, before the day-40 lease decision."
+    status: decided
+    certainty: certain
+    timing: {type: callback, after: ines.urgent_commission, days: [5, 8]}
+    when: any
+    time_cost: minutes
+    conditions: ["he delivered the urgent commission"]
+    repeat: once
+    tags: {kind: callback, storylines: [ines]}
+    source:
+      - {doc: design/SIM_BASELINE.md, section: "3.8 Week 5: the convergence week (fixed pressure)"}
+    note: "Delivered on days 29–32, paid 5 days later: days 34–37. Can also be late like any payment."
+
+  - id: money_home.late_rent
+    from: landlord
+    form: tbd
+    summary: "A lifeline: paying rent late (+$75 fee, due within 7 days)."
+    status: decided
+    certainty: possible
+    timing: {type: state, condition: "cash below zero at the end of rent day"}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major}
+    source:
+      - {doc: design/SIM_BASELINE.md, section: "6. Money crisis, the loan, and the parents' ending"}
+    note: "In practice only day 31. Form not set."
+
+  - id: money_home.early_payment
+    from: tbd
+    form: tbd
+    summary: "A lifeline: asking a client to pay early (10% off the invoice)."
+    status: decided
+    certainty: possible
+    timing: {type: state, condition: "cash below zero at the end of a day"}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major}
+    source:
+      - {doc: design/SIM_BASELINE.md, section: "6. Money crisis, the loan, and the parents' ending"}
+
+  - id: money_home.borrow_from_her
+    from: her
+    form: tbd
+    summary: "The last lifeline: borrowing from her. It stings at once and keeps weighing on him until it's repaid."
+    status: decided
+    certainty: possible
+    timing: {type: state, condition: "cash below zero at the end of a day, other lifelines used"}
+    when: any
+    time_cost: minutes
+    repeat: once
+    tags: {kind: major, storylines: [her]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Endings"}
+      - {doc: design/SIM_BASELINE.md, section: "6. Money crisis, the loan, and the parents' ending"}
+
+  - id: money_home.loan_repaid
+    from: him
+    form: tbd
+    summary: "Repaying her loan in full: relief."
+    status: decided
+    certainty: possible
+    timing: {type: callback, after: money_home.borrow_from_her, days: [1, 7]}
+    when: any
+    time_cost: minutes
+    conditions: ["he repays the loan in time"]
+    repeat: once
+    tags: {kind: callback, storylines: [her]}
+    source:
+      - {doc: design/SIM_BASELINE.md, section: "6. Money crisis, the loan, and the parents' ending"}
+
+  - id: money_home.moving_in_paid
+    from: money_app
+    form: money_record
+    summary: "If they move in together: the savings set aside for living together (about $1,000) are paid."
+    status: decided
+    certainty: fixed
+    timing: {type: day, day: 40}
+    when: any
+    time_cost: minutes
+    conditions: ["they decide to move in together"]
+    repeat: once
+    tags: {kind: callback, storylines: [her]}
+    source:
+      - {doc: design/SIM_BASELINE.md, section: "3.9 Week 6: moving in together (new)"}
+      - {doc: design/DECISIONS.md, section: "Story and characters"}

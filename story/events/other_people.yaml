@@ -1,0 +1,99 @@
+# Other people: his parents, a neighbor, and contacts besides her. Format: design/EVENT_DATA_FORMAT.md
+lane: other_people
+events:
+
+  - id: other_people.parents_call
+    from: parents
+    form: call
+    summary: "The parents' ending: his parents call and help, and the run ends. Warm, not a punishment."
+    status: decided
+    certainty: possible
+    timing: {type: state, condition: "her loan comes due unpaid, or cash below -$100 with no lifeline left"}
+    when: any
+    time_cost: thirty_plus
+    repeat: once
+    tags: {kind: major, storylines: [money_home, her]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Endings"}
+      - {doc: design/SIM_BASELINE.md, section: "6. Money crisis, the loan, and the parents' ending"}
+    note: "Not on day 42 for a loan that isn't due yet."
+
+  - id: other_people.neighbor_chat
+    from: neighbor
+    form: tbd
+    summary: "An everyday chat with a neighbor early on (the docs' example of an everyday moment that plants a callback)."
+    status: proposal
+    certainty: possible
+    timing: {type: phase, phases: [arrival]}
+    when: any
+    time_cost: minutes
+    repeat: once
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Event system"}
+      - {doc: design/DECISIONS.md, section: "Systems"}
+    note: "An example in the 2026-11-26 decision, not a written beat. 'Early on' read as week 1. The neighbor is also an effect (one hour of help) in SIM_BASELINE §8.4."
+
+  - id: other_people.neighbor_matters
+    from: neighbor
+    form: tbd
+    summary: "The neighbor chatted with early on turns out to matter later."
+    status: proposal
+    certainty: possible
+    timing: {type: callback, after: other_people.neighbor_chat, days: [7, 35]}
+    when: any
+    time_cost: minutes
+    conditions: ["he chatted with the neighbor"]
+    repeat: once
+    tags: {kind: callback}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Event system"}
+    note: "'Later' has no number; 7–35 days is a reading."
+
+  - id: other_people.home_chat
+    from: family
+    form: message
+    summary: "People from home (a family group chat or an old friend) write; they talk but don't invite."
+    status: proposal
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Open questions"}
+    note: "Anyone besides her who invites him needs a sim check first."
+
+  - id: other_people.translators_chat
+    from: translators
+    form: message
+    summary: "A translators' group chat; they talk but don't invite."
+    status: proposal
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    weight: 1
+    tags: {kind: ordinary, storylines: [one_off_work]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Open questions"}
+
+  - id: other_people.teodor_personal
+    from: teodor
+    form: message
+    summary: "Teodor writing in his personal messaging once the friendship begins."
+    status: proposal
+    certainty: possible
+    timing: {type: callback, after: teodor.friendship_moment, days: [1, 41]}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    weight: 1
+    tags: {kind: callback, storylines: [teodor]}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Open questions"}
+    note: "Overlaps teodor.after_friendship (the same messages in his work thread); only one of the two should stay."

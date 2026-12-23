@@ -23,8 +23,12 @@ design/                   # design docs and the decision log (source of truth)
   STORY_CONCEPT_V2.md     # story, characters, systems, themes
   SIM_BASELINE.md         # economy numbers + simulation spec
   DECISIONS.md            # log of settled decisions
+  EVENT_DATA_FORMAT.md    # story event data format (proposal)
 data/                     # numeric config shared by the simulator now and the game later
   economy.yaml
+story/                    # story event data: vocabulary.yaml, events/<lane>.yaml
+tools/story_map/          # story map: validator, build, story_map.html (committed)
+tests/                    # tests for tools/ (the simulator's are in sim/tests)
 sim/                      # economy simulator
   src/
   tests/
@@ -67,10 +71,11 @@ Note: `STORY_CONCEPT_V2.md` mentions `GAME_DESIGN.md`, `TECH_SPEC.md` and a `CLA
 
 (Fill in once scaffolded.)
 - Install: `pip install -r sim/requirements.txt`
-- Tests: `pytest sim/tests`
+- Tests: `python3 -m pytest -q` (sim/tests and tests/)
 - Verification run + report (round 8, the frozen economy): `python -m sim.run --verify` (~6 min on 10 cores: the matrix, urgent commission forced, support off, imperfect careful's trap rescues; no searches; raw results go to `sim/reports/raw/`, gitignored). The process pool doesn't start inside Claude Code's sandbox; run it outside. Living costs are weekly purchases (schedule A) since 2026-12-17; `costs.living_schedule.enabled: false` reproduces round 8 exactly
 - Living costs as period purchases vs daily (M1 check, ~8 min outside the sandbox; includes the Sunday grocery variant): `python -m sim.run --living-costs` writes `sim/reports/LIVING_COSTS_CHECK.md` (commentary in `sim/reports/commentary_living_costs.yaml`); `--living-costs-report` rebuilds it from the saved results
 - Rebuild the report from saved results: `python -m sim.run --report` (picks the verification or the full report from the saved results)
+- Story map's story view (rebuild after changing `story/`): `python3 -m tools.story_map.build` writes `tools/story_map/story_map.html` (validates first); check only: `python3 -m tools.story_map.validate`; format: `design/EVENT_DATA_FORMAT.md`
 - Full tuning round (round 7, not used since the freeze): `python -m sim.run --all` (~140 min); `--recommended` re-runs an overlay if `data/economy.recommended.yaml` exists
 
 ## Logging

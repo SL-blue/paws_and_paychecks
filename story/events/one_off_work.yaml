@@ -1,0 +1,96 @@
+# One-off work: impersonal offers in the work app. Format: design/EVENT_DATA_FORMAT.md
+lane: one_off_work
+events:
+
+  - id: one_off_work.agency_offer
+    from: agency_pm
+    form: job_card
+    summary: "An offer from an agency he's registered with: an agency name and a project manager who changes ('Hi, I'm covering for Sam this week')."
+    status: decided
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Where one-off work comes from"}
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "One-off work (decided in outline; details proposed)"}
+    note: "The frozen standard and slow agency offers. The sample line is the draft's. Offers last a day; none start on days 41–42."
+
+  - id: one_off_work.job_board
+    from: job_board
+    form: notification
+    summary: "A job-board notification: terse and automatic."
+    status: decided
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Where one-off work comes from"}
+
+  - id: one_off_work.recommended_stranger
+    from: stranger
+    form: job_card
+    summary: "A short note from a stranger who was recommended to him ('Ana Petrović gave me your name, I hope that's all right')."
+    status: decided
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Where one-off work comes from"}
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "One-off work (decided in outline; details proposed)"}
+    note: "That these are the frozen direct offers is the draft's proposal."
+
+  - id: one_off_work.post_editing_cards
+    from: agency_pm
+    form: job_card
+    summary: "Post-editing offers ('the weather'): their share grows from about a quarter to about half by day 36."
+    status: decided
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary, storylines: [book]}
+    source:
+      - {doc: design/SIM_BASELINE.md, section: "3.3 Regular clients"}
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Decided"}
+
+  - id: one_off_work.taken_by_another
+    from: job_board
+    form: job_card
+    summary: "Now and then an expired one-off card says 'taken by another translator' (story only; there is no race)."
+    status: decided
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: any
+    time_cost: minutes
+    repeat: repeatable
+    weight: 1
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/STORY_CONCEPT_V2.md, section: "Stories that differ each run"}
+      - {doc: design/DECISIONS.md, section: "Story structure, clients and the phone — M1 (2026-12-18)"}
+    note: "'from' is the card's sender, which varies; job_board stands in."
+
+  - id: one_off_work.receipt
+    from: agency_pm
+    form: thread_message
+    summary: "One-off clients never write back after delivery beyond a one-line receipt ('Received, thanks')."
+    status: proposal
+    certainty: possible
+    timing: {type: phase, phases: all}
+    when: working_hours
+    time_cost: minutes
+    repeat: repeatable
+    tags: {kind: ordinary}
+    source:
+      - {doc: design/REGULAR_CLIENTS_DRAFT.md, section: "One-off work (decided in outline; details proposed)"}
+    note: "Form: one-off work has no thread, so it's really a line on the card; 'thread_message' is the nearest."
